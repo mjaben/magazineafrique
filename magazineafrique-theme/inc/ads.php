@@ -121,18 +121,12 @@ if (!function_exists('magazineafrique_enqueue_adsense_script')) {
                 min-width: 280px;
                 min-height: 90px;
             }
-            .vintage-ad-box ins.adsbygoogle[data-ad-status="unfilled"] {
+            .vintage-ad-box ins.adsbygoogle[data-ad-status="unfilled"],
+            .vintage-ad-box.ad-slot-unfilled ins.adsbygoogle {
                 display: none !important;
-            }
-            .vintage-ad-box ins.adsbygoogle[data-ad-status="filled"] ~ .ad-house-fallback,
-            .vintage-ad-box:has(ins.adsbygoogle[data-ad-status="filled"]) .ad-house-fallback {
-                display: none !important;
-            }
-            [data-theme="dark"] .vintage-ad-box {
-                border-color: transparent;
             }
             .ad-house-fallback {
-                display: flex;
+                display: none;
                 align-items: center;
                 justify-content: space-between;
                 flex-wrap: wrap;
@@ -146,6 +140,19 @@ if (!function_exists('magazineafrique_enqueue_adsense_script')) {
                 text-align: left;
                 width: 100%;
                 box-sizing: border-box;
+            }
+            .vintage-ad-box ins.adsbygoogle[data-ad-status="unfilled"] ~ .ad-house-fallback,
+            .vintage-ad-box:has(ins.adsbygoogle[data-ad-status="unfilled"]) .ad-house-fallback,
+            .vintage-ad-box.ad-slot-unfilled .ad-house-fallback {
+                display: flex !important;
+            }
+            .vintage-ad-box:has(ins.adsbygoogle[data-ad-status="filled"]) .ad-house-fallback,
+            .vintage-ad-box:has(ins.adsbygoogle iframe) .ad-house-fallback,
+            .vintage-ad-box.ad-slot-filled .ad-house-fallback {
+                display: none !important;
+            }
+            [data-theme="dark"] .vintage-ad-box {
+                border-color: transparent;
             }
             .ad-house-fallback-left {
                 flex: 1 1 300px;
@@ -601,3 +608,81 @@ add_shortcode('magazineafrique_ad', function($atts) {
             return magazineafrique_render_article_ad_1();
     }
 });
+
+/**
+ * Watch AdSense slots so the Brand Reach house fallback ONLY renders when a slot
+ * is genuinely unfilled or blocked — never double-stacked beneath a live ad.
+ */
+if (!function_exists('magazineafrique_ad_fallback_watcher')) {
+    function magazineafrique_ad_fallback_watcher() {
+        if (!magazineafrique_should_display_ads()) {
+            return;
+        }
+        ?>
+        <script>
+        (function () {
+            function evaluateAdSlot(box) {
+                var ins = box.querySelector('ins.adsbygoogle');
+                if (!ins) return;
+                var status = ins.getAttribute('data-ad-status');
+                var hasIframe = !!ins.querySelector('iframe');
+                var hasVisibleContent = hasIframe || ins.offsetHeight >= 40 || ins.childElementCount > 0;
+
+                if (status === 'filled' || (status !== 'unfilled' && hasVisibleContent)) {
+                    box.classList.add('ad-slot-filled');
+                    box.classList.remove('ad-slot-unfilled');
+                } else if (status === 'unfilled') {
+                    box.classList.remove('ad-slot-filled');
+                    box.classList.add('ad-slot-unfilled');
+                }
+            }
+
+            function initAdWatcher() {
+                var boxes = document.querySelectorAll('.vintage-ad-box');
+                if (!boxes.length) return;
+
+                boxes.forEach(function (box) {
+                    var ins = box.querySelector('ins.adsbygoogle');
+                    if (!ins) return;
+
+                    if (typeof MutationObserver !== 'undefined') {
+                        var observer = new MutationObserver(function () {
+                            evaluateAdSlot(box);
+                        });
+                        observer.observe(ins, {
+                            attributes: true,
+                            attributeFilter: ['data-ad-status', 'data-adsbygoogle-status', 'style'],
+                            childList: true,
+                            subtree: true
+                        });
+                    }
+                    evaluateAdSlot(box);
+                });
+
+                // Final check after 3.2s: if AdSense was blocked or stayed empty, show Brand Reach fallback
+                setTimeout(function () {
+                    boxes.forEach(function (box) {
+                        var ins = box.querySelector('ins.adsbygoogle');
+                        if (!ins) return;
+                        evaluateAdSlot(box);
+                        if (!box.classList.contains('ad-slot-filled')) {
+                            var hasIframe = !!ins.querySelector('iframe');
+                            if (!hasIframe && ins.offsetHeight < 30) {
+                                box.classList.add('ad-slot-unfilled');
+                            }
+                        }
+                    });
+                }, 3200);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initAdWatcher);
+            } else {
+                initAdWatcher();
+            }
+        })();
+        </script>
+        <?php
+    }
+    add_action('wp_footer', 'magazineafrique_ad_fallback_watcher', 95);
+}

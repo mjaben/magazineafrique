@@ -1,6 +1,6 @@
 # Magazine Afrique — Design System & Brand Guidelines
 > **Living Specification & Single Source of Truth**  
-> *Version: 1.9.10 · Last Updated: 2026-11-28*  
+> *Version: 1.9.11 · Last Updated: 2026-11-28*  
 > *Applies to: User Frontend (Desktop & Mobile) and WordPress Admin Console (ArtCraft)*
 
 ---

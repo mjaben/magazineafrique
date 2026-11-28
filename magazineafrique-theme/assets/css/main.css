@@ -13112,6 +13112,101 @@ body {
   }
 }
 
+/* ==========================================================================
+   19. COMMENTARY READER LOGIN GATE (comments.php)
+   ========================================================================== */
+.editorial-comment-login-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+.editorial-comment-login-gate .must-log-in {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: #4A443D;
+}
+
+.comment-login-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.comment-login-btn-primary,
+.comment-login-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 1.05rem;
+  font-family: 'Geist Mono', 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-radius: 2px;
+  text-decoration: none !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.comment-login-btn-primary {
+  background: #B45309;
+  color: #FFFFFF !important;
+  border: 2px solid #171513;
+  box-shadow: 3px 3px 0px #171513;
+}
+
+.comment-login-btn-primary:hover {
+  background: #92400E;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #171513;
+}
+
+.comment-login-btn-secondary {
+  background: #FFFFFF;
+  color: #171513 !important;
+  border: 2px solid #171513;
+  box-shadow: 3px 3px 0px #171513;
+}
+
+.comment-login-btn-secondary:hover {
+  background: #F5E6D3;
+  color: #B45309 !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #171513;
+}
+
+[data-theme="dark"] .editorial-comment-login-gate .must-log-in {
+  color: #D6CEC3;
+}
+
+[data-theme="dark"] .comment-login-btn-primary {
+  border-color: #F59E0B;
+  box-shadow: 3px 3px 0px #000000;
+}
+
+[data-theme="dark"] .comment-login-btn-primary:hover {
+  background: #FBBF24;
+  border-color: #FBBF24;
+  color: #171513 !important;
+}
+
+[data-theme="dark"] .comment-login-btn-secondary {
+  background: #141210;
+  color: #FAF7F2 !important;
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 3px 3px 0px #000000;
+}
+
+[data-theme="dark"] .comment-login-btn-secondary:hover {
+  border-color: #FBBF24;
+  color: #FBBF24 !important;
+}
+
 
 
 
