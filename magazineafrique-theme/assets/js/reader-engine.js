@@ -666,7 +666,8 @@
       '.howtos-playbook-grid',
       '.bio-portrait-grid',
       '.grid-2col-knowledge',
-      '.desk-chronicle-opinion .grid-aligned-3col'
+      '.desk-chronicle-opinion .grid-aligned-3col',
+      '.related-dossiers-grid'
     ];
 
     var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

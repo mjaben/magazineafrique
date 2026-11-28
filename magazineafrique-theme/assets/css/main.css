@@ -4483,14 +4483,104 @@ body {
 .related-dossiers-grid {
   display: grid !important;
   grid-template-columns: repeat(3, 1fr) !important;
-  gap: 1.25rem !important;
-  margin: 1.5rem 0 2rem !important;
+  gap: 1rem !important;
+  margin: 1.25rem 0 1.75rem !important;
+  align-items: stretch !important;
+}
+
+.related-post-card {
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0.8rem !important;
+  height: auto !important;
+}
+
+.related-post-card .vintage-card-thumb-link {
+  display: block !important;
+  width: 100% !important;
+  aspect-ratio: 16 / 9 !important;
+  height: auto !important;
+  overflow: hidden !important;
+  margin-bottom: 0.65rem !important;
+  border-radius: 2px !important;
+}
+
+.related-post-card .vintage-card-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+.related-post-card .vintage-card-kicker {
+  font-size: 0.64rem !important;
+  margin-bottom: 0.3rem !important;
+  line-height: 1.2 !important;
+}
+
+[data-theme="dark"] .related-post-card .vintage-card-kicker {
+  color: #FBBF24 !important;
+}
+
+.related-post-card .vintage-card-title {
+  font-size: 0.96rem !important;
+  line-height: 1.32 !important;
+  margin: 0 0 0.4rem !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  min-height: calc(1.32em * 2) !important;
+}
+
+.related-post-card .vintage-card-excerpt {
+  font-size: 0.78rem !important;
+  line-height: 1.42 !important;
+  margin: 0 0 0.6rem !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+.related-post-card .vintage-card-date {
+  margin-top: auto !important;
+  padding-top: 0.5rem !important;
+  font-size: 0.66rem !important;
 }
 
 @media (max-width: 768px) {
   .related-dossiers-grid {
-    grid-template-columns: 1fr !important;
-    gap: 1.5rem !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory !important;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    gap: 0.85rem !important;
+    padding: 4px 6px 10px 2px !important;
+    margin: 1rem 0 0.35rem !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  .related-dossiers-grid::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  .related-dossiers-grid > .related-post-card {
+    flex: 0 0 82% !important;
+    width: 82% !important;
+    max-width: 82% !important;
+    scroll-snap-align: start !important;
+    scroll-snap-stop: always !important;
+    box-sizing: border-box !important;
   }
 }
 

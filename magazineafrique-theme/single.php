@@ -268,7 +268,7 @@ get_header(); ?>
                             <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
                         </h4>
                         <p class="vintage-card-excerpt">
-                            <?php echo wp_trim_words(get_the_excerpt(), 16); ?>
+                            <?php echo wp_trim_words(get_the_excerpt(), 12); ?>
                         </p>
                         <div class="vintage-card-date">
                             <?php echo esc_html(get_the_date('M j, Y')); ?> · <?php echo esc_html(magazineafrique_reading_time()); ?>
