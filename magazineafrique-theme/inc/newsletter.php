@@ -24,28 +24,28 @@ if (!function_exists('magazineafrique_render_newsletter_card')) {
         ob_start();
         ?>
         <div class="newsletter-card">
-            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-                <div style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 700; color: #B45309; text-transform: uppercase; letter-spacing: 0.05em;">
+            <div class="newsletter-card-inner">
+                <div class="newsletter-card-badge">
                     <span>✉</span> Weekly Newsletter
                 </div>
 
-                <h3 class="font-serif" style="font-size: 1.25rem; font-weight: 700; color: #1C1917; line-height: 1.3;">
+                <h3 class="font-serif newsletter-card-title">
                     <?php echo esc_html($title); ?>
                 </h3>
 
-                <p style="font-size: 0.8125rem; color: #66615B; line-height: 1.5;">
+                <p class="newsletter-card-subtitle">
                     <?php echo esc_html($subtitle); ?>
                 </p>
 
-                <form class="magazine-newsletter-form" style="margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
-                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-                        <input type="email" name="email" placeholder="Your work email address" required class="newsletter-input" style="flex: 1; min-width: 220px;" />
+                <form class="magazine-newsletter-form newsletter-card-form">
+                    <div class="newsletter-form-row">
+                        <input type="email" name="email" placeholder="Your work email address" required class="newsletter-input" />
                         <button type="submit" class="btn-newsletter-submit">
                             Subscribe Free
                         </button>
                     </div>
                     <div class="newsletter-feedback"></div>
-                    <span style="font-size: 0.6875rem; color: #78716C;">
+                    <span class="newsletter-privacy-note">
                         🔒 Zero spam. Unsubscribe in 1-click anytime.
                     </span>
                 </form>

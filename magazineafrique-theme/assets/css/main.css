@@ -11180,6 +11180,10 @@ body {
   font-weight: 800;
   line-height: 1.35;
   margin: 0 0 0.5rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .series-card-title a {
@@ -11197,7 +11201,10 @@ body {
   color: #57493E;
   line-height: 1.55;
   margin: 0 0 0.85rem;
-  flex-grow: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* Tags Strip */
@@ -12581,7 +12588,7 @@ body {
     justify-content: space-between !important;
     gap: 0.75rem !important;
     margin-top: 0.55rem !important;
-    padding: 0 2px !important;
+    padding: 0 54px 0 2px !important; /* Clears bottom-right Scroll-to-Top button */
   }
 
   .ma-carousel-dots {
@@ -12805,6 +12812,213 @@ body {
   .vintage-dispatch-compass-strip .compass-topic-chip {
     white-space: nowrap !important;
     flex-shrink: 0 !important;
+  }
+
+  /* Prevent empty vertical voids inside mobile card carousels */
+  .series-dossier-grid,
+  .lifestyle-postcards-grid,
+  .archive-vault-grid,
+  .tech-grid-4col,
+  .bio-portrait-grid,
+  .grid-2col-knowledge,
+  .desk-health-wellness .grid-aligned-3col,
+  .desk-chronicle-opinion .grid-aligned-3col {
+    align-items: flex-start !important;
+  }
+
+  .series-dossier-card {
+    height: auto !important;
+    justify-content: flex-start !important;
+  }
+
+  .series-card-content {
+    flex-grow: 0 !important;
+  }
+
+  .series-card-media-wrap {
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+  }
+}
+
+/* ==========================================================================
+   17. PREVENT GOOGLE AUTO-ADS FROM STRETCHING EDITORIAL CAROUSELS & CARDS
+   (Dedicated ad slots live in inc/ads.php — never inside card flex tracks)
+   ========================================================================== */
+.viewport-hero-grid > .google-auto-placed,
+.biz-ledger-grid > .google-auto-placed,
+.lifestyle-postcards-grid > .google-auto-placed,
+.youtube-studio-grid > .google-auto-placed,
+.yt-shorts-shelf-grid > .google-auto-placed,
+.marquee-ent-sports-grid > .google-auto-placed,
+.archive-vault-grid > .google-auto-placed,
+.tech-grid-4col > .google-auto-placed,
+.series-dossier-grid > .google-auto-placed,
+.desk-health-wellness .grid-aligned-3col > .google-auto-placed,
+.howtos-playbook-grid > .google-auto-placed,
+.bio-portrait-grid > .google-auto-placed,
+.grid-2col-knowledge > .google-auto-placed,
+.desk-chronicle-opinion .grid-aligned-3col > .google-auto-placed,
+.series-dossier-card .google-auto-placed,
+.lifestyle-postcard .google-auto-placed,
+.standard-editorial-card .google-auto-placed,
+.archive-vault-card .google-auto-placed,
+.tech-card-compact .google-auto-placed,
+.bio-profile-card .google-auto-placed,
+.knowledge-split-card .google-auto-placed {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* ==========================================================================
+   18. IN-ARTICLE & WIDGET NEWSLETTER CARD (.newsletter-card & .btn-newsletter-submit)
+   Tactile Box UI in Light & Dark Modes — Zero Unstyled Browser Buttons
+   ========================================================================== */
+.newsletter-card {
+  background: #FAF8F5;
+  border: 2px solid #231F1D;
+  box-shadow: 5px 5px 0px #231F1D;
+  border-radius: 3px;
+  padding: 1.5rem;
+  margin: 2rem 0;
+  box-sizing: border-box;
+}
+
+.newsletter-card-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.newsletter-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: 'Geist Mono', 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #B45309;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.newsletter-card-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #171513;
+  line-height: 1.28;
+  margin: 0;
+}
+
+.newsletter-card-subtitle {
+  font-size: 0.875rem;
+  color: #575149;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.newsletter-card-form {
+  margin-top: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.newsletter-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+
+.newsletter-form-row .newsletter-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.btn-newsletter-submit {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0.72rem 1.35rem !important;
+  background: #B45309 !important;
+  color: #FFFFFF !important;
+  border: 2px solid #171513 !important;
+  box-shadow: 3px 3px 0px #171513 !important;
+  border-radius: 3px !important;
+  font-family: 'Geist Mono', 'JetBrains Mono', monospace !important;
+  font-size: 0.75rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.07em !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+}
+
+.btn-newsletter-submit:hover {
+  background: #92400E !important;
+  color: #FFFFFF !important;
+  transform: translate(-1px, -1px) !important;
+  box-shadow: 4px 4px 0px #171513 !important;
+}
+
+.btn-newsletter-submit:active {
+  transform: translate(1px, 1px) !important;
+  box-shadow: 1px 1px 0px #171513 !important;
+}
+
+.newsletter-privacy-note {
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.6875rem;
+  color: #78716C;
+}
+
+/* Dark Mode Newsletter Card */
+[data-theme="dark"] .newsletter-card {
+  background: #1A1715 !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 5px 5px 0px #000000 !important;
+}
+
+[data-theme="dark"] .newsletter-card-badge {
+  color: #FBBF24 !important;
+}
+
+[data-theme="dark"] .newsletter-card-title {
+  color: #FAF7F2 !important;
+}
+
+[data-theme="dark"] .newsletter-card-subtitle,
+[data-theme="dark"] .newsletter-privacy-note {
+  color: #A39A8E !important;
+}
+
+[data-theme="dark"] .btn-newsletter-submit {
+  background: #B45309 !important;
+  color: #FFFFFF !important;
+  border-color: #F59E0B !important;
+  box-shadow: 3px 3px 0px #000000 !important;
+}
+
+[data-theme="dark"] .btn-newsletter-submit:hover {
+  background: #FBBF24 !important;
+  border-color: #FBBF24 !important;
+  color: #171513 !important;
+  box-shadow: 4px 4px 0px #000000 !important;
+}
+
+@media (max-width: 520px) {
+  .newsletter-form-row {
+    flex-direction: column;
+  }
+
+  .btn-newsletter-submit {
+    width: 100%;
   }
 }
 

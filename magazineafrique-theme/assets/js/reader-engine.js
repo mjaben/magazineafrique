@@ -678,7 +678,12 @@
         return sportsCol ? entCards.concat([sportsCol]) : entCards;
       }
       return Array.prototype.slice.call(track.children).filter(function (el) {
-        return el.nodeType === 1;
+        return (
+          el.nodeType === 1 &&
+          !el.classList.contains('google-auto-placed') &&
+          el.tagName !== 'INS' &&
+          el.tagName !== 'SCRIPT'
+        );
       });
     }
 
