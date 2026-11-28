@@ -648,6 +648,222 @@
   }
 
   // =========================================================================
+  // 12. Mobile-First Editorial Carousel Controller (Zero Scrollbars, Dots,
+  //     Prev/Next Buttons, Touch Snap & Mouse Drag Support)
+  // =========================================================================
+  function initMobileCarousels() {
+    var selectors = [
+      '.viewport-hero-grid',
+      '.biz-ledger-grid',
+      '.lifestyle-postcards-grid',
+      '.youtube-studio-grid',
+      '.yt-shorts-shelf-grid',
+      '.marquee-ent-sports-grid',
+      '.archive-vault-grid',
+      '.tech-grid-4col',
+      '.series-dossier-grid',
+      '.desk-health-wellness .grid-aligned-3col',
+      '.howtos-playbook-grid',
+      '.bio-portrait-grid',
+      '.grid-2col-knowledge',
+      '.desk-chronicle-opinion .grid-aligned-3col'
+    ];
+
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function getSlides(track) {
+      if (track.classList.contains('marquee-ent-sports-grid')) {
+        var entCards = Array.prototype.slice.call(track.querySelectorAll('.ent-cards-pair > article'));
+        var sportsCol = track.querySelector('.sports-arena-col');
+        return sportsCol ? entCards.concat([sportsCol]) : entCards;
+      }
+      return Array.prototype.slice.call(track.children).filter(function (el) {
+        return el.nodeType === 1;
+      });
+    }
+
+    function pad2(n) {
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    selectors.forEach(function (sel) {
+      var tracks = document.querySelectorAll(sel);
+      tracks.forEach(function (track) {
+        if (track.getAttribute('data-ma-carousel-init') === '1') return;
+        var slides = getSlides(track);
+        if (slides.length <= 1) return;
+
+        track.setAttribute('data-ma-carousel-init', '1');
+
+        // Build mobile carousel controls bar (dots + counter + prev/next buttons)
+        var controls = document.createElement('div');
+        controls.className = 'ma-carousel-controls';
+        controls.setAttribute('role', 'region');
+        controls.setAttribute('aria-label', 'Carousel controls');
+
+        var dotsWrap = document.createElement('div');
+        dotsWrap.className = 'ma-carousel-dots';
+
+        var dots = [];
+        slides.forEach(function (_slide, idx) {
+          var dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'ma-carousel-dot' + (idx === 0 ? ' is-active' : '');
+          dot.setAttribute('aria-label', 'Go to slide ' + (idx + 1));
+          if (idx === 0) dot.setAttribute('aria-current', 'true');
+          dot.addEventListener('click', function () {
+            scrollToSlide(idx);
+          });
+          dotsWrap.appendChild(dot);
+          dots.push(dot);
+        });
+
+        var actionsWrap = document.createElement('div');
+        actionsWrap.className = 'ma-carousel-actions';
+
+        var counterEl = document.createElement('span');
+        counterEl.className = 'ma-carousel-counter';
+        counterEl.textContent = '01 / ' + pad2(slides.length);
+
+        var prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'ma-carousel-nav-btn ma-carousel-prev';
+        prevBtn.setAttribute('aria-label', 'Previous slide');
+        prevBtn.disabled = true;
+        prevBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>';
+
+        var nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'ma-carousel-nav-btn ma-carousel-next';
+        nextBtn.setAttribute('aria-label', 'Next slide');
+        nextBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+
+        actionsWrap.appendChild(counterEl);
+        actionsWrap.appendChild(prevBtn);
+        actionsWrap.appendChild(nextBtn);
+
+        controls.appendChild(dotsWrap);
+        controls.appendChild(actionsWrap);
+
+        track.insertAdjacentElement('afterend', controls);
+
+        var activeIndex = 0;
+
+        function getSlideLeft(slide) {
+          var trackRect = track.getBoundingClientRect();
+          var slideRect = slide.getBoundingClientRect();
+          return track.scrollLeft + (slideRect.left - trackRect.left);
+        }
+
+        function updateUI(idx) {
+          activeIndex = Math.max(0, Math.min(slides.length - 1, idx));
+          dots.forEach(function (d, i) {
+            if (i === activeIndex) {
+              d.classList.add('is-active');
+              d.setAttribute('aria-current', 'true');
+            } else {
+              d.classList.remove('is-active');
+              d.removeAttribute('aria-current');
+            }
+          });
+          counterEl.textContent = pad2(activeIndex + 1) + ' / ' + pad2(slides.length);
+          prevBtn.disabled = activeIndex <= 0;
+          nextBtn.disabled = activeIndex >= slides.length - 1;
+        }
+
+        function scrollToSlide(idx) {
+          var targetIdx = Math.max(0, Math.min(slides.length - 1, idx));
+          var targetLeft = Math.max(0, getSlideLeft(slides[targetIdx]) - 2);
+          track.scrollTo({
+            left: targetLeft,
+            behavior: prefersReduced ? 'auto' : 'smooth'
+          });
+          updateUI(targetIdx);
+        }
+
+        prevBtn.addEventListener('click', function () {
+          scrollToSlide(activeIndex - 1);
+        });
+
+        nextBtn.addEventListener('click', function () {
+          scrollToSlide(activeIndex + 1);
+        });
+
+        // Sync dots & counter while swiping
+        var rafPending = false;
+        function syncActiveFromScroll() {
+          rafPending = false;
+          if (window.innerWidth > 768) return;
+          var currentLeft = track.scrollLeft;
+          var maxScroll = track.scrollWidth - track.clientWidth;
+          if (maxScroll > 0 && currentLeft >= maxScroll - 8) {
+            updateUI(slides.length - 1);
+            return;
+          }
+          var closestIdx = 0;
+          var closestDist = Infinity;
+          slides.forEach(function (s, i) {
+            var dist = Math.abs(getSlideLeft(s) - currentLeft);
+            if (dist < closestDist) {
+              closestDist = dist;
+              closestIdx = i;
+            }
+          });
+          updateUI(closestIdx);
+        }
+
+        track.addEventListener('scroll', function () {
+          if (!rafPending) {
+            rafPending = true;
+            window.requestAnimationFrame(syncActiveFromScroll);
+          }
+        }, { passive: true });
+
+        // Smooth pointer/mouse drag support on narrow viewports (e.g. desktop narrow window)
+        var isPointerDown = false;
+        var startX = 0;
+        var startScrollLeft = 0;
+        var dragged = false;
+
+        track.addEventListener('mousedown', function (e) {
+          if (window.innerWidth > 768 || e.button !== 0) return;
+          isPointerDown = true;
+          dragged = false;
+          startX = e.pageX;
+          startScrollLeft = track.scrollLeft;
+          track.classList.add('is-dragging');
+        });
+
+        window.addEventListener('mousemove', function (e) {
+          if (!isPointerDown) return;
+          var delta = e.pageX - startX;
+          if (Math.abs(delta) > 6) {
+            dragged = true;
+            track.scrollLeft = startScrollLeft - delta;
+          }
+        });
+
+        window.addEventListener('mouseup', function () {
+          if (!isPointerDown) return;
+          isPointerDown = false;
+          track.classList.remove('is-dragging');
+          if (dragged) {
+            syncActiveFromScroll();
+          }
+        });
+
+        track.addEventListener('click', function (e) {
+          if (dragged) {
+            e.preventDefault();
+            e.stopPropagation();
+            dragged = false;
+          }
+        }, true);
+      });
+    });
+  }
+
+  // =========================================================================
   // DOM Ready Initialization
   // =========================================================================
   document.addEventListener('DOMContentLoaded', function () {
@@ -662,6 +878,7 @@
     initTopicFollows();
     initStrategicWhatsAppWire();
     initScrollToTop();
+    initMobileCarousels();
   });
 
 })();

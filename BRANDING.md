@@ -1,6 +1,6 @@
 # Magazine Afrique — Design System & Brand Guidelines
 > **Living Specification & Single Source of Truth**  
-> *Version: 1.9.7 · Last Updated: 2026-11-26*  
+> *Version: 1.9.8 · Last Updated: 2026-11-28*  
 > *Applies to: User Frontend (Desktop & Mobile) and WordPress Admin Console (ArtCraft)*
 
 ---
@@ -217,11 +217,12 @@ Featured images on single articles and landing pages must **never overflow horiz
 13. **The Afrique Chronicle & Opinion:** 3-column sovereign essays & columnists gallery.
 14. **Pan-African Topic Radar** & **The Africa Brief (Circular Notice)**.
 
-### 5.1 Mobile Horizontal Swipe Decks (`<= 768px`)
-To keep the mobile homepage crisp and prevent endless vertical scrolling:
-- **2-Column Companion Decks** (`88%` slide width with right-edge peek, `scroll-snap-type: x mandatory`): Hero (`Lead Story` ⇄ `Continental Telegraph`), Business (`AfCFTA Dossier` ⇄ `Corporate Wire`), YouTube (`Video Player` ⇄ `Broadcast Wire Queue`), and How-To (`Featured Playbook` ⇄ `Quick-Action Workbook Ledger`).
-- **Unified Multi-Panel Swipe Carousels** (`84%` / `78%` / `72%` width): Entertainment & Sports (flattened via `display: contents` so the 2 Entertainment cards + Sports Arena slide as 3 side-by-side panels), Lifestyle, Series, History Vault, Technology, Health, Biography, Education, Chronicle & Opinion, and Field Shorts.
-- **Horizontal Chip Ribbons:** Series sub-categories and Pan-African Topic Radar chips scroll cleanly on one horizontal strip instead of wrapping vertically.
+### 5.1 Mobile-First Editorial Carousels (`<= 768px`)
+To keep the mobile homepage crisp without native horizontal scrollbars:
+- **Zero Native Scrollbars:** All mobile carousel tracks suppress native scrollbars (`scrollbar-width: none`, `::-webkit-scrollbar { display: none }`).
+- **Interactive Carousel Controls (`.ma-carousel-controls`):** Dynamically mounted beneath each multi-slide track (`initMobileCarousels()` in `reader-engine.js`) with expanding Savannah Ochre/Gold pagination dots, live `01 / 02` counter, and tactile `‹` / `›` slide buttons, synced live with touch-snap swipes and mouse drag.
+- **2-Slide Companion Carousels** (`92%` width, `scroll-snap-stop: always`): Hero, Business (`AfCFTA Dossier` ⇄ `Corporate Wire`), YouTube (`Video Player` ⇄ `Broadcast Wire`), and How-To (`Field Playbook` ⇄ `Workbook Ledger`).
+- **Multi-Card Carousels** (`88%` / `80%` / `74%` width): Entertainment & Sports (3-slide deck), Lifestyle, Series, History Vault, Technology, Health, Biography, Education, Chronicle & Opinion, and Field Shorts.
 
 ---
 

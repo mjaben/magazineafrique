@@ -10536,59 +10536,23 @@ body {
 }
 
 /* ==========================================================================
-   14. MOBILE SCROLL-SNAP TOUCH CAROUSELS FOR CARD SECTIONS
+   14. MOBILE CAROUSEL BASE (Zero Native Scrollbars — Controls in Section 16)
    ========================================================================== */
-@media (max-width: 640px) {
-  .lifestyle-postcards-grid,
-  .tech-grid-4col,
-  .howtos-manual-grid,
-  .desk-health-wellness .grid-aligned-3col,
-  .archive-vault-grid,
-  .yt-shorts-shelf-grid {
+@media (max-width: 768px) {
+  .howtos-manual-grid {
     display: flex !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
     scroll-snap-type: x mandatory !important;
     -webkit-overflow-scrolling: touch !important;
-    padding-bottom: 1.25rem !important;
-    padding-left: 0.5rem !important;
-    padding-right: 0.5rem !important;
-    margin-left: -0.5rem !important;
-    margin-right: -0.5rem !important;
-    gap: 1rem !important;
-    scrollbar-width: thin;
-    scrollbar-color: #B85D18 transparent;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
   }
 
-  .lifestyle-postcards-grid::-webkit-scrollbar,
-  .tech-grid-4col::-webkit-scrollbar,
-  .howtos-manual-grid::-webkit-scrollbar,
-  .desk-health-wellness .grid-aligned-3col::-webkit-scrollbar,
-  .archive-vault-grid::-webkit-scrollbar,
-  .yt-shorts-shelf-grid::-webkit-scrollbar {
-    height: 4px;
-  }
-
-  .lifestyle-postcards-grid::-webkit-scrollbar-thumb,
-  .tech-grid-4col::-webkit-scrollbar-thumb,
-  .howtos-manual-grid::-webkit-scrollbar-thumb,
-  .desk-health-wellness .grid-aligned-3col::-webkit-scrollbar-thumb,
-  .archive-vault-grid::-webkit-scrollbar-thumb,
-  .yt-shorts-shelf-grid::-webkit-scrollbar-thumb {
-    background-color: #B85D18;
-    border-radius: 2px;
-  }
-
-  .lifestyle-postcards-grid > *,
-  .tech-grid-4col > *,
-  .howtos-manual-grid > *,
-  .desk-health-wellness .grid-aligned-3col > *,
-  .archive-vault-grid > *,
-  .yt-shorts-shelf-grid > * {
-    flex: 0 0 82% !important;
-    max-width: 82% !important;
-    scroll-snap-align: start !important;
-    box-sizing: border-box !important;
+  .howtos-manual-grid::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
   }
 }
 
@@ -12427,10 +12391,13 @@ body {
 }
 
 /* ==========================================================================
-   MOBILE HORIZONTAL SWIPE DECKS & COMPACT LANDING RHYTHM (<= 768px)
-   Places companion columns side-by-side in snap-slidable decks so the mobile
-   homepage feels crisp and app-like rather than endlessly stacked vertically.
+   16. MOBILE-FIRST EDITORIAL CAROUSEL ENGINE (ZERO SCROLLBARS + DOTS & ARROWS)
+   True touch-swipe & button-controlled carousel slides on <= 768px viewports.
    ========================================================================== */
+.ma-carousel-controls {
+  display: none;
+}
+
 @media (max-width: 768px) {
   /* Keep top dateline on one crisp line */
   .dateline-inner {
@@ -12463,7 +12430,7 @@ body {
     margin-bottom: 1.5rem !important;
   }
 
-  /* Unified Horizontal Snap-Scroll Decks Across Landing Page Sections */
+  /* Zero-Scrollbar Touch-Snap Carousel Tracks */
   .viewport-hero-grid,
   .biz-ledger-grid,
   .youtube-studio-grid,
@@ -12485,16 +12452,39 @@ body {
     overflow-x: auto !important;
     overflow-y: hidden !important;
     scroll-snap-type: x mandatory !important;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain !important;
     -webkit-overflow-scrolling: touch !important;
-    gap: 0.9rem !important;
-    padding: 4px 1rem 14px 2px !important;
-    margin-left: -2px !important;
-    margin-right: -1rem !important;
+    gap: 0.85rem !important;
+    padding: 4px 6px 10px 2px !important;
+    margin: 0 !important;
     scroll-padding-left: 2px !important;
-    scrollbar-width: thin !important;
-    scrollbar-color: #B45309 transparent !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    cursor: grab;
   }
 
+  .viewport-hero-grid.is-dragging,
+  .biz-ledger-grid.is-dragging,
+  .youtube-studio-grid.is-dragging,
+  .marquee-ent-sports-grid.is-dragging,
+  .howtos-playbook-grid.is-dragging,
+  .series-dossier-grid.is-dragging,
+  .bio-portrait-grid.is-dragging,
+  .grid-2col-knowledge.is-dragging,
+  .desk-chronicle-opinion .grid-aligned-3col.is-dragging,
+  .desk-health-wellness .grid-aligned-3col.is-dragging,
+  .lifestyle-postcards-grid.is-dragging,
+  .archive-vault-grid.is-dragging,
+  .tech-grid-4col.is-dragging,
+  .yt-shorts-shelf-grid.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none !important;
+    scroll-behavior: auto !important;
+    user-select: none;
+  }
+
+  /* Completely Suppress Native WebKit Scrollbars */
   .viewport-hero-grid::-webkit-scrollbar,
   .biz-ledger-grid::-webkit-scrollbar,
   .youtube-studio-grid::-webkit-scrollbar,
@@ -12509,58 +12499,44 @@ body {
   .archive-vault-grid::-webkit-scrollbar,
   .tech-grid-4col::-webkit-scrollbar,
   .yt-shorts-shelf-grid::-webkit-scrollbar {
-    height: 3px !important;
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
   }
 
-  .viewport-hero-grid::-webkit-scrollbar-thumb,
-  .biz-ledger-grid::-webkit-scrollbar-thumb,
-  .youtube-studio-grid::-webkit-scrollbar-thumb,
-  .marquee-ent-sports-grid::-webkit-scrollbar-thumb,
-  .howtos-playbook-grid::-webkit-scrollbar-thumb,
-  .series-dossier-grid::-webkit-scrollbar-thumb,
-  .bio-portrait-grid::-webkit-scrollbar-thumb,
-  .grid-2col-knowledge::-webkit-scrollbar-thumb,
-  .desk-chronicle-opinion .grid-aligned-3col::-webkit-scrollbar-thumb,
-  .desk-health-wellness .grid-aligned-3col::-webkit-scrollbar-thumb,
-  .lifestyle-postcards-grid::-webkit-scrollbar-thumb,
-  .archive-vault-grid::-webkit-scrollbar-thumb,
-  .tech-grid-4col::-webkit-scrollbar-thumb,
-  .yt-shorts-shelf-grid::-webkit-scrollbar-thumb {
-    background-color: #B45309 !important;
-    border-radius: 999px !important;
-  }
-
-  /* 2-Column Side-by-Side Companion Decks (Lead + Wire/Ledger Peek at 88%) */
+  /* 2-Slide Companion Carousels (92% crisp slide with subtle edge hint) */
   .viewport-hero-grid > *,
   .biz-ledger-grid > *,
   .youtube-studio-grid > *,
   .howtos-playbook-grid > * {
-    flex: 0 0 88% !important;
-    width: 88% !important;
-    max-width: 88% !important;
+    flex: 0 0 92% !important;
+    width: 92% !important;
+    max-width: 92% !important;
     scroll-snap-align: start !important;
+    scroll-snap-stop: always !important;
     box-sizing: border-box !important;
     height: auto !important;
     min-width: 0 !important;
   }
 
-  /* Entertainment & Sports: Flatten pair so 2 Ent Cards + Sports Arena slide as 3 panels */
+  /* Entertainment & Sports: 2 Ent Cards + Sports Arena as 3 Carousel Slides */
   .marquee-ent-sports-grid .ent-cards-pair {
     display: contents !important;
   }
 
   .marquee-ent-sports-grid > .sports-arena-col,
   .marquee-ent-sports-grid .ent-cards-pair > article {
-    flex: 0 0 84% !important;
-    width: 84% !important;
-    max-width: 84% !important;
+    flex: 0 0 88% !important;
+    width: 88% !important;
+    max-width: 88% !important;
     scroll-snap-align: start !important;
+    scroll-snap-stop: always !important;
     box-sizing: border-box !important;
     height: auto !important;
     min-width: 0 !important;
   }
 
-  /* Multi-Card Editorial Decks (84% peek of next card) */
+  /* Multi-Card Editorial Carousels */
   .series-dossier-grid > *,
   .bio-portrait-grid > *,
   .grid-2col-knowledge > *,
@@ -12568,34 +12544,207 @@ body {
   .desk-health-wellness .grid-aligned-3col > *,
   .lifestyle-postcards-grid > *,
   .archive-vault-grid > * {
-    flex: 0 0 84% !important;
-    width: 84% !important;
-    max-width: 84% !important;
+    flex: 0 0 88% !important;
+    width: 88% !important;
+    max-width: 88% !important;
     scroll-snap-align: start !important;
+    scroll-snap-stop: always !important;
     box-sizing: border-box !important;
     height: auto !important;
     min-width: 0 !important;
   }
 
-  /* Compact 4-Col Tech & Vertical Shorts Decks */
+  /* Compact Tech & Vertical Field Shorts Carousels */
   .tech-grid-4col > * {
-    flex: 0 0 78% !important;
-    width: 78% !important;
-    max-width: 78% !important;
+    flex: 0 0 80% !important;
+    width: 80% !important;
+    max-width: 80% !important;
     scroll-snap-align: start !important;
+    scroll-snap-stop: always !important;
     box-sizing: border-box !important;
     height: auto !important;
   }
 
   .yt-shorts-shelf-grid > * {
-    flex: 0 0 72% !important;
-    width: 72% !important;
-    max-width: 72% !important;
+    flex: 0 0 74% !important;
+    width: 74% !important;
+    max-width: 74% !important;
     scroll-snap-align: start !important;
+    scroll-snap-stop: always !important;
     box-sizing: border-box !important;
   }
 
-  /* Compact inner spacing on side-by-side Wire & Workbook panels so height stays tight */
+  /* Editorial Carousel Control Bar (Pagination Dots + Counter + Prev/Next) */
+  .ma-carousel-controls {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.75rem !important;
+    margin-top: 0.55rem !important;
+    padding: 0 2px !important;
+  }
+
+  .ma-carousel-dots {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .ma-carousel-dot {
+    width: 7px !important;
+    height: 7px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 999px !important;
+    background: rgba(23, 21, 19, 0.24) !important;
+    cursor: pointer !important;
+    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease !important;
+  }
+
+  .ma-carousel-dot.is-active {
+    width: 22px !important;
+    background: #B45309 !important;
+  }
+
+  .ma-carousel-actions {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+  }
+
+  .ma-carousel-counter {
+    font-family: 'Geist Mono', 'JetBrains Mono', monospace !important;
+    font-size: 0.65rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    color: #78716C !important;
+    margin-right: 0.2rem !important;
+  }
+
+  .ma-carousel-nav-btn {
+    width: 30px !important;
+    height: 30px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    color: #171513 !important;
+    border: 1.5px solid #231F1D !important;
+    box-shadow: 2px 2px 0px #231F1D !important;
+    border-radius: 2px !important;
+    cursor: pointer !important;
+    transition: transform 0.14s ease, opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+  }
+
+  .ma-carousel-nav-btn:active:not(:disabled) {
+    transform: translate(1px, 1px) !important;
+    box-shadow: 1px 1px 0px #231F1D !important;
+  }
+
+  .ma-carousel-nav-btn:disabled {
+    opacity: 0.32 !important;
+    cursor: default !important;
+    box-shadow: none !important;
+  }
+
+  /* Dark Mode Carousel Controls */
+  [data-theme="dark"] .ma-carousel-dot {
+    background: rgba(250, 247, 242, 0.26) !important;
+  }
+
+  [data-theme="dark"] .ma-carousel-dot.is-active {
+    background: #FBBF24 !important;
+  }
+
+  [data-theme="dark"] .ma-carousel-counter {
+    color: #A39A8E !important;
+  }
+
+  [data-theme="dark"] .ma-carousel-nav-btn {
+    background: #1A1715 !important;
+    color: #FAF7F2 !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+    box-shadow: 2px 2px 0px #000000 !important;
+  }
+
+  [data-theme="dark"] .ma-carousel-nav-btn:hover:not(:disabled) {
+    border-color: #FBBF24 !important;
+    color: #FBBF24 !important;
+  }
+
+  /* Lifestyle Inverted Band Carousel Controls */
+  .desk-lifestyle-inverted .ma-carousel-dot {
+    background: rgba(250, 247, 242, 0.3) !important;
+  }
+
+  .desk-lifestyle-inverted .ma-carousel-dot.is-active {
+    background: #FBBF24 !important;
+  }
+
+  .desk-lifestyle-inverted .ma-carousel-counter {
+    color: #D6CEC3 !important;
+  }
+
+  .desk-lifestyle-inverted .ma-carousel-nav-btn {
+    background: #231F1D !important;
+    color: #FAF7F2 !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    box-shadow: 2px 2px 0px #000000 !important;
+  }
+
+  [data-theme="dark"] .desk-lifestyle-inverted .ma-carousel-dot {
+    background: rgba(23, 21, 19, 0.25) !important;
+  }
+
+  [data-theme="dark"] .desk-lifestyle-inverted .ma-carousel-dot.is-active {
+    background: #B45309 !important;
+  }
+
+  [data-theme="dark"] .desk-lifestyle-inverted .ma-carousel-counter {
+    color: #575149 !important;
+  }
+
+  [data-theme="dark"] .desk-lifestyle-inverted .ma-carousel-nav-btn {
+    background: #FFFFFF !important;
+    color: #171513 !important;
+    border-color: #231F1D !important;
+    box-shadow: 2px 2px 0px #231F1D !important;
+  }
+
+  /* Series Brand Band Carousel Controls */
+  .desk-series-fullwidth .ma-carousel-dot {
+    background: rgba(146, 64, 14, 0.3) !important;
+  }
+
+  .desk-series-fullwidth .ma-carousel-dot.is-active {
+    background: #92400E !important;
+  }
+
+  .desk-series-fullwidth .ma-carousel-nav-btn {
+    background: #FFFDF9 !important;
+    color: #78350F !important;
+    border-color: #92400E !important;
+    box-shadow: 2px 2px 0px #92400E !important;
+  }
+
+  [data-theme="dark"] .desk-series-fullwidth .ma-carousel-dot {
+    background: rgba(251, 191, 36, 0.26) !important;
+  }
+
+  [data-theme="dark"] .desk-series-fullwidth .ma-carousel-dot.is-active {
+    background: #FBBF24 !important;
+  }
+
+  [data-theme="dark"] .desk-series-fullwidth .ma-carousel-nav-btn {
+    background: #16110C !important;
+    color: #FAF7F2 !important;
+    border-color: rgba(245, 158, 11, 0.42) !important;
+    box-shadow: 2px 2px 0px #78350F !important;
+  }
+
+  /* Compact inner spacing on side-by-side Wire & Workbook panels */
   .biz-wire-ledger-box .biz-wire-card {
     padding: 0.55rem 0.65rem !important;
     gap: 0.65rem !important;
@@ -12616,13 +12765,14 @@ body {
     height: 62px !important;
   }
 
-  /* Series Sub-Category Filter Ribbon: Single Horizontal Swipeable Strip on Mobile */
+  /* Series Sub-Category Filter Ribbon: Single Horizontal Swipeable Strip */
   .series-nav-ribbon {
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
     gap: 0.65rem !important;
     padding: 0.55rem 0.75rem !important;
     scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
   }
 
   .series-nav-ribbon::-webkit-scrollbar {
@@ -12639,12 +12789,13 @@ body {
     flex-shrink: 0 !important;
   }
 
-  /* Pan-African Topic Radar: Compact Horizontal Swipeable Chip Row on Mobile */
+  /* Pan-African Topic Radar: Single Horizontal Swipeable Chip Row */
   .vintage-dispatch-compass-strip .compass-tags-row {
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
     padding-bottom: 4px !important;
     scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
   }
 
   .vintage-dispatch-compass-strip .compass-tags-row::-webkit-scrollbar {
