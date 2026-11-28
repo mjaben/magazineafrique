@@ -87,9 +87,25 @@ body.ma-sovereign-admin a:hover {
   color: #FDE68A;
 }
 
-.wrap {
-  margin: 1.75rem 2rem 3.5rem !important;
-  max-width: 1400px !important;
+/* Full-Width Desktop Monitor Expansion (Zero Wasted Side Gutters) */
+.wrap,
+.wrap.artcraft-dark-canvas,
+.ma-dash-shell,
+.workspace-editorial-container,
+#wpbody-content > .wrap {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 20px 28px 44px !important;
+  box-sizing: border-box !important;
+}
+
+body.index-php #wpbody-content > .wrap {
+  padding: 0 !important;
+}
+
+#wpbody-content {
+  padding-bottom: 56px !important;
 }
 
 /* Buy Ad Space Masthead H1 across ALL WP-Admin screens */
@@ -399,31 +415,55 @@ h2.nav-tab-wrapper,
   color: var(--ma-gold) !important;
 }
 
-/* Filter Pill Strip (.subsubsub) — Exact Buy Ad Space Dark Strip & Ochre Active Pill */
+/* Filter Pill Strip (.subsubsub) — Clean Buy Ad Space Bar (Zero Pipes, Zero Stray Counts) */
 .subsubsub {
   background: var(--ma-chrome) !important;
   border: 1px solid var(--ma-border) !important;
   border-radius: var(--ma-radius) !important;
-  padding: 0.65rem 0.9rem !important;
-  margin: 0 0 1.25rem !important;
-  gap: 0.4rem !important;
+  padding: 8px 12px !important;
+  margin: 0 0 14px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
   width: 100% !important;
+  float: none !important;
   box-sizing: border-box !important;
 }
 
+/* Hide WordPress literal "|" text nodes & stray outside counts cleanly */
+.subsubsub li {
+  font-size: 0 !important;
+  line-height: 0 !important;
+  color: transparent !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
 .subsubsub a {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid transparent !important;
-  border-radius: 3px !important;
-  color: var(--ma-ink) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: 28px !important;
+  padding: 0 11px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: var(--ma-radius) !important;
+  color: var(--ma-ink-secondary) !important;
   font-family: var(--ma-font-mono) !important;
   font-size: 11px !important;
   font-weight: 600 !important;
-  padding: 4px 10px !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
 }
 
 .subsubsub a:hover {
-  background: rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.11) !important;
+  border-color: var(--ma-border-strong) !important;
   color: #FFFFFF !important;
 }
 
@@ -434,12 +474,163 @@ h2.nav-tab-wrapper,
   font-weight: 800 !important;
 }
 
+.subsubsub .count {
+  font-family: var(--ma-font-mono) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--ma-ink-muted) !important;
+  padding: 2px 6px !important;
+  border-radius: 3px !important;
+}
+
+.subsubsub a:hover .count {
+  color: #FFFFFF !important;
+}
+
 .subsubsub a.current .count {
-  background: rgba(23, 21, 19, 0.18) !important;
+  background: rgba(23, 21, 19, 0.2) !important;
   color: #171513 !important;
 }
 
-/* Inputs, Textareas, Selects, Checkboxes, Radios — Warm Inset #11100F */
+/* Search Box — Sleek Aligned Command Search Bar */
+p.search-box {
+  float: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  margin: 0 0 12px !important;
+  height: auto !important;
+}
+
+p.search-box input[type="search"] {
+  width: 280px !important;
+  max-width: 100% !important;
+  height: 36px !important;
+  padding: 0 12px 0 34px !important;
+  background-color: var(--ma-surface-inset) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23A39A8E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: 11px center !important;
+  border: 1px solid var(--ma-border-strong) !important;
+  border-radius: var(--ma-radius) !important;
+  font-family: var(--ma-font-mono) !important;
+  font-size: 11.5px !important;
+}
+
+p.search-box input[type="submit"] {
+  height: 36px !important;
+  line-height: 34px !important;
+  padding: 0 14px !important;
+  background: var(--ma-surface) !important;
+  border: 1px solid var(--ma-border-strong) !important;
+  color: var(--ma-ink) !important;
+}
+
+p.search-box input[type="submit"]:hover {
+  background: var(--ma-ochre) !important;
+  border-color: var(--ma-ochre) !important;
+  color: #171513 !important;
+}
+
+/* Unified Toolbar Bar (.tablenav.top & .tablenav.bottom) */
+.tablenav {
+  background: var(--ma-chrome) !important;
+  border: 1px solid var(--ma-border) !important;
+  border-radius: var(--ma-radius) !important;
+  padding: 10px 14px !important;
+  margin: 0 0 14px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 10px 14px !important;
+  clear: both !important;
+  box-sizing: border-box !important;
+}
+
+.tablenav.bottom {
+  margin: 14px 0 0 !important;
+}
+
+.tablenav .alignleft,
+.tablenav .alignright,
+.tablenav .actions {
+  float: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.tablenav .actions.bulkactions {
+  padding-right: 12px !important;
+  border-right: 1px solid var(--ma-border) !important;
+}
+
+.tablenav br.clear {
+  display: none !important;
+}
+
+/* Redesigned Modern Dropdowns (<select>) Across ALL WP-Admin */
+select,
+.tablenav select,
+table.form-table select {
+  background-color: var(--ma-surface) !important;
+  border: 1px solid var(--ma-border-strong) !important;
+  color: var(--ma-ink) !important;
+  border-radius: var(--ma-radius) !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 34px 0 12px !important;
+  font-family: var(--ma-font-mono) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  line-height: 32px !important;
+  max-width: 240px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%23FBBF24' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 13px !important;
+  cursor: pointer !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+select:hover,
+.tablenav select:hover {
+  background-color: var(--ma-surface-hover) !important;
+  border-color: var(--ma-gold-border) !important;
+  color: #FFFFFF !important;
+}
+
+select:focus,
+.tablenav select:focus {
+  background-color: var(--ma-surface-inset) !important;
+  border-color: var(--ma-ochre) !important;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.26) !important;
+  color: #FFFFFF !important;
+  outline: none !important;
+}
+
+select option {
+  background-color: #171513 !important;
+  color: #FAF7F2 !important;
+  font-family: var(--ma-font-sans) !important;
+  font-size: 12.5px !important;
+  padding: 8px 12px !important;
+}
+
+/* Inputs, Textareas, Checkboxes, Radios — Warm Inset #11100F */
 input[type="text"],
 input[type="search"],
 input[type="email"],
@@ -450,8 +641,7 @@ input[type="tel"],
 input[type="date"],
 input[type="datetime-local"],
 input[type="time"],
-textarea,
-select {
+textarea {
   background-color: var(--ma-surface-inset) !important;
   border: 1px solid var(--ma-border-strong) !important;
   color: var(--ma-ink) !important;
@@ -464,16 +654,10 @@ input[type="email"]:focus,
 input[type="url"]:focus,
 input[type="password"]:focus,
 input[type="number"]:focus,
-textarea:focus,
-select:focus {
+textarea:focus {
   background-color: #0B0A09 !important;
   border-color: var(--ma-ochre) !important;
   box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25) !important;
-}
-
-select option {
-  background-color: var(--ma-surface) !important;
-  color: var(--ma-ink) !important;
 }
 
 input[type="checkbox"]:not(.components-form-toggle__input),
@@ -578,28 +762,141 @@ table.form-table th {
   color: var(--ma-gold) !important;
 }
 
-.tablenav-pages .pagination-links .button,
-.tablenav-pages .pagination-links a,
-.tablenav-pages .pagination-links span {
-  background: var(--ma-surface) !important;
-  border: 1px solid var(--ma-border) !important;
-  border-radius: var(--ma-radius) !important;
-  color: var(--ma-ink) !important;
+/* Clean Single-Layer Pagination (Eliminates All Nested Double/Triple Boxes) */
+.tablenav-pages {
+  margin-left: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  float: none !important;
 }
 
-.tablenav-pages .pagination-links a:hover,
-.tablenav-pages .pagination-links .button:hover {
+.tablenav .displaying-num {
+  font-family: var(--ma-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  color: var(--ma-ink-muted) !important;
+  margin: 0 !important;
+}
+
+.tablenav-pages .pagination-links {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+/* Strip EVERY nested wrapper span inside pagination (preserving .screen-reader-text visually hidden) */
+.tablenav-pages .pagination-links .paging-input,
+.tablenav-pages .pagination-links .tablenav-paging-text,
+.tablenav-pages .pagination-links .total-pages,
+.tablenav-pages .pagination-links a > span:not(.screen-reader-text),
+.tablenav-pages .pagination-links .button > span:not(.screen-reader-text) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  height: auto !important;
+  line-height: 1 !important;
+  color: inherit !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.tablenav-pages .pagination-links .screen-reader-text {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.tablenav-pages .pagination-links .paging-input {
+  gap: 6px !important;
+  font-family: var(--ma-font-mono) !important;
+  font-size: 11.5px !important;
+  color: var(--ma-ink-muted) !important;
+  padding: 0 4px !important;
+}
+
+.tablenav-pages .pagination-links .total-pages {
+  color: var(--ma-ink) !important;
+  font-weight: 700 !important;
+  margin-left: 4px !important;
+}
+
+.tablenav-pages .current-page {
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 6px !important;
+  text-align: center !important;
+  background: var(--ma-surface-inset) !important;
+  border: 1px solid var(--ma-border-strong) !important;
+  border-radius: var(--ma-radius) !important;
+  color: var(--ma-gold) !important;
+  font-family: var(--ma-font-mono) !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+
+/* Style ONLY the actual pagination nav buttons (« ‹ › ») */
+.tablenav-pages .pagination-links > a.button,
+.tablenav-pages .pagination-links > span.tablenav-pages-navspan.button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  background: var(--ma-surface) !important;
+  border: 1px solid var(--ma-border-strong) !important;
+  border-radius: var(--ma-radius) !important;
+  color: var(--ma-ink) !important;
+  font-family: var(--ma-font-mono) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
+
+.tablenav-pages .pagination-links > a.button:hover {
   background: var(--ma-ochre) !important;
   border-color: var(--ma-ochre) !important;
   color: #171513 !important;
 }
 
+.tablenav-pages .pagination-links > span.tablenav-pages-navspan.disabled {
+  opacity: 0.35 !important;
+  background: var(--ma-surface-inset) !important;
+  border-color: var(--ma-border-soft) !important;
+  color: var(--ma-ink-subtle) !important;
+  cursor: not-allowed !important;
+}
+
 /* ==========================================================================
-   4. EXECUTIVE DASHBOARD — 100% BUY AD SPACE BROADSHEET DESIGN
+   4. EXECUTIVE DASHBOARD — 100% BUY AD SPACE BROADSHEET DESIGN (FULL WIDTH)
    ========================================================================== */
 .ma-dash-shell {
-  max-width: 1400px !important;
-  padding: 1.5rem 2rem 3.5rem !important;
+  max-width: none !important;
+  width: 100% !important;
+  padding: 22px 28px 44px !important;
+}
+
+@media (min-width: 1680px) {
+  .ma-ops-grid {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) !important;
+  }
 }
 
 .ma-dash-header {
@@ -883,6 +1180,175 @@ table.form-table th {
 .googlesitekit-entity-header {
   background-color: var(--ma-chrome) !important;
   border-color: var(--ma-border) !important;
+}
+
+/* ==========================================================================
+   5B. PLUGINS PAGE — HIGH-CONTRAST TEXT, DARK INLINE NOTICES & ZERO GHOST CARDS
+   ========================================================================== */
+.plugins-php .wp-list-table.plugins tr.active,
+.plugins-php .wp-list-table.plugins tr.inactive {
+  background: var(--ma-surface) !important;
+  border: 1px solid var(--ma-border) !important;
+  border-radius: var(--ma-radius) !important;
+  box-shadow: var(--ma-shadow) !important;
+}
+
+/* Single crisp left border on card only (never duplicate inner vertical bar on th/td) */
+.plugins-php .wp-list-table.plugins tr.active {
+  border-left: 3px solid var(--ma-ochre) !important;
+}
+
+.plugins-php .wp-list-table.plugins tr.inactive {
+  border-left: 3px solid rgba(255, 255, 255, 0.18) !important;
+}
+
+.plugins-php .wp-list-table.plugins tr.active th,
+.plugins-php .wp-list-table.plugins tr.active td,
+.plugins-php .wp-list-table.plugins tr.inactive th,
+.plugins-php .wp-list-table.plugins tr.inactive td,
+.plugins-php .wp-list-table.plugins tr.plugin-update-tr td {
+  border-left: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Force crisp high-contrast ink on ALL plugin card text, descriptions, versions & auto-updates */
+.plugins-php .wp-list-table.plugins .plugin-title strong {
+  font-family: var(--ma-font-serif) !important;
+  font-size: 1.15rem !important;
+  font-weight: 800 !important;
+  color: #FFFFFF !important;
+}
+
+.plugins-php .wp-list-table.plugins .plugin-description,
+.plugins-php .wp-list-table.plugins .plugin-description p,
+.plugins-php .wp-list-table.plugins .column-description,
+.plugins-php .wp-list-table.plugins .column-description p,
+.plugins-php .wp-list-table.plugins .column-auto-updates,
+.plugins-php .wp-list-table.plugins .column-auto-updates p,
+.plugins-php .wp-list-table.plugins .auto-update-time {
+  color: var(--ma-ink-secondary) !important;
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+}
+
+.plugins-php .wp-list-table.plugins .second.plugin-version-author-uri,
+.plugins-php .wp-list-table.plugins .second.plugin-version-author-uri span {
+  color: var(--ma-ink-muted) !important;
+}
+
+.plugins-php .wp-list-table.plugins .second.plugin-version-author-uri a,
+.plugins-php .wp-list-table.plugins .column-auto-updates a {
+  color: var(--ma-gold) !important;
+  text-decoration: none !important;
+}
+
+.plugins-php .wp-list-table.plugins .second.plugin-version-author-uri a:hover,
+.plugins-php .wp-list-table.plugins .column-auto-updates a:hover {
+  color: #FDE68A !important;
+  text-decoration: underline !important;
+}
+
+/* High-Contrast Plugin Update Available Banner (Fixes Dark-on-Dark CookieYes Text!) */
+.plugins-php .magafrique-plugin-update-notice,
+.plugins-php .magafrique-plugin-update-notice p,
+.plugins-php .magafrique-plugin-update-notice span,
+.plugins-php .magafrique-plugin-update-notice div,
+.plugins-php .plugin-update-tr .update-message,
+.plugins-php .plugin-update-tr .update-message p {
+  color: #FAF7F2 !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  margin: 0 !important;
+  background: transparent !important;
+}
+
+.plugins-php .magafrique-plugin-update-notice {
+  background: rgba(217, 119, 6, 0.14) !important;
+  border: 1px solid rgba(245, 158, 11, 0.42) !important;
+  border-radius: var(--ma-radius) !important;
+  padding: 10px 12px !important;
+  margin-top: 12px !important;
+}
+
+.plugins-php .magafrique-plugin-update-notice strong {
+  color: #FBBF24 !important;
+  font-family: var(--ma-font-mono) !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+
+.plugins-php .magafrique-plugin-update-notice a,
+.plugins-php .plugin-update-tr .update-message a {
+  color: #FBBF24 !important;
+  font-weight: 700 !important;
+  text-decoration: underline !important;
+}
+
+.plugins-php .magafrique-plugin-update-notice a:hover,
+.plugins-php .plugin-update-tr .update-message a:hover {
+  color: #FFFFFF !important;
+}
+
+/* Darken ALL WordPress Inline Notices (Fixes Glaring White "Updated!" Box) */
+.notice.inline,
+.notice-alt,
+.plugins-php .update-message.notice,
+.plugins-php .updated-message,
+.plugins-php .updating-message,
+.wrap .notice.inline {
+  background-color: #161A17 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-left: 3px solid var(--ma-ochre) !important;
+  border-radius: var(--ma-radius) !important;
+  color: var(--ma-ink) !important;
+  padding: 9px 12px !important;
+  margin: 8px 0 0 !important;
+  box-shadow: none !important;
+}
+
+.notice.inline p,
+.notice-alt p,
+.updated-message p,
+.updating-message p {
+  color: var(--ma-ink) !important;
+  margin: 0 !important;
+}
+
+.notice.inline.notice-success,
+.plugins-php .updated-message,
+.plugins-php .notice-success.notice-alt {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+  border-left: 3px solid #10B981 !important;
+  color: #6EE7B7 !important;
+}
+
+.notice.inline.notice-success p,
+.plugins-php .updated-message p {
+  color: #A7F3D0 !important;
+}
+
+.notice.inline.notice-warning,
+.plugins-php .notice-warning.notice-alt {
+  background-color: rgba(217, 119, 6, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.4) !important;
+  border-left: 3px solid #F59E0B !important;
+  color: #FDE68A !important;
+}
+
+.notice.inline.notice-error,
+.plugins-php .notice-error.notice-alt {
+  background-color: rgba(239, 68, 68, 0.14) !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  border-left: 3px solid #EF4444 !important;
+  color: #FCA5A5 !important;
+}
+
+/* Keep plugin-update-tr rows out of the grid (updates live inside their parent card!) */
+.plugins-php .wp-list-table.plugins tr.plugin-update-tr {
+  display: none !important;
 }
 
 /* Branded Sovereign Admin Footer */

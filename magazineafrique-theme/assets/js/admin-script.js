@@ -219,7 +219,7 @@
     }
     wrapTablesWithArtCraftFrame();
 
-    // Attach plugin update notices directly inside parent plugin card in grid view
+    // Attach plugin update notices directly inside parent plugin card in grid view & sync live AJAX updates
     if ($('body').hasClass('plugins-php')) {
       $('tr.plugin-update-tr').each(function () {
         var $updateRow = $(this);
@@ -228,14 +228,29 @@
           var updateHtml = $updateRow.find('.update-message').html();
           if (updateHtml && $prevPlugin.find('.magafrique-plugin-update-notice').length === 0) {
             $prevPlugin.append(
-              '<div class="magafrique-plugin-update-notice" style="margin-top: 0.85rem; padding: 0.65rem 0.85rem; background: rgba(217, 119, 6, 0.12); border: 1px solid rgba(217, 119, 6, 0.35); border-radius: 4px; font-size: 11.5px; color: #FBBF24; line-height: 1.4;">' +
-                '<strong style="color: #FDE68A; display: inline-block; margin-right: 4px;">Update Available:</strong> ' +
+              '<div class="magafrique-plugin-update-notice">' +
+                '<strong>Update Available:</strong> ' +
                 updateHtml +
               '</div>'
             );
           }
         }
         $updateRow.hide();
+      });
+
+      // Mirror wp-updates.js completion into the parent plugin card instead of showing a ghost row
+      $(document).on('wp-plugin-update-success', function (e, response) {
+        if (!response || !response.plugin) return;
+        var $card = $('tr[data-plugin="' + response.plugin + '"]').first();
+        if ($card.length) {
+          var $box = $card.find('.magafrique-plugin-update-notice');
+          var okHtml = '<div class="notice inline notice-success notice-alt"><p>✓ Updated successfully to latest version.</p></div>';
+          if ($box.length) {
+            $box.replaceWith(okHtml);
+          } else {
+            $card.append(okHtml);
+          }
+        }
       });
     }
 
@@ -330,6 +345,37 @@
         $accountLink.html(html.replace('Howdy, ', ''));
       }
     }
+
+    // 10b. Polish .subsubsub Filter Bar (Strip "|" pipes, tuck stray Yoast counts inside <a>, remove parens)
+    $('.subsubsub li').each(function () {
+      var $li = $(this);
+      var $a = $li.children('a').first();
+      if (!$a.length) return;
+
+      // Move any sibling .count (e.g. Yoast Cornerstone "(0)") inside the pill <a>
+      $li.children('.count').each(function () {
+        $a.append(' ').append($(this));
+      });
+
+      // Remove literal "|" text nodes outside <a>
+      $li.contents().filter(function () {
+        return this.nodeType === 3;
+      }).remove();
+
+      // Clean parentheses from counts: "(2,974)" -> "2,974"
+      $a.find('.count').each(function () {
+        var clean = $(this).text().replace(/[()]/g, '').trim();
+        $(this).text(clean);
+      });
+    });
+
+    // Add helpful placeholder to WP Admin search boxes
+    $('p.search-box input[type="search"]').each(function () {
+      if (!$(this).attr('placeholder')) {
+        var btnVal = $(this).siblings('input[type="submit"]').val() || 'Search...';
+        $(this).attr('placeholder', btnVal + '...');
+      }
+    });
 
     // 8. 1-Click Cache Purge Functionality (Both in Workspace Card & Admin Bar)
     function executeCachePurge(callback) {

@@ -612,10 +612,25 @@ if (!function_exists('magazineafrique_render_workspace_dashboard')) {
                                 <span class="ma-health-name">Web Push</span>
                                 <span class="ma-health-val"><?php echo $vapid_ready ? 'Ready' : 'Init'; ?></span>
                             </a>
-                            <a href="<?php echo esc_url(home_url('/news-sitemap.xml')); ?>" target="_blank" class="ma-health-item">
+                            <?php
+                            $last_ping_info = get_option('magazineafrique_sitemap_last_ping', array());
+                            $ping_interval  = get_option('magazineafrique_sitemap_ping_interval', 'hourly');
+                            $ping_labels    = array(
+                                'magafrique_15min'  => 'Every 15m',
+                                'magafrique_30min'  => 'Every 30m',
+                                'hourly'            => 'Hourly',
+                                'magafrique_6hours' => 'Every 6h',
+                                'twicedaily'        => 'Every 12h',
+                                'daily'             => 'Daily',
+                            );
+                            $ping_badge = !empty($last_ping_info['time'])
+                                ? human_time_diff((int) $last_ping_info['time'], $now_ts) . ' ago'
+                                : ($ping_labels[$ping_interval] ?? 'Hourly');
+                            ?>
+                            <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-desk#sitemap-ping-desk')); ?>" class="ma-health-item" title="Configure Sitemap Indexing Ping Schedule">
                                 <span class="ma-status-dot is-live"></span>
-                                <span class="ma-health-name">News Sitemap</span>
-                                <span class="ma-health-val">XML Live</span>
+                                <span class="ma-health-name">Sitemap Ping</span>
+                                <span class="ma-health-val"><?php echo esc_html($ping_badge); ?></span>
                             </a>
                             <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-desk')); ?>" class="ma-health-item">
                                 <span class="ma-status-dot is-live"></span>
@@ -746,7 +761,29 @@ if (!function_exists('magazineafrique_render_admin_desk_page')) {
             $message = 'Publisher settings updated successfully.';
         }
 
+        if (isset($_POST['magazineafrique_sitemap_ping_nonce']) && wp_verify_nonce($_POST['magazineafrique_sitemap_ping_nonce'], 'magazineafrique_sitemap_ping_action')) {
+            if (isset($_POST['sitemap_ping_interval'])) {
+                $allowed_int = array('magafrique_15min', 'magafrique_30min', 'hourly', 'magafrique_6hours', 'twicedaily', 'daily');
+                $chosen_int  = sanitize_key($_POST['sitemap_ping_interval']);
+                if (in_array($chosen_int, $allowed_int, true)) {
+                    update_option('magazineafrique_sitemap_ping_interval', $chosen_int, false);
+                    if (function_exists('magazineafrique_sync_sitemap_ping_schedule')) {
+                        magazineafrique_sync_sitemap_ping_schedule(true);
+                    }
+                    $message = 'Sitemap indexing ping schedule updated successfully.';
+                }
+            }
+            if (!empty($_POST['run_sitemap_ping_now']) && function_exists('magazineafrique_run_sitemap_indexing_ping')) {
+                magazineafrique_run_sitemap_indexing_ping('manual');
+                $message = 'Sitemap & search engine indexing ping dispatched (IndexNow + Google WebSub + News Sitemap).';
+            }
+        }
+
         $current_adsense_id = get_option('magazineafrique_adsense_client_id', 'ca-pub-7175564788277515');
+        $ping_interval      = get_option('magazineafrique_sitemap_ping_interval', 'hourly');
+        $last_ping          = get_option('magazineafrique_sitemap_last_ping', array());
+        $next_ping_ts       = wp_next_scheduled('magazineafrique_sitemap_ping_cron');
+        $indexnow_key       = function_exists('magazineafrique_get_indexnow_key') ? magazineafrique_get_indexnow_key() : '';
         ?>
         <div class="workspace-editorial-container">
             <div class="workspace-hero-header">
@@ -818,6 +855,79 @@ if (!function_exists('magazineafrique_render_admin_desk_page')) {
                         </a>
                     </div>
                 </div>
+            </div>
+
+            <!-- Sitemap Indexing & Automated Ping Scheduler Card -->
+            <div id="sitemap-ping-desk" class="workspace-tool-card" style="padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid rgba(255,255,255,0.12); background: #171513;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem; margin-bottom: 1.25rem;">
+                    <div>
+                        <span style="background: #D97706; color: #171513; font-family: 'Geist Mono', monospace; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 3px; display: inline-block; margin-bottom: 0.4rem;">
+                            SEARCH ENGINE INDEXING &amp; PING SCHEDULER
+                        </span>
+                        <h3 style="color: #FFFFFF; font-family: 'Newsreader', Georgia, serif; font-size: 1.3rem; font-weight: 800; margin: 0 0 0.3rem;">
+                            Automated Sitemap Ping, IndexNow &amp; Google WebSub
+                        </h3>
+                        <p style="color: #A39A8E; font-size: 12.5px; margin: 0; max-width: 720px; line-height: 1.5;">
+                            Automatically pings IndexNow (Bing/Yandex/DuckDuckGo/Copilot), Google WebSub Hub, and refreshes your Google News Sitemap on a recurring timer plus instantly whenever a new dispatch is published.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <a href="<?php echo esc_url(home_url('/sitemap_index.xml')); ?>" target="_blank" class="button">Sitemap Index ↗</a>
+                        <a href="<?php echo esc_url(home_url('/news-sitemap.xml')); ?>" target="_blank" class="button">News Sitemap ↗</a>
+                        <?php if ($indexnow_key) : ?>
+                            <a href="<?php echo esc_url(home_url('/' . $indexnow_key . '.txt')); ?>" target="_blank" class="button">IndexNow Key ↗</a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <!-- Live Ping Telemetry Strip -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.9rem; margin-bottom: 1.25rem;">
+                    <div style="background: #11100F; border: 1px solid rgba(255,255,255,0.1); padding: 0.9rem 1rem; border-radius: 4px;">
+                        <div style="font-family: 'Geist Mono', monospace; font-size: 10px; color: #A39A8E; text-transform: uppercase;">Last Indexing Ping</div>
+                        <div style="font-family: 'Geist Mono', monospace; font-size: 1rem; font-weight: 800; color: #FBBF24; margin-top: 4px;">
+                            <?php echo !empty($last_ping['time']) ? esc_html(date_i18n('M j, H:i', (int) $last_ping['time'])) : 'Pending First Run'; ?>
+                        </div>
+                        <div style="font-family: 'Geist Mono', monospace; font-size: 10px; color: #78716C; margin-top: 2px;">
+                            <?php echo !empty($last_ping['trigger']) ? 'Trigger: ' . esc_html(strtoupper($last_ping['trigger'])) . ' · ' . (int) ($last_ping['url_count'] ?? 0) . ' URLs' : 'Auto-runs on publish & timer'; ?>
+                        </div>
+                    </div>
+
+                    <div style="background: #11100F; border: 1px solid rgba(255,255,255,0.1); padding: 0.9rem 1rem; border-radius: 4px;">
+                        <div style="font-family: 'Geist Mono', monospace; font-size: 10px; color: #A39A8E; text-transform: uppercase;">Next Scheduled Ping</div>
+                        <div style="font-family: 'Geist Mono', monospace; font-size: 1rem; font-weight: 800; color: #34D399; margin-top: 4px;">
+                            <?php echo $next_ping_ts ? esc_html(human_time_diff(time(), $next_ping_ts)) : 'Active'; ?>
+                        </div>
+                        <div style="font-family: 'Geist Mono', monospace; font-size: 10px; color: #78716C; margin-top: 2px;">
+                            <?php echo $next_ping_ts ? 'At ' . esc_html(wp_date('M j, H:i T', $next_ping_ts)) : 'WP-Cron scheduled'; ?>
+                        </div>
+                    </div>
+
+                    <div style="background: #11100F; border: 1px solid rgba(255,255,255,0.1); padding: 0.9rem 1rem; border-radius: 4px;">
+                        <div style="font-family: 'Geist Mono', monospace; font-size: 10px; color: #A39A8E; text-transform: uppercase;">IndexNow / WebSub Status</div>
+                        <div style="font-family: 'Geist Mono', monospace; font-size: 11px; font-weight: 700; color: #FAF7F2; margin-top: 6px; line-height: 1.55;">
+                            IndexNow: <span style="color: #34D399;"><?php echo esc_html($last_ping['results']['indexnow'] ?? 'Ready'); ?></span><br>
+                            Google WebSub: <span style="color: #34D399;"><?php echo esc_html($last_ping['results']['websub_google'] ?? 'Ready'); ?></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Schedule Control & Manual Ping Form -->
+                <form method="post" action="#sitemap-ping-desk" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <?php wp_nonce_field('magazineafrique_sitemap_ping_action', 'magazineafrique_sitemap_ping_nonce'); ?>
+                    <label for="sitemap_ping_interval" style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #D6CEC3; font-weight: 700; text-transform: uppercase;">
+                        Ping Frequency:
+                    </label>
+                    <select name="sitemap_ping_interval" id="sitemap_ping_interval">
+                        <option value="magafrique_15min" <?php selected($ping_interval, 'magafrique_15min'); ?>>Every 15 Minutes (Breaking Wire)</option>
+                        <option value="magafrique_30min" <?php selected($ping_interval, 'magafrique_30min'); ?>>Every 30 Minutes</option>
+                        <option value="hourly" <?php selected($ping_interval, 'hourly'); ?>>Every 1 Hour (Recommended)</option>
+                        <option value="magafrique_6hours" <?php selected($ping_interval, 'magafrique_6hours'); ?>>Every 6 Hours</option>
+                        <option value="twicedaily" <?php selected($ping_interval, 'twicedaily'); ?>>Every 12 Hours</option>
+                        <option value="daily" <?php selected($ping_interval, 'daily'); ?>>Once Daily</option>
+                    </select>
+                    <button type="submit" class="button">Save Ping Schedule</button>
+                    <button type="submit" name="run_sitemap_ping_now" value="1" class="button button-primary">⚡ Ping Search Engines Now</button>
+                </form>
             </div>
         </div>
         <?php

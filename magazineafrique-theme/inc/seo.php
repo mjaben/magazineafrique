@@ -919,3 +919,230 @@ add_filter('robots_txt', function ($output, $public) {
 
     return $output . $lines;
 }, 999999, 2);
+
+/**
+ * ==========================================================================
+ * 8. AUTOMATED SITEMAP INDEXING & PING SCHEDULER (WP-CRON + INDEXNOW + WEBSUB)
+ * - Configurable recurring ping schedule (15m / 30m / hourly / 6h / 12h / daily)
+ * - Automatic rate-limited ping on every new published dispatch (5m cooldown)
+ * - Native IndexNow key generation + virtual /{key}.txt verification endpoint
+ * - Google WebSub (PubSubHubbub) real-time discovery pings for RSS & News
+ * - Rolling ping log + next scheduled ping timestamp for Gazette Desk UI
+ * ==========================================================================
+ */
+
+/**
+ * 8.1 Register Custom Cron Schedules for Sitemap Indexing Pings
+ */
+add_filter('cron_schedules', function ($schedules) {
+    if (!isset($schedules['magafrique_15min'])) {
+        $schedules['magafrique_15min'] = array(
+            'interval' => 15 * MINUTE_IN_SECONDS,
+            'display'  => esc_html__('Every 15 Minutes', 'magazineafrique'),
+        );
+    }
+    if (!isset($schedules['magafrique_30min'])) {
+        $schedules['magafrique_30min'] = array(
+            'interval' => 30 * MINUTE_IN_SECONDS,
+            'display'  => esc_html__('Every 30 Minutes', 'magazineafrique'),
+        );
+    }
+    if (!isset($schedules['magafrique_6hours'])) {
+        $schedules['magafrique_6hours'] = array(
+            'interval' => 6 * HOUR_IN_SECONDS,
+            'display'  => esc_html__('Every 6 Hours', 'magazineafrique'),
+        );
+    }
+    return $schedules;
+});
+
+/**
+ * 8.2 Get or Generate Persistent IndexNow Key & Serve /{key}.txt Virtually
+ */
+if (!function_exists('magazineafrique_get_indexnow_key')) {
+    function magazineafrique_get_indexnow_key() {
+        $key = get_option('magazineafrique_indexnow_key', '');
+        if (empty($key) || !preg_match('/^[a-f0-9]{32}$/', $key)) {
+            $key = md5(home_url('/') . wp_salt('auth') . 'mga_indexnow');
+            update_option('magazineafrique_indexnow_key', $key, false);
+        }
+        return $key;
+    }
+}
+
+add_action('init', function () {
+    $req_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '';
+    $path = trim((string) wp_parse_url($req_uri, PHP_URL_PATH), '/');
+    if (empty($path) || substr($path, -4) !== '.txt') {
+        return;
+    }
+    $key = magazineafrique_get_indexnow_key();
+    if ($path === $key . '.txt') {
+        status_header(200);
+        header('Content-Type: text/plain; charset=utf-8');
+        header('Cache-Control: public, max-age=86400');
+        echo $key;
+        exit;
+    }
+}, 1);
+
+/**
+ * 8.3 Advertise Google WebSub Hub in RSS2 & HTML Head for Instant News Crawling
+ */
+add_action('rss2_head', function () {
+    echo "\t<atom:link rel=\"hub\" href=\"https://pubsubhubbub.appspot.com/\" />\n";
+    echo "\t<atom:link rel=\"hub\" href=\"https://pubsubhubbub.superfeedr.com/\" />\n";
+});
+
+add_action('wp_head', function () {
+    echo '    <link rel="hub" href="https://pubsubhubbub.appspot.com/" />' . "\n";
+}, 3);
+
+/**
+ * 8.4 Execute Sitemap & Search Engine Indexing Ping (Non-Blocking Safe Timeouts)
+ */
+if (!function_exists('magazineafrique_run_sitemap_indexing_ping')) {
+    function magazineafrique_run_sitemap_indexing_ping($trigger = 'scheduled', $extra_urls = array()) {
+        $site_url      = home_url('/');
+        $host          = wp_parse_url($site_url, PHP_URL_HOST);
+        $sitemap_index = home_url('/sitemap_index.xml');
+        $news_sitemap  = home_url('/news-sitemap.xml');
+        $feed_url      = get_feed_link('rss2');
+        $indexnow_key  = magazineafrique_get_indexnow_key();
+
+        // Collect latest 5 published dispatch URLs for IndexNow batch submission
+        $url_list = array_merge(
+            array($site_url, $sitemap_index, $news_sitemap),
+            is_array($extra_urls) ? $extra_urls : array()
+        );
+        $recent = get_posts(array(
+            'post_type'      => 'post',
+            'post_status'    => 'publish',
+            'posts_per_page' => 5,
+            'orderby'        => 'modified',
+            'order'          => 'DESC',
+            'fields'         => 'ids',
+        ));
+        foreach ($recent as $pid) {
+            $url_list[] = get_permalink($pid);
+        }
+        $url_list = array_values(array_unique(array_filter($url_list)));
+
+        $results = array();
+
+        // 1. IndexNow Batch Submission (Bing, Yandex, DuckDuckGo, Seznam, Naver, Copilot)
+        $indexnow_payload = wp_json_encode(array(
+            'host'        => $host,
+            'key'         => $indexnow_key,
+            'keyLocation' => home_url('/' . $indexnow_key . '.txt'),
+            'urlList'     => array_slice($url_list, 0, 20),
+        ));
+
+        $in_res = wp_remote_post('https://api.indexnow.org/indexnow', array(
+            'timeout' => 6,
+            'headers' => array('Content-Type' => 'application/json; charset=utf-8'),
+            'body'    => $indexnow_payload,
+        ));
+        $results['indexnow'] = is_wp_error($in_res)
+            ? 'ERR: ' . $in_res->get_error_message()
+            : 'HTTP ' . (int) wp_remote_retrieve_response_code($in_res);
+
+        // 2. Google WebSub / PubSubHubbub Real-Time Ping (Google News & Discover)
+        $ws_res = wp_remote_post('https://pubsubhubbub.appspot.com/', array(
+            'timeout' => 6,
+            'body'    => array(
+                'hub.mode' => 'publish',
+                'hub.url'  => $feed_url,
+            ),
+        ));
+        $results['websub_google'] = is_wp_error($ws_res)
+            ? 'ERR: ' . $ws_res->get_error_message()
+            : 'HTTP ' . (int) wp_remote_retrieve_response_code($ws_res);
+
+        // 3. Superfeedr WebSub Hub Ping
+        $sf_res = wp_remote_post('https://pubsubhubbub.superfeedr.com/', array(
+            'timeout' => 5,
+            'body'    => array(
+                'hub.mode' => 'publish',
+                'hub.url'  => $feed_url,
+            ),
+        ));
+        $results['websub_superfeedr'] = is_wp_error($sf_res)
+            ? 'ERR: ' . $sf_res->get_error_message()
+            : 'HTTP ' . (int) wp_remote_retrieve_response_code($sf_res);
+
+        // 4. Warm /news-sitemap.xml so edge cache is fresh for crawlers
+        $nm_res = wp_remote_get($news_sitemap, array('timeout' => 5, 'sslverify' => false));
+        $results['news_sitemap'] = is_wp_error($nm_res)
+            ? 'ERR'
+            : 'HTTP ' . (int) wp_remote_retrieve_response_code($nm_res);
+
+        $now_ts = current_time('timestamp');
+        $entry  = array(
+            'time'      => $now_ts,
+            'time_iso'  => gmdate('c'),
+            'trigger'   => sanitize_key($trigger),
+            'url_count' => count($url_list),
+            'results'   => $results,
+        );
+
+        update_option('magazineafrique_sitemap_last_ping', $entry, false);
+
+        $log = get_option('magazineafrique_sitemap_ping_log', array());
+        if (!is_array($log)) {
+            $log = array();
+        }
+        array_unshift($log, $entry);
+        update_option('magazineafrique_sitemap_ping_log', array_slice($log, 0, 10), false);
+
+        return $entry;
+    }
+}
+add_action('magazineafrique_sitemap_ping_cron', function () {
+    magazineafrique_run_sitemap_indexing_ping('scheduled');
+});
+
+/**
+ * 8.5 Ensure Recurring Sitemap Ping Cron Event is Scheduled
+ */
+if (!function_exists('magazineafrique_sync_sitemap_ping_schedule')) {
+    function magazineafrique_sync_sitemap_ping_schedule($force_reschedule = false) {
+        $allowed  = array('magafrique_15min', 'magafrique_30min', 'hourly', 'magafrique_6hours', 'twicedaily', 'daily');
+        $interval = get_option('magazineafrique_sitemap_ping_interval', 'hourly');
+        if (!in_array($interval, $allowed, true)) {
+            $interval = 'hourly';
+        }
+
+        $next = wp_next_scheduled('magazineafrique_sitemap_ping_cron');
+        if ($force_reschedule && $next) {
+            wp_clear_scheduled_hook('magazineafrique_sitemap_ping_cron');
+            $next = false;
+        }
+        if (!$next) {
+            wp_schedule_event(time() + 120, $interval, 'magazineafrique_sitemap_ping_cron');
+        }
+    }
+}
+add_action('init', function () {
+    magazineafrique_sync_sitemap_ping_schedule(false);
+}, 20);
+
+/**
+ * 8.6 Instant Rate-Limited Ping When a New Dispatch is Published (5-Min Cooldown)
+ */
+add_action('transition_post_status', function ($new_status, $old_status, $post) {
+    if ($new_status !== 'publish' || !$post || $post->post_type !== 'post') {
+        return;
+    }
+    if (get_transient('magafrique_sitemap_ping_cooldown')) {
+        return;
+    }
+    set_transient('magafrique_sitemap_ping_cooldown', 1, 5 * MINUTE_IN_SECONDS);
+    $permalink = get_permalink($post->ID);
+    wp_schedule_single_event(time() + 10, 'magazineafrique_sitemap_ping_single', array($permalink));
+}, 20, 3);
+
+add_action('magazineafrique_sitemap_ping_single', function ($permalink = '') {
+    $extra = !empty($permalink) ? array($permalink) : array();
+    magazineafrique_run_sitemap_indexing_ping('publish', $extra);
+});
