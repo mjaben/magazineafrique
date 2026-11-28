@@ -210,11 +210,9 @@ if (!function_exists('magazineafrique_ensure_system_pages')) {
             return;
         }
 
+        // Note: /feed/ is served via virtual routing above (WordPress reserves the 'feed' page slug for RSS,
+        // which previously caused wp_insert_post to create duplicate feed-2, feed-3, ... pages daily).
         $pages = array(
-            'feed' => array(
-                'title'    => 'The Pan-African Reader Feed',
-                'template' => 'template-feed.php'
-            ),
             'profile' => array(
                 'title'    => 'Reader Profile',
                 'template' => 'template-profile.php'
@@ -262,6 +260,24 @@ if (!function_exists('magazineafrique_ensure_system_pages')) {
 
         if ($created) {
             flush_rewrite_rules(false);
+        }
+
+        // One-time cleanup of previously auto-generated duplicate feed-2, feed-3... pages
+        if (!get_option('magafrique_feed_dups_cleaned_v1')) {
+            global $wpdb;
+            $dup_ids = $wpdb->get_col(
+                "SELECT ID FROM {$wpdb->posts}
+                 WHERE post_type = 'page'
+                   AND post_status = 'publish'
+                   AND post_name REGEXP '^feed-[0-9]+$'
+                   AND post_title = 'The Pan-African Reader Feed'"
+            );
+            if (!empty($dup_ids)) {
+                foreach ($dup_ids as $dup_id) {
+                    wp_trash_post((int) $dup_id);
+                }
+            }
+            update_option('magafrique_feed_dups_cleaned_v1', '1', false);
         }
 
         set_transient('magafrique_pages_checked_v5', true, DAY_IN_SECONDS);
@@ -418,6 +434,45 @@ if (!function_exists('magazineafrique_ajax_upload_avatar')) {
 }
 
 /**
+ * 5b. Username Validation Helper & Formatting (Zero Spaces Enforced)
+ */
+if (!function_exists('magazineafrique_format_handle')) {
+    function magazineafrique_format_handle($raw_login) {
+        $clean = strtolower(preg_replace('/\s+/', '', (string) $raw_login));
+        $clean = preg_replace('/[^a-z0-9._-]/', '', $clean);
+        return $clean !== '' ? $clean : 'guest_reader';
+    }
+}
+
+if (!function_exists('magazineafrique_validate_no_space_username')) {
+    function magazineafrique_validate_no_space_username($raw_username) {
+        $raw = (string) $raw_username;
+        if (preg_match('/\s/', $raw)) {
+            return new WP_Error('username_has_space', esc_html__('Username cannot contain spaces. Use letters, numbers, dots, underscores, or hyphens only.', 'magazineafrique'));
+        }
+        if (!preg_match('/^[a-zA-Z0-9._-]{3,32}$/', $raw)) {
+            return new WP_Error('username_invalid_chars', esc_html__('Username must be 3–32 characters and contain only letters, numbers, dots, underscores, or hyphens (no spaces).', 'magazineafrique'));
+        }
+        return strtolower($raw);
+    }
+}
+
+// Enforce no spaces on standard WordPress new-user registrations & WP-Admin Add New User
+add_filter('registration_errors', function($errors, $sanitized_user_login, $user_email) {
+    $raw = isset($_POST['user_login']) ? (string) $_POST['user_login'] : (string) $sanitized_user_login;
+    if (preg_match('/\s/', $raw)) {
+        $errors->add('username_space', esc_html__('Username cannot contain spaces.', 'magazineafrique'));
+    }
+    return $errors;
+}, 10, 3);
+
+add_action('user_profile_update_errors', function($errors, $update, $user) {
+    if (!$update && isset($user->user_login) && preg_match('/\s/', (string) $user->user_login)) {
+        $errors->add('username_space', esc_html__('Username cannot contain spaces.', 'magazineafrique'));
+    }
+}, 10, 3);
+
+/**
  * 6. AJAX Handler: Update Full Reader Profile
  */
 if (!function_exists('magazineafrique_ajax_update_profile')) {
@@ -428,7 +483,10 @@ if (!function_exists('magazineafrique_ajax_update_profile')) {
             wp_send_json_error(array('message' => esc_html__('You must be signed in to edit your profile.', 'magazineafrique')));
         }
 
+        global $wpdb;
         $user_id      = get_current_user_id();
+        $current_user = wp_get_current_user();
+        $raw_username = isset($_POST['username']) ? trim((string) $_POST['username']) : '';
         $first_name   = isset($_POST['first_name']) ? sanitize_text_field($_POST['first_name']) : '';
         $last_name    = isset($_POST['last_name']) ? sanitize_text_field($_POST['last_name']) : '';
         $display_name = isset($_POST['display_name']) ? sanitize_text_field($_POST['display_name']) : '';
@@ -440,6 +498,24 @@ if (!function_exists('magazineafrique_ajax_update_profile')) {
         $city         = isset($_POST['city']) ? sanitize_text_field($_POST['city']) : '';
         $twitter      = isset($_POST['twitter']) ? sanitize_text_field($_POST['twitter']) : '';
         $linkedin     = isset($_POST['linkedin']) ? sanitize_text_field($_POST['linkedin']) : '';
+
+        // Validate & update username if supplied (strictly zero spaces)
+        $username_changed = false;
+        $new_username     = '';
+        if ($raw_username !== '') {
+            $validated = magazineafrique_validate_no_space_username($raw_username);
+            if (is_wp_error($validated)) {
+                wp_send_json_error(array('message' => $validated->get_error_message()));
+            }
+            $new_username = $validated;
+            if (strtolower($new_username) !== strtolower($current_user->user_login)) {
+                $existing_id = username_exists($new_username);
+                if ($existing_id && (int) $existing_id !== (int) $user_id) {
+                    wp_send_json_error(array('message' => esc_html__('That username is already taken by another reader.', 'magazineafrique')));
+                }
+                $username_changed = true;
+            }
+        }
 
         // Email validation
         if (!empty($email) && is_email($email)) {
@@ -454,8 +530,12 @@ if (!function_exists('magazineafrique_ajax_update_profile')) {
             'ID'           => $user_id,
             'first_name'   => $first_name,
             'last_name'    => $last_name,
-            'display_name' => $display_name ?: (trim($first_name . ' ' . $last_name) ?: wp_get_current_user()->user_login)
+            'display_name' => $display_name ?: (trim($first_name . ' ' . $last_name) ?: ($new_username ?: $current_user->user_login))
         );
+
+        if ($username_changed) {
+            $user_data['user_nicename'] = sanitize_title($new_username);
+        }
 
         if (!empty($email) && is_email($email)) {
             $user_data['user_email'] = $email;
@@ -464,6 +544,19 @@ if (!function_exists('magazineafrique_ajax_update_profile')) {
         $updated = wp_update_user($user_data);
         if (is_wp_error($updated)) {
             wp_send_json_error(array('message' => $updated->get_error_message()));
+        }
+
+        if ($username_changed) {
+            $wpdb->update(
+                $wpdb->users,
+                array('user_login' => $new_username),
+                array('ID' => $user_id),
+                array('%s'),
+                array('%d')
+            );
+            clean_user_cache($user_id);
+            wp_set_current_user($user_id);
+            wp_set_auth_cookie($user_id, true);
         }
 
         // Update meta fields
@@ -484,7 +577,10 @@ if (!function_exists('magazineafrique_ajax_update_profile')) {
             }
         }
 
-        wp_send_json_success(array('message' => esc_html__('Reader profile updated successfully!', 'magazineafrique')));
+        wp_send_json_success(array(
+            'message'  => esc_html__('Reader profile updated successfully!', 'magazineafrique'),
+            'username' => $new_username ?: magazineafrique_format_handle($current_user->user_login),
+        ));
     }
     add_action('wp_ajax_magazineafrique_update_profile', 'magazineafrique_ajax_update_profile');
 }
@@ -534,23 +630,29 @@ if (!function_exists('magazineafrique_ajax_onboarding_submit')) {
     function magazineafrique_ajax_onboarding_submit() {
         check_ajax_referer('magazineafrique_nonce', 'nonce');
 
-        $first_name = isset($_POST['first_name']) ? sanitize_text_field($_POST['first_name']) : '';
-        $last_name  = isset($_POST['last_name']) ? sanitize_text_field($_POST['last_name']) : '';
-        $email      = isset($_POST['email']) ? sanitize_email($_POST['email']) : '';
-        $username   = isset($_POST['username']) ? sanitize_user($_POST['username'], true) : '';
-        $password   = isset($_POST['password']) ? trim($_POST['password']) : '';
-        $gender     = isset($_POST['gender']) ? sanitize_text_field($_POST['gender']) : '';
-        $location   = isset($_POST['location']) ? sanitize_text_field($_POST['location']) : '';
-        $country    = isset($_POST['country']) ? sanitize_text_field($_POST['country']) : '';
-        $city       = isset($_POST['city']) ? sanitize_text_field($_POST['city']) : '';
+        $first_name   = isset($_POST['first_name']) ? sanitize_text_field($_POST['first_name']) : '';
+        $last_name    = isset($_POST['last_name']) ? sanitize_text_field($_POST['last_name']) : '';
+        $email        = isset($_POST['email']) ? sanitize_email($_POST['email']) : '';
+        $raw_username = isset($_POST['username']) ? (string) $_POST['username'] : '';
+        $password     = isset($_POST['password']) ? trim($_POST['password']) : '';
+        $gender       = isset($_POST['gender']) ? sanitize_text_field($_POST['gender']) : '';
+        $location     = isset($_POST['location']) ? sanitize_text_field($_POST['location']) : '';
+        $country      = isset($_POST['country']) ? sanitize_text_field($_POST['country']) : '';
+        $city         = isset($_POST['city']) ? sanitize_text_field($_POST['city']) : '';
 
         if (empty($email) || !is_email($email)) {
             wp_send_json_error(array('message' => esc_html__('Please provide a valid email address.', 'magazineafrique')));
         }
 
-        if (empty($username)) {
+        if (trim($raw_username) !== '') {
+            $validated_user = magazineafrique_validate_no_space_username($raw_username);
+            if (is_wp_error($validated_user)) {
+                wp_send_json_error(array('message' => $validated_user->get_error_message()));
+            }
+            $username = $validated_user;
+        } else {
             $parts = explode('@', $email);
-            $username = sanitize_user($parts[0], true);
+            $username = magazineafrique_format_handle($parts[0]);
         }
 
         if (empty($password)) {

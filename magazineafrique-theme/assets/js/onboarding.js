@@ -293,10 +293,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 4. Onboarding / Sign Up Form Submission -> Dispatches OTP & Transitions to Screen 3
   if (onboardingForm) {
+    const signupUsernameInput = onboardingForm.querySelector('input[name="username"]');
+    if (signupUsernameInput) {
+      signupUsernameInput.addEventListener('keydown', (e) => {
+        if (e.key === ' ') e.preventDefault();
+      });
+      signupUsernameInput.addEventListener('input', () => {
+        const cleaned = signupUsernameInput.value.replace(/\s+/g, '');
+        if (cleaned !== signupUsernameInput.value) {
+          signupUsernameInput.value = cleaned;
+        }
+      });
+    }
+
     onboardingForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const feedback = onboardingForm.querySelector('.signup-feedback');
       const submitBtn = onboardingForm.querySelector('button[type="submit"]');
+
+      if (signupUsernameInput && /\s/.test(signupUsernameInput.value)) {
+        if (feedback) feedback.innerHTML = '<div style="color: #8B2500; font-weight: bold; padding: 0.5rem 0;">Username cannot contain spaces.</div>';
+        signupUsernameInput.focus();
+        return;
+      }
 
       if (submitBtn) {
         submitBtn.disabled = true;

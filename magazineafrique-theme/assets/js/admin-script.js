@@ -13,22 +13,26 @@
 (function ($) {
   'use strict';
 
-  // SVG Line Icons matching the ArtCraft cards
+  // Clean Editorial Stroke SVG Icons (16px uniform proportion)
   var ICONS = {
-    dashboard: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>',
-    desk: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><path d="M18 14h-8"></path><path d="M15 18h-5"></path><path d="M10 6h8v4h-8V6Z"></path></svg>',
-    analytics: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>',
-    posts: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>',
-    media: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>',
-    pages: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>',
-    comments: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>',
-    appearance: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>',
-    plugins: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="8" height="8" rx="1"></rect><rect x="14" y="2" width="8" height="8" rx="1"></rect><rect x="2" y="14" width="8" height="8" rx="1"></rect><path d="M14 14h2a2 2 0 0 1 2 2v2"></path><path d="M20 20h-2a2 2 0 0 1-2-2v-2"></path></svg>',
-    users: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
-    tools: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>',
-    settings: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>',
-    search: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
-    mail: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>'
+    dashboard: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>',
+    desk: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><path d="M18 14h-8"></path><path d="M15 18h-5"></path><path d="M10 6h8v4h-8V6Z"></path></svg>',
+    analytics: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>',
+    posts: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>',
+    media: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>',
+    pages: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>',
+    comments: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>',
+    ads: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>',
+    push: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>',
+    appearance: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>',
+    plugins: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 17.5h7"></path><path d="M17.5 14v7"></path></svg>',
+    users: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+    tools: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>',
+    settings: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>',
+    search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+    mail: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>',
+    bolt: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>',
+    fallback: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>'
   };
 
   $(document).ready(function () {
@@ -38,19 +42,8 @@
       $('body').addClass('folded');
     }
 
-    // 2. Inject Top Sidebar Brand Row (Clean ArtCraft Style without top collapse clutter)
-    if ($('#adminmenuwrap').length > 0 && $('.artcraft-sidebar-header').length === 0) {
-      var deskUrl = magafrique_admin_vars ? magafrique_admin_vars.home_url + 'wp-admin/admin.php?page=magazineafrique-desk' : '#';
-      var $header = $(
-        '<div class="artcraft-sidebar-header">' +
-          '<a href="' + deskUrl + '" class="artcraft-sidebar-brand" title="Magazine Afrique Console">' +
-            '<div class="artcraft-brand-icon">MA</div>' +
-            '<span class="artcraft-sidebar-brand-name">MAGAZINE AFRIQUE</span>' +
-          '</a>' +
-        '</div>'
-      );
-      $('#adminmenuwrap').prepend($header);
-    }
+    // 2. Single Unified Brand Header lives in Top Bar (#wp-admin-bar-site-name) — remove any duplicate sidebar header
+    $('.artcraft-sidebar-header').remove();
 
     // 3. Track Bottom Collapse Button Click State
     $(document).on('click', '#collapse-button', function () {
@@ -60,12 +53,14 @@
       }, 100);
     });
 
-    // 4. Inject Modern SVG Line Icons into Sidebar (replacing Dashicons)
+    // 4. Inject Crisp Editorial SVG Icons into Every Sidebar Item (with guaranteed fallback)
     function injectModernIcons() {
       var iconMap = {
         '#menu-dashboard': ICONS.dashboard,
         '#toplevel_page_magazineafrique-desk': ICONS.desk,
         '#toplevel_page_magazineafrique-analytics': ICONS.analytics,
+        '#toplevel_page_magazineafrique-push': ICONS.push,
+        '#toplevel_page_magazineafrique-brand-ads': ICONS.ads,
         '#menu-posts': ICONS.posts,
         '#menu-media': ICONS.media,
         '#menu-pages': ICONS.pages,
@@ -79,22 +74,31 @@
         '#toplevel_page_wpseo_workouts': ICONS.search,
         '#toplevel_page_wpseo_dashboard': ICONS.search,
         '#toplevel_page_mailchimp-for-wp': ICONS.mail,
-        '#toplevel_page_gosmtp': ICONS.mail
+        '#toplevel_page_gosmtp': ICONS.mail,
+        '#toplevel_page_litespeed': ICONS.bolt
       };
 
       $.each(iconMap, function (selector, svgHtml) {
         var $item = $(selector);
         if ($item.length > 0) {
-          var $imgContainer = $item.find('.wp-menu-image');
-          if ($imgContainer.length > 0 && $imgContainer.find('svg').length === 0) {
-            $imgContainer.empty().html(svgHtml);
+          var $imgContainer = $item.find('> a > .wp-menu-image');
+          if ($imgContainer.length > 0) {
+            $imgContainer.removeAttr('style').empty().html(svgHtml);
           }
+        }
+      });
+
+      // Fallback SVG for ANY remaining top-level plugin or custom menu item so none renders blank
+      $('#adminmenu > li.menu-top').each(function () {
+        var $imgContainer = $(this).find('> a > .wp-menu-image');
+        if ($imgContainer.length > 0 && $imgContainer.find('svg').length === 0) {
+          $imgContainer.removeAttr('style').empty().html(ICONS.fallback);
         }
       });
     }
     injectModernIcons();
 
-    // 5. Organize Sidebar Hierarchy & Inject Glowing Group Headers
+    // 5. Organize Sidebar Hierarchy & Inject Section Group Headers
     function organizeSidebarHierarchy() {
       // Move Gazette Desk directly under Dashboard in WORKSPACE
       if ($('#toplevel_page_magazineafrique-desk').length > 0 && $('#menu-dashboard').length > 0) {
@@ -106,28 +110,23 @@
         $('#toplevel_page_googlesitekit-dashboard').insertAfter('#menu-settings');
       }
 
-      // Inject Menu Segmentation Group Headers with glowing colored dots
+      // Inject Menu Segmentation Group Headers with restrained section dots
       if ($('.artcraft-menu-group-header').length === 0) {
-        // Workspace group (Blue dot)
         if ($('#menu-dashboard').length > 0) {
-          $('<li class="artcraft-menu-group-header artcraft-group-workspace"><span class="artcraft-group-dot dot-blue"></span>WORKSPACE</li>').insertBefore('#menu-dashboard');
+          $('<li class="artcraft-menu-group-header artcraft-group-first artcraft-group-workspace"><span class="artcraft-group-dot dot-gold"></span>WORKSPACE</li>').insertBefore('#menu-dashboard');
         }
-        // Editorial group (Purple dot)
         if ($('#menu-posts').length > 0) {
-          $('<li class="artcraft-menu-group-header artcraft-group-editorial"><span class="artcraft-group-dot dot-purple"></span>EDITORIAL</li>').insertBefore('#menu-posts');
+          $('<li class="artcraft-menu-group-header artcraft-group-editorial"><span class="artcraft-group-dot dot-slate"></span>EDITORIAL</li>').insertBefore('#menu-posts');
         }
-        // System & Plugins group (Teal dot)
         if ($('#menu-appearance').length > 0) {
-          $('<li class="artcraft-menu-group-header artcraft-group-system"><span class="artcraft-group-dot dot-teal"></span>SYSTEM &amp; PLUGINS</li>').insertBefore('#menu-appearance');
+          $('<li class="artcraft-menu-group-header artcraft-group-system"><span class="artcraft-group-dot dot-slate"></span>SYSTEM &amp; PLUGINS</li>').insertBefore('#menu-appearance');
         }
-        // Administration group (Savannah Gold dot)
         if ($('#menu-users').length > 0) {
-          $('<li class="artcraft-menu-group-header artcraft-group-admin"><span class="artcraft-group-dot dot-gold"></span>ADMINISTRATION</li>').insertBefore('#menu-users');
+          $('<li class="artcraft-menu-group-header artcraft-group-admin"><span class="artcraft-group-dot dot-slate"></span>ADMINISTRATION</li>').insertBefore('#menu-users');
         }
-        // Integrations group (Gold dot)
-        var $firstIntegration = $('#toplevel_page_googlesitekit-dashboard, #toplevel_page_wpseo_dashboard, #toplevel_page_wpseo_workouts, #toplevel_page_mailchimp-for-wp, #toplevel_page_gosmtp').first();
+        var $firstIntegration = $('#toplevel_page_googlesitekit-dashboard, #toplevel_page_wpseo_dashboard, #toplevel_page_wpseo_workouts, #toplevel_page_mailchimp-for-wp, #toplevel_page_gosmtp, #toplevel_page_litespeed').first();
         if ($firstIntegration.length > 0) {
-          $('<li class="artcraft-menu-group-header artcraft-group-integrations"><span class="artcraft-group-dot dot-gold"></span>INTEGRATIONS</li>').insertBefore($firstIntegration);
+          $('<li class="artcraft-menu-group-header artcraft-group-integrations"><span class="artcraft-group-dot dot-slate"></span>INTEGRATIONS</li>').insertBefore($firstIntegration);
         }
       }
     }
@@ -383,11 +382,19 @@
     $('#wp-admin-bar-artcraft-admin-bar-purge').on('click', function (e) {
       e.preventDefault();
       var $pill = $(this).find('.artcraft-bar-purge-pill');
-      var origText = $pill.html();
-      $pill.html('⚡ Purging...');
+      var $label = $pill.find('span').last();
+      if ($label.length) {
+        $label.text('Purging...');
+      } else {
+        $pill.text('Purging...');
+      }
 
       executeCachePurge(function () {
-        $pill.html('✓ Done!');
+        if ($label.length) {
+          $label.text('Purged ✓');
+        } else {
+          $pill.text('Purged ✓');
+        }
         setTimeout(function () {
           window.location.reload();
         }, 500);

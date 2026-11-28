@@ -1,6 +1,6 @@
 # Magazine Afrique — Design System & Brand Guidelines
 > **Living Specification & Single Source of Truth**  
-> *Version: 1.9.11 · Last Updated: 2026-11-28*  
+> *Version: 1.9.13 · Last Updated: 2026-11-28*  
 > *Applies to: User Frontend (Desktop & Mobile) and WordPress Admin Console (ArtCraft)*
 
 ---
@@ -228,25 +228,30 @@ To keep the mobile homepage crisp without native horizontal scrollbars:
 
 ## 6. WordPress Admin Architecture (ArtCraft Console)
 
-### 6.1 Sidebar Section Titles & Spacing
-- Menu Group Headers (`WORKSPACE`, `EDITORIAL`, `SYSTEM & PLUGINS`, `ADMINISTRATION`, `INTEGRATIONS`) **must never stick to the screen edge**.
-- Enforced spacing:
-  ```css
-  .artcraft-menu-group-header {
-    padding: 18px 0 6px 20px !important; /* 20px breathing room from screen side */
-    letter-spacing: 0.14em !important;
-  }
-  ```
-- Accompanied by 6px glowing dots (Blue, Purple, Teal, Emerald, Gold).
+### 6.1 Top Command Bar & Sidebar Proportions
+- **Single Unified Brand Header (`#wpadminbar`):** Fixed `48px` dark command strip (`#131417`) spanning full width (`display: flex; justify-content: space-between;`). The top-left `#wp-admin-bar-site-name` aligns flush with the `224px` sidebar width (`60px` when folded) so branding is never duplicated inside the sidebar.
+- **Balanced Left / Right Split:** Left side holds Site Brand, Command Search (`Ctrl+K`), and `+ New`. Right side (`#wp-admin-bar-top-secondary`, `margin-left: auto`) holds compact, zero-clipping `28px` action pills (`Purge Cache`, `Live Gazette ↗`, `Alerts`) and pins the user profile (`#wp-admin-bar-my-account`) at the far right. All inner bar pills scope under `#wpadminbar` with `box-sizing: border-box !important` to override WordPress core's `#wpadminbar *` reset.
+- **Calm Editorial Sidebar (`224px` expanded / `60px` folded):**
+  - Clean `16px` stroke SVG icons (no loud rainbow boxes) in calm slate `#8B929E` that shift to crisp white on hover and **Savannah Gold `#FBBF24`** with a `2px` gold left accent on active items. Every menu item (including `Buy Ad Space` and third-party plugins) is guaranteed an SVG icon via fallback injection.
+  - Menu Group Headers (`WORKSPACE`, `EDITORIAL`, `SYSTEM & PLUGINS`, `ADMINISTRATION`, `INTEGRATIONS`) maintain clean left breathing room (`padding: 13px 12px 5px 18px !important; letter-spacing: 0.14em !important;`) with restrained `5px` section dots and hairline group dividers.
+  - WordPress core active triangle pointers (`::after`), empty `0` count badges, and nested double-boxed plugin badges are eliminated; counter pills render as a single right-aligned Savannah Gold pill.
+  - **Executive Command Dashboard (`index.php`):** Replaces legacy static WP metaboxes and oversized boxes with a 100% bespoke newsroom console — live time-aware greeting & CTAs (`New Dispatch`, `Send Push`), 4 real-time database KPI stat cards (Published Dispatches + 7d delta, MGA Push iOS/Android audience, Registered Readers & Moderation queue, Brand Reach Ad Flights), a 2-column Operations Split (Recent 6 Dispatches with thumbnails & inline Edit/View actions, real 7-day publishing velocity bar chart, Top 5 Editorial Desks depth bars, Platform Status strip), and a symmetrical 4×2 Quick Actions launchpad. Stray WP `Dashboard` H1 and overlapping `#screen-meta-links` are hidden, and `#wpfooter` aligns cleanly to the `224px` sidebar seam.
 
 ### 6.2 Zero-Gap Submenu Hover Architecture
-- Top-level menu items must have an invisible hover bridge (`::after` with `right: -10px; width: 18px;`) to prevent the cursor from dropping.
-- Flyout submenus overlap the sidebar by 4px (`left: 216px !important;`), completely eliminating dead-air gaps.
+- Top-level menu items must have an invisible hover bridge (`::after` with `right: -10px; width: 18px; border: none;`) to prevent the cursor from dropping.
+- Flyout submenus overlap the `224px` sidebar by 4px (`left: 220px !important;`, or `left: 56px !important;` when folded), completely eliminating dead-air gaps.
 - Flyout submenus use dark charcoal `#171513` with `border: 1px solid rgba(255, 255, 255, 0.16) !important`.
-- **Zero WordPress / Yoast Blue:** Hover and active states use neutral translucent highlights (`rgba(255, 255, 255, 0.08)`), never `#2271b1` or royal blue.
+- **Zero WordPress / Yoast Blue:** Hover and active states use neutral translucent highlights (`rgba(255, 255, 255, 0.08)`) and Savannah Gold (`#FBBF24`), never `#2271b1` or royal blue.
 
-### 6.3 Technical Frames & Reticles
-- WordPress List Tables (`.wp-list-table`) are framed in ArtCraft technical cards with `+` reticle crosshairs at all four corners.
+### 6.3 Full WP-Admin Dark System & Third-Party Plugin Collision Shield
+- **Unified Surfaces & Controls:** All WP List Tables, Quick/Bulk Edit rows, Settings `.form-table` & `.nav-tab-wrapper` tabs, Plugins directory/cards, Users card/table views, Themes, Menus, Widgets, Site Health, Media Modals, Classic Editor, and Block Editor (Gutenberg) chrome use unified warm obsidian surfaces (`#111215` / `#16181D`) and **Savannah Ochre / Gold (`#D97706` / `#FBBF24`)** primary buttons, focus rings, custom checkboxes, radios, selects, and active pills — zero legacy `#2D81FF` blue.
+- **Zero White/Black Collisions:** Dedicated dark-mode overrides neutralize white backgrounds across Yoast SEO (`.yst-root` / Tailwind `bg-white`), Google Site Kit, Mailchimp for WP (`#mc4wp-admin`), GoSMTP (`.gosmtp-wrap`), Gutenberg writing canvas (`.editor-styles-wrapper`), and rogue inline `background: #fff` plugin surfaces while guaranteeing readable light ink (`#F5F3EF` / `#A1A6B0`).
+- **Branded Admin Footer:** WordPress core footer credit is replaced via `admin_footer_text` / `update_footer` with `MAGAZINE AFRIQUE EDITORIAL CONSOLE` and `MGA Theme vX.Y.Z`.
+
+### 6.4 MGA Progressive Web App & Push Notifications Console (`inc/push-notifications.php`)
+- **PWA Identity (`manifest.json` & `inc/seo.php`):** Official app name **`MGA`**, description **`Breaking News`**, served cleanly at site root (`/manifest.json` and `/sw.js` with `Service-Worker-Allowed: /`) alongside `WebApplication` JSON-LD schema.
+- **Native Web Push Engine:** Pure PHP 8+ OpenSSL implementation of RFC 8292 (VAPID P-256 ES256) and RFC 8291 (`aes128gcm`) supporting iOS 16.4+ Safari Home Screen PWAs (APNs) and Android Chrome/Edge (FCM).
+- **Admin Broadcast Dashboard:** Located at **Gazette Desk → Push Notifications** (`magazineafrique-push`), featuring live iOS/Android lockscreen previews, article quick-fill, audience platform targeting (`all`, `mobile`, `ios`, `android`, `desktop`), per-post publish push toggle, VAPID management, and delivery logs.
 
 ---
 

@@ -1,11 +1,12 @@
 {
   "id": "/?source=pwa",
-  "name": "Magazine Afrique — Pan-African Journal",
-  "short_name": "MagAfrique",
-  "description": "Authoritative Pan-African journalism: geopolitics, commerce, technology, and cultural investigations.",
+  "name": "MGA",
+  "short_name": "MGA",
+  "description": "Breaking News",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
   "background_color": "#171513",
   "theme_color": "#171513",
@@ -14,32 +15,51 @@
   "dir": "ltr",
   "icons": [
     {
-      "src": "/wp-content/themes/magazineafrique-theme/assets/images/icon-192.png",
+      "src": "/wp-content/themes/magazineafrique-theme/assets/images/icon-192.png?v=1.9.12",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/wp-content/themes/magazineafrique-theme/assets/images/icon-512.png",
+      "src": "/wp-content/themes/magazineafrique-theme/assets/images/icon-maskable-192.png?v=1.9.12",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/wp-content/themes/magazineafrique-theme/assets/images/icon-512.png?v=1.9.12",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/wp-content/themes/magazineafrique-theme/assets/images/icon-maskable-512.png?v=1.9.12",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
     {
-      "name": "Latest Dispatches",
-      "short_name": "Dispatches",
-      "description": "Read breaking African geopolitical reports",
+      "name": "Breaking News",
+      "short_name": "Breaking",
+      "description": "Read latest MGA Breaking News dispatches",
       "url": "/?source=pwa_shortcut",
-      "icons": [{ "src": "/wp-content/themes/magazineafrique-theme/assets/images/icon-192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "/wp-content/themes/magazineafrique-theme/assets/images/icon-192.png?v=1.9.12", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Live Reader Feed",
+      "short_name": "Feed",
+      "description": "Browse personalized MGA Breaking News feed",
+      "url": "/feed/?source=pwa_shortcut",
+      "icons": [{ "src": "/wp-content/themes/magazineafrique-theme/assets/images/icon-192.png?v=1.9.12", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Club Prestige",
       "short_name": "Prestige",
       "description": "Exclusive subscriber dossiers & archival editions",
       "url": "/subscribe/?source=pwa_shortcut",
-      "icons": [{ "src": "/wp-content/themes/magazineafrique-theme/assets/images/icon-192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "/wp-content/themes/magazineafrique-theme/assets/images/icon-192.png?v=1.9.12", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

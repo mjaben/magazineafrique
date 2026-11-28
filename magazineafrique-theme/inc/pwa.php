@@ -15,30 +15,69 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * 1. Output Rich PWA Meta Tags in wp_head
+ * 0. Serve /sw.js and /manifest.json at Site Root Scope (Required for iOS & Android Web Push)
+ */
+if (!function_exists('magazineafrique_serve_root_pwa_assets')) {
+    function magazineafrique_serve_root_pwa_assets() {
+        $req_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '';
+        $path = trim((string) wp_parse_url($req_uri, PHP_URL_PATH), '/');
+
+        if ($path === 'sw.js') {
+            $sw_file = get_theme_file_path('/sw.js');
+            if (file_exists($sw_file)) {
+                status_header(200);
+                header('Content-Type: application/javascript; charset=utf-8');
+                header('Service-Worker-Allowed: /');
+                header('Cache-Control: no-cache, no-store, must-revalidate');
+                header('Pragma: no-cache');
+                readfile($sw_file);
+                exit;
+            }
+        }
+
+        if ($path === 'manifest.json') {
+            $manifest_file = get_theme_file_path('/manifest.json');
+            if (file_exists($manifest_file)) {
+                status_header(200);
+                header('Content-Type: application/manifest+json; charset=utf-8');
+                header('Cache-Control: public, max-age=3600');
+                readfile($manifest_file);
+                exit;
+            }
+        }
+    }
+    add_action('init', 'magazineafrique_serve_root_pwa_assets', 1);
+}
+
+/**
+ * 1. Output Rich PWA Meta Tags in wp_head (App Name: MGA · Breaking News)
  */
 if (!function_exists('magazineafrique_pwa_head_tags')) {
     function magazineafrique_pwa_head_tags() {
         $theme_uri = get_theme_file_uri();
         ?>
-        <!-- PWA Web App Manifest -->
-        <link rel="manifest" href="<?php echo esc_url($theme_uri . '/manifest.json'); ?>">
+        <!-- PWA Web App Manifest (Served at Root Scope /) -->
+        <link rel="manifest" href="<?php echo esc_url(home_url('/manifest.json')); ?>">
 
-        <!-- Theme Colors for Android, iOS & Desktop -->
+        <!-- App Identity & Theme Colors for Android, iOS & Desktop -->
+        <meta name="application-name" content="MGA">
+        <meta name="mobile-web-app-capable" content="yes">
         <meta name="theme-color" content="#171513">
         <meta name="msapplication-navbutton-color" content="#171513">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-        <!-- iOS Web App Metadata -->
+        <!-- iOS Web App Metadata (MGA) -->
+        <?php $ver = defined('MAGAZINEAFRIQUE_VERSION') ? MAGAZINEAFRIQUE_VERSION : '1.9.12'; ?>
         <meta name="apple-mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-title" content="Magazine Afrique">
-        <link rel="apple-touch-icon" href="<?php echo esc_url($theme_uri . '/assets/images/apple-touch-icon.png'); ?>">
-        <link rel="apple-touch-icon" sizes="180x180" href="<?php echo esc_url($theme_uri . '/assets/images/apple-touch-icon.png'); ?>">
-        <link rel="icon" type="image/png" sizes="192x192" href="<?php echo esc_url($theme_uri . '/assets/images/icon-192.png'); ?>">
-        <link rel="icon" type="image/png" sizes="512x512" href="<?php echo esc_url($theme_uri . '/assets/images/icon-512.png'); ?>">
+        <meta name="apple-mobile-web-app-title" content="MGA">
+        <link rel="apple-touch-icon" href="<?php echo esc_url($theme_uri . '/assets/images/apple-touch-icon.png?v=' . $ver); ?>">
+        <link rel="apple-touch-icon" sizes="180x180" href="<?php echo esc_url($theme_uri . '/assets/images/apple-touch-icon.png?v=' . $ver); ?>">
+        <link rel="icon" type="image/png" sizes="32x32" href="<?php echo esc_url($theme_uri . '/assets/images/favicon-32.png?v=' . $ver); ?>">
+        <link rel="icon" type="image/png" sizes="192x192" href="<?php echo esc_url($theme_uri . '/assets/images/icon-192.png?v=' . $ver); ?>">
+        <link rel="icon" type="image/png" sizes="512x512" href="<?php echo esc_url($theme_uri . '/assets/images/icon-512.png?v=' . $ver); ?>">
 
         <!-- Windows Tile Metadata -->
-        <meta name="msapplication-TileImage" content="<?php echo esc_url($theme_uri . '/assets/images/icon-512.png'); ?>">
+        <meta name="msapplication-TileImage" content="<?php echo esc_url($theme_uri . '/assets/images/icon-512.png?v=' . $ver); ?>">
         <meta name="msapplication-TileColor" content="#171513">
         <?php
     }
@@ -46,7 +85,7 @@ if (!function_exists('magazineafrique_pwa_head_tags')) {
 }
 
 /**
- * 2. Enqueue PWA Client Script
+ * 2. Enqueue PWA Client Script & Localize VAPID Public Key for PushManager
  */
 if (!function_exists('magazineafrique_enqueue_pwa_script')) {
     function magazineafrique_enqueue_pwa_script() {
@@ -57,6 +96,16 @@ if (!function_exists('magazineafrique_enqueue_pwa_script')) {
             MAGAZINEAFRIQUE_VERSION,
             true
         );
+
+        $vapid_pub = function_exists('magafrique_push_get_public_key') ? magafrique_push_get_public_key() : '';
+
+        wp_localize_script('magazineafrique-pwa', 'magafrique_pwa_vars', array(
+            'ajax_url'         => admin_url('admin-ajax.php'),
+            'nonce'            => wp_create_nonce('magafrique_pwa_nonce'),
+            'vapid_public_key' => $vapid_pub,
+            'sw_url'           => home_url('/sw.js'),
+            'app_name'         => 'MGA',
+        ));
     }
     add_action('wp_enqueue_scripts', 'magazineafrique_enqueue_pwa_script');
 }
@@ -106,8 +155,8 @@ if (!function_exists('magazineafrique_render_pwa_banners')) {
                     <div class="modal-brand-cluster">
                         <img src="<?php echo esc_url($theme_uri . '/assets/images/icon-192.png'); ?>" alt="Magazine Afrique" width="40" height="40" class="modal-app-icon" />
                         <div>
-                            <span class="modal-eyebrow">OFFICIAL PROGRESSIVE WEB APP</span>
-                            <h3 class="modal-title">Install Magazine Afrique</h3>
+                            <span class="modal-eyebrow">MGA · BREAKING NEWS APP</span>
+                            <h3 class="modal-title">Install MGA App</h3>
                         </div>
                     </div>
                     <button type="button" id="pwa-modal-close-btn" class="modal-close-btn" aria-label="Close">✕</button>

@@ -7,29 +7,34 @@
  */
 
 :root {
-  --art-bg-canvas: #17181B;
-  --art-bg-sidebar: #131417;
-  --art-bg-card: #1E2025;
-  --art-bg-card-hover: #262930;
-  --art-bg-input: #121316;
-  --art-border: rgba(255, 255, 255, 0.11);
+  --art-bg-canvas: #111215;
+  --art-bg-sidebar: #0D0E10;
+  --art-bg-card: #16181D;
+  --art-bg-card-hover: #1D2027;
+  --art-bg-input: #0F1013;
+  --art-border: rgba(255, 255, 255, 0.08);
+  --art-border-strong: rgba(255, 255, 255, 0.14);
   --art-border-hover: rgba(255, 255, 255, 0.22);
-  --art-blue: #2D81FF;
-  --art-blue-hover: #3B8CFF;
-  --art-accent-ink: #74AAFF;
+  --art-blue: #D97706;
+  --art-blue-hover: #F59E0B;
+  --art-accent-ink: #FBBF24;
+  --art-ochre: #B45309;
+  --art-gold: #FBBF24;
   --art-purple: #9333EA;
-  --art-gold: #F59E0B;
   --art-cyan: #06B6D4;
   --art-emerald: #10B981;
   --art-red: #EF4444;
-  --art-text-white: #F2F1EE;
-  --art-text-gray: #9AA0A6;
-  --art-text-muted: #5F6672;
-  --art-text-sub: #7A8290;
+  --art-text-white: #F5F3EF;
+  --art-text-gray: #A1A6B0;
+  --art-text-muted: #666D7A;
+  --art-text-sub: #848B98;
+  --ma-sidebar-w: 224px;
+  --ma-sidebar-folded-w: 60px;
+  --ma-topbar-h: 48px;
 }
 
 /* ==========================================================================
-   1. GLOBAL WP-ADMIN RESET TO ARTCRAFT CANVAS & ARTCRAFT FONTS
+   1. GLOBAL WP-ADMIN RESET TO MODERN EDITORIAL CONSOLE
    ========================================================================== */
 html, body.wp-admin {
   background-color: var(--art-bg-canvas) !important;
@@ -48,8 +53,33 @@ html, body.wp-admin {
 }
 
 .wrap {
-  margin: 1.5rem 1.75rem 3.5rem !important;
+  margin: 2rem 2rem 3.5rem !important;
   max-width: 1380px !important;
+}
+
+/* Clean Editorial Footer Alignment (Matches Sidebar Width) */
+#wpfooter {
+  margin-left: var(--ma-sidebar-w) !important;
+  padding: 14px 28px !important;
+  border-top: 1px solid var(--art-border) !important;
+  background: var(--art-bg-canvas) !important;
+  color: var(--art-text-muted) !important;
+  font-family: 'Geist Mono', monospace !important;
+  font-size: 11px !important;
+  letter-spacing: 0.05em !important;
+}
+
+body.folded #wpfooter {
+  margin-left: var(--ma-sidebar-folded-w) !important;
+}
+
+#wpfooter a {
+  color: var(--art-text-gray) !important;
+  text-decoration: none !important;
+}
+
+#wpfooter a:hover {
+  color: var(--art-gold) !important;
 }
 
 /* Headings in WP-Admin */
@@ -61,7 +91,7 @@ html, body.wp-admin {
 }
 
 .wrap h1 {
-  font-size: 1.65rem !important;
+  font-size: 1.55rem !important;
   margin-bottom: 1.25rem !important;
   display: flex !important;
   align-items: center !important;
@@ -72,208 +102,419 @@ html, body.wp-admin {
   font-family: 'Geist Mono', monospace !important;
   font-size: 11px !important;
   font-weight: 600 !important;
-  letter-spacing: 0.08em !important;
+  letter-spacing: 0.06em !important;
   text-transform: uppercase !important;
-  background-color: var(--art-blue) !important;
+  background-color: var(--art-ochre) !important;
   color: #FFFFFF !important;
-  border: none !important;
-  border-radius: 3px !important;
-  padding: 5px 12px !important;
-  line-height: normal !important;
+  border: 1px solid rgba(251, 191, 36, 0.3) !important;
+  border-radius: 6px !important;
+  padding: 6px 12px !important;
+  line-height: 1 !important;
   transition: all 0.15s ease !important;
 }
 
 .page-title-action:hover {
-  background-color: var(--art-blue-hover) !important;
+  background-color: var(--art-blue) !important;
   color: #FFFFFF !important;
   transform: translateY(-1px) !important;
 }
 
 /* ==========================================================================
-   2. TOP ADMIN BAR (ARTCRAFT MINIMALIST COMMAND STRIP)
+   2. TOP ADMIN BAR — BALANCED 48PX FULL-WIDTH COMMAND STRIP (ZERO CLIPPING)
    ========================================================================== */
+html.wp-toolbar {
+  padding-top: var(--ma-topbar-h) !important;
+}
+
+body.admin-bar {
+  padding-top: 0 !important;
+}
+
 #wpadminbar {
   background-color: var(--art-bg-sidebar) !important;
   border-bottom: 1px solid var(--art-border) !important;
-  height: 48px !important;
+  height: var(--ma-topbar-h) !important;
+  min-width: 0 !important;
   z-index: 99990 !important;
+  box-sizing: border-box !important;
+}
+
+#wpadminbar *,
+#wpadminbar *::before,
+#wpadminbar *::after {
+  box-sizing: border-box !important;
 }
 
 #wpadminbar .quicklinks {
-  height: 48px !important;
+  height: var(--ma-topbar-h) !important;
+  width: 100% !important;
   display: flex !important;
   align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 14px 0 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
 }
 
-#wpadminbar .ab-top-menu {
+#wpadminbar ul#wp-admin-bar-root-default {
   display: flex !important;
   align-items: center !important;
-  height: 48px !important;
+  gap: 4px !important;
+  height: var(--ma-topbar-h) !important;
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
 }
 
-#wpadminbar .ab-item, #wpadminbar .ab-label {
+#wpadminbar ul#wp-admin-bar-top-secondary {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  height: var(--ma-topbar-h) !important;
+  float: none !important;
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+  background: transparent !important;
+}
+
+#wpadminbar ul.ab-top-menu > li {
+  float: none !important;
+  display: flex !important;
+  align-items: center !important;
+  height: var(--ma-topbar-h) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+/* Explicit Right-Cluster Order: Purge -> Live Gazette -> Alerts -> Account */
+#wpadminbar li.artcraft-bar-order-1 { order: 1 !important; }
+#wpadminbar li.artcraft-bar-order-2 { order: 2 !important; }
+#wpadminbar li.artcraft-bar-order-3 { order: 3 !important; }
+#wpadminbar #wp-admin-bar-my-account {
+  order: 99 !important;
+  margin-left: 6px !important;
+  padding-left: 10px !important;
+  border-left: 1px solid var(--art-border) !important;
+}
+
+#wpadminbar .ab-top-menu > li > .ab-item,
+#wpadminbar .ab-top-menu > li > .ab-empty-item {
+  height: var(--ma-topbar-h) !important;
+  line-height: 1 !important;
+  padding: 0 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
   color: var(--art-text-gray) !important;
   font-family: 'Archivo', sans-serif !important;
   font-size: 13px !important;
-  line-height: 48px !important;
-  height: 48px !important;
-  transition: color 0.15s ease;
-  display: flex !important;
-  align-items: center !important;
+  font-weight: 500 !important;
+  background: transparent !important;
+  transition: color 0.15s ease, background-color 0.15s ease !important;
+  overflow: visible !important;
 }
 
-#wpadminbar .ab-item:hover, #wpadminbar .ab-item:hover .ab-label {
+#wpadminbar .ab-top-menu > li > .ab-item .ab-label {
+  color: inherit !important;
+  font-family: 'Archivo', sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#wpadminbar .ab-top-menu > li > .ab-item .ab-icon,
+#wpadminbar .ab-top-menu > li > .ab-item::before {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  top: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: auto !important;
+  line-height: 1 !important;
+  color: var(--art-text-sub) !important;
+}
+
+#wpadminbar .ab-top-menu > li:hover > .ab-item,
+#wpadminbar .ab-top-menu > li.hover > .ab-item {
   color: var(--art-text-white) !important;
   background-color: rgba(255, 255, 255, 0.04) !important;
 }
 
+/* Single Unified Brand Slot (Aligned Flush with 224px Sidebar Seam) */
+#wpadminbar #wp-admin-bar-site-name {
+  width: var(--ma-sidebar-w) !important;
+  border-right: 1px solid var(--art-border) !important;
+  padding: 0 14px !important;
+  margin-right: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+body.folded #wpadminbar #wp-admin-bar-site-name {
+  width: var(--ma-sidebar-folded-w) !important;
+  padding: 0 !important;
+  justify-content: center !important;
+}
+
+body.folded #wpadminbar #wp-admin-bar-site-name > .ab-item {
+  font-size: 0 !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+
 #wpadminbar #wp-admin-bar-site-name > .ab-item {
+  width: 100% !important;
+  padding: 0 !important;
   font-weight: 700 !important;
   color: var(--art-text-white) !important;
-  font-size: 13px !important;
-  letter-spacing: 0.02em !important;
+  font-size: 13.5px !important;
+  letter-spacing: -0.01em !important;
+  white-space: nowrap !important;
 }
 
-/* Admin Bar Custom Pills */
-.artcraft-bar-quick-link {
-  font-family: 'Geist Mono', monospace;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+#wpadminbar #wp-admin-bar-site-name > .ab-item:hover {
+  background: transparent !important;
+  color: var(--art-gold) !important;
+}
+
+#wpadminbar #wp-admin-bar-site-name > .ab-item img,
+#wpadminbar #wp-admin-bar-site-name > .ab-item img.site-icon {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 5px !important;
+  object-fit: cover !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+/* WP 7.1+ Command Palette (Ctrl+K) & + New Left Command Pills */
+#wpadminbar #wp-admin-bar-command-palette > .ab-item,
+#wpadminbar #wp-admin-bar-new-content > .ab-item {
+  height: 30px !important;
+  padding: 0 10px !important;
+  border-radius: 6px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--art-border) !important;
+  color: var(--art-text-gray) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  margin: 0 3px !important;
+}
+
+#wpadminbar #wp-admin-bar-command-palette:hover > .ab-item,
+#wpadminbar #wp-admin-bar-new-content:hover > .ab-item,
+#wpadminbar #wp-admin-bar-new-content.hover > .ab-item {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: var(--art-border-strong) !important;
   color: var(--art-text-white) !important;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--art-border);
-  padding: 4px 10px;
-  border-radius: 3px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  line-height: normal;
-  transition: all 0.15s ease;
 }
 
-.artcraft-bar-quick-link:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.25);
-}
-
-.artcraft-bar-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: #10B981;
-  box-shadow: 0 0 6px rgba(16, 185, 129, 0.8);
-}
-
-.artcraft-bar-purge-pill {
-  font-family: 'Geist Mono', monospace;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: #FBBF24 !important;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  padding: 4px 10px;
-  border-radius: 3px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  line-height: normal;
-  transition: all 0.15s ease;
-  cursor: pointer;
-}
-
-.artcraft-bar-purge-pill:hover {
-  background: rgba(245, 158, 11, 0.22);
-  border-color: rgba(245, 158, 11, 0.5);
-}
-
-/* Notification Bell Pill */
-.artcraft-bar-bell-cluster {
-  font-family: 'Geist Mono', monospace;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--art-text-white);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--art-border);
-  padding: 4px 10px;
-  border-radius: 3px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  line-height: normal;
-  transition: all 0.15s ease;
-  cursor: pointer;
-}
-
-.artcraft-bar-bell-cluster:hover,
-.artcraft-notices-bar-item:hover .artcraft-bar-bell-cluster {
-  background: rgba(116, 170, 255, 0.15);
-  border-color: rgba(116, 170, 255, 0.4);
-  color: var(--art-accent-ink);
-}
-
-.artcraft-bell-icon {
-  display: flex;
-  align-items: center;
-}
-
-.artcraft-notices-count-badge {
-  background: var(--art-bg-card);
-  border: 1px solid var(--art-border);
-  color: var(--art-text-gray);
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 2px;
-  min-width: 14px;
-  text-align: center;
-}
-
-.artcraft-bar-bell-cluster.has-alerts .artcraft-notices-count-badge {
-  background: #EF4444;
-  border-color: #EF4444;
-  color: #FFFFFF;
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
-}
-
-/* User Account in Admin Bar */
-#wpadminbar #wp-admin-bar-my-account > .ab-item {
-  font-size: 13px !important;
+#wpadminbar #wp-admin-bar-command-palette kbd {
+  font-family: 'Geist Mono', monospace !important;
+  font-size: 10.5px !important;
   font-weight: 600 !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 4px !important;
+  padding: 2px 6px !important;
+  color: var(--art-text-gray) !important;
+  line-height: 1.1 !important;
+  box-shadow: none !important;
+}
+
+/* Reset outer .ab-item padding on custom right-side pill containers */
+#wpadminbar li.artcraft-bar-btn-pill > .ab-item,
+#wpadminbar li.artcraft-notices-bar-item > .ab-item {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+#wpadminbar li.artcraft-bar-btn-pill:hover > .ab-item,
+#wpadminbar li.artcraft-notices-bar-item:hover > .ab-item {
+  background: transparent !important;
+}
+
+/* Sleek 30px Right-Cluster Action Pills (Scoped under #wpadminbar to beat WP Core) */
+#wpadminbar .artcraft-bar-purge-pill,
+#wpadminbar .artcraft-bar-quick-link,
+#wpadminbar .artcraft-bar-bell-cluster {
+  height: 30px !important;
+  padding: 0 11px !important;
+  border-radius: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  font-family: 'Archivo', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+}
+
+#wpadminbar .artcraft-bar-purge-pill span,
+#wpadminbar .artcraft-bar-quick-link span,
+#wpadminbar .artcraft-bar-bell-cluster span {
+  line-height: 1 !important;
+  font-size: 12px !important;
+  font-family: inherit !important;
+  font-weight: inherit !important;
+  color: inherit !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#wpadminbar .artcraft-bar-purge-pill svg,
+#wpadminbar .artcraft-bar-quick-link svg,
+#wpadminbar .artcraft-bar-bell-cluster svg {
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+/* Purge Cache Pill (Warm Savannah Gold Tint) */
+#wpadminbar .artcraft-bar-purge-pill {
+  color: #FBBF24 !important;
+  background: rgba(245, 158, 11, 0.1) !important;
+  border: 1px solid rgba(245, 158, 11, 0.28) !important;
+}
+
+#wpadminbar .artcraft-bar-purge-pill:hover {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(245, 158, 11, 0.5) !important;
+  color: #FDE68A !important;
+}
+
+/* Live Gazette Pill */
+#wpadminbar .artcraft-bar-quick-link {
+  color: var(--art-text-white) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--art-border-strong) !important;
+}
+
+#wpadminbar .artcraft-bar-quick-link:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+#wpadminbar .artcraft-bar-dot {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background-color: #10B981 !important;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.75) !important;
+  display: inline-block !important;
+  flex-shrink: 0 !important;
+}
+
+/* Alerts Bell Pill */
+#wpadminbar .artcraft-bar-bell-cluster {
+  color: var(--art-text-gray) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--art-border) !important;
+  padding: 0 8px 0 10px !important;
+}
+
+#wpadminbar .artcraft-bar-bell-cluster:hover,
+#wpadminbar .artcraft-notices-bar-item:hover .artcraft-bar-bell-cluster {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: var(--art-border-strong) !important;
+  color: var(--art-text-white) !important;
+}
+
+#wpadminbar .artcraft-bell-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#wpadminbar .artcraft-notices-count-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  padding: 0 5px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--art-text-gray) !important;
+  font-family: 'Geist Mono', monospace !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+}
+
+#wpadminbar .artcraft-bar-bell-cluster.has-alerts .artcraft-notices-count-badge {
+  background: #DC2626 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 8px rgba(220, 38, 38, 0.45) !important;
+}
+
+/* User Account Profile in Top Right */
+#wpadminbar #wp-admin-bar-my-account > .ab-item {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--art-text-white) !important;
+  padding: 0 6px !important;
+  gap: 8px !important;
+}
+
+#wpadminbar #wp-admin-bar-my-account > .ab-item .display-name {
+  color: var(--art-text-white) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
 }
 
 #wpadminbar #wp-admin-bar-my-account .avatar {
+  width: 24px !important;
+  height: 24px !important;
   border-radius: 50% !important;
-  border: 1px solid var(--art-border) !important;
-  margin-right: 8px !important;
+  border: 1px solid var(--art-border-strong) !important;
+  margin: 0 !important;
+  float: none !important;
+  display: block !important;
 }
 
-/* Submenu dropdowns in Admin Bar */
+/* Submenu Dropdowns in Admin Bar */
 #wpadminbar .menupop .ab-sub-wrapper {
   background-color: var(--art-bg-card) !important;
-  border: 1px solid var(--art-border) !important;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7) !important;
-  border-radius: 6px !important;
-  top: 48px !important;
-  padding: 6px 0 !important;
+  border: 1px solid var(--art-border-strong) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72) !important;
+  border-radius: 8px !important;
+  top: var(--ma-topbar-h) !important;
+  padding: 6px !important;
+}
+
+#wpadminbar .ab-submenu {
+  padding: 0 !important;
 }
 
 #wpadminbar .ab-submenu .ab-item {
   color: var(--art-text-gray) !important;
-  line-height: 2 !important;
+  line-height: 1.4 !important;
   height: auto !important;
-  font-size: 12px !important;
-  padding: 6px 16px !important;
+  font-size: 12.5px !important;
+  padding: 7px 12px !important;
+  border-radius: 5px !important;
 }
 
 #wpadminbar .ab-submenu .ab-item:hover {
-  color: var(--art-blue) !important;
-  background-color: rgba(255, 255, 255, 0.04) !important;
+  color: var(--art-text-white) !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
 }
 
-/* Top Admin Bar Clean Minimalist Commands Strip */
+/* Hide WP Clutter Nodes */
 #wpadminbar #wp-admin-bar-wp-logo,
 #wpadminbar #wp-admin-bar-updates,
 #wpadminbar #wp-admin-bar-comments,
@@ -281,17 +522,16 @@ html, body.wp-admin {
   display: none !important;
 }
 
-/* Ensure body starts below the 48px header to prevent Screen Options cutoff */
-html.wp-toolbar,
-body.admin-bar {
-  padding-top: 48px !important;
+/* Screen Options & Help (Hidden on Custom Dashboard, Clean on Sub-Screens) */
+body.index-php #screen-meta-links,
+body.index-php #screen-meta {
+  display: none !important;
 }
 
-/* Help & Screen Options Positioning (Directly Attached Below Admin Bar) */
 #screen-meta-links {
   position: absolute !important;
   top: 0 !important;
-  right: 20px !important;
+  right: 28px !important;
   z-index: 9980 !important;
   margin: 0 !important;
 }
@@ -306,14 +546,14 @@ body.admin-bar {
   background-color: var(--art-bg-card) !important;
   border: 1px solid var(--art-border) !important;
   border-top: none !important;
-  color: var(--art-text-gray) !important;
-  border-bottom-left-radius: 4px !important;
-  border-bottom-right-radius: 4px !important;
+  color: var(--art-text-sub) !important;
+  border-bottom-left-radius: 6px !important;
+  border-bottom-right-radius: 6px !important;
   font-size: 11px !important;
   font-family: 'Geist Mono', monospace !important;
-  letter-spacing: 0.06em !important;
-  padding: 4px 12px 5px !important;
-  height: 26px !important;
+  letter-spacing: 0.04em !important;
+  padding: 3px 10px 4px !important;
+  height: 24px !important;
   line-height: 16px !important;
   cursor: pointer !important;
   transition: all 0.15s ease !important;
@@ -322,7 +562,7 @@ body.admin-bar {
 #screen-meta-links .screen-meta-toggle button:hover,
 #screen-meta-links .screen-meta-toggle button:focus {
   background-color: var(--art-bg-card-hover) !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
+  border-color: var(--art-border-strong) !important;
   color: var(--art-text-white) !important;
 }
 
@@ -331,89 +571,258 @@ body.admin-bar {
   border-bottom: 1px solid var(--art-border) !important;
   color: var(--art-text-gray) !important;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6) !important;
-  padding: 20px 24px !important;
+  padding: 18px 24px !important;
   margin: 0 !important;
   position: relative !important;
   z-index: 9970 !important;
 }
 
 /* ==========================================================================
-   3. ARTCRAFT SIDEBAR (#adminmenu) & BRAND ROW & COLLAPSE
+   3. CALM EDITORIAL SIDEBAR (#adminmenu) — 224PX EXPANDED / 60PX FOLDED
    ========================================================================== */
 #adminmenuback, #adminmenuwrap, #adminmenu {
   background-color: var(--art-bg-sidebar) !important;
   border-right: 1px solid var(--art-border) !important;
-  width: 220px !important;
+  width: var(--ma-sidebar-w) !important;
+  box-sizing: border-box !important;
+}
+
+#adminmenuwrap {
+  padding-bottom: 24px !important;
 }
 
 #wpcontent {
-  margin-left: 220px !important;
+  margin-left: var(--ma-sidebar-w) !important;
+  padding-left: 0 !important;
 }
 
-/* Top Sidebar Brand Header Row (ArtCraft Clean Style) */
-.artcraft-sidebar-header {
-  padding: 16px 16px 14px;
-  display: flex;
-  align-items: center;
-  border-bottom: 1px solid var(--art-border);
-  margin-bottom: 8px;
-}
-
-.artcraft-sidebar-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none !important;
-  outline: none;
-}
-
-.artcraft-brand-icon {
-  width: 26px;
-  height: 26px;
-  background: #B45309;
-  color: #FAF7F2;
-  font-size: 11px;
-  font-weight: 900;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  letter-spacing: -0.05em;
-  flex-shrink: 0;
-  box-shadow: 0 0 10px rgba(180, 83, 9, 0.4);
-}
-
-.artcraft-sidebar-brand-name {
-  font-family: 'Archivo', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--art-text-white);
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-}
-
-/* Top collapse button is removed completely */
+/* Completely hide legacy duplicate brand header if cached */
+.artcraft-sidebar-header,
 .artcraft-sidebar-toggle-btn {
+  display: none !important;
+}
+
+/* Remove WP Core active white triangle pointer & arrow wrappers */
+#adminmenu a.wp-has-current-submenu::after,
+#adminmenu > li.current > a.current::after,
+#adminmenu .wp-menu-arrow,
+#adminmenu .wp-menu-arrow div {
+  display: none !important;
+  content: none !important;
+  border: none !important;
+}
+
+/* Hide WP's redundant separator lines (replaced by sleek group headers) */
+#adminmenu li.wp-menu-separator {
+  display: none !important;
+}
+
+/* Section Group Headers — Crisp Breathing Room, Restrained Section Dots */
+.artcraft-menu-group-header {
+  font-family: 'Geist Mono', monospace !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.14em !important;
+  color: rgba(255, 255, 255, 0.36) !important;
+  padding: 10px 12px 4px 18px !important;
+  margin: 6px 10px 1px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+  list-style: none !important;
+  pointer-events: none !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  box-sizing: border-box !important;
+}
+
+.artcraft-menu-group-header.artcraft-group-first {
+  border-top: none !important;
+  margin-top: 2px !important;
+  padding-top: 8px !important;
+}
+
+.artcraft-group-dot {
+  width: 5px !important;
+  height: 5px !important;
+  border-radius: 50% !important;
+  display: inline-block !important;
+  flex-shrink: 0 !important;
+}
+
+.dot-gold { background-color: #FBBF24 !important; }
+.dot-slate { background-color: rgba(255, 255, 255, 0.24) !important; }
+.dot-blue, .dot-purple, .dot-teal, .dot-emerald { background-color: rgba(255, 255, 255, 0.24) !important; }
+
+/* Admin Menu Items — Compact 31px Proportions (Fits 100% Inside 800px Viewport) */
+#adminmenu {
+  margin: 0 !important;
+  padding: 2px 0 6px !important;
+}
+
+#adminmenu li.menu-top {
+  border: none !important;
+  margin: 1px 10px !important;
+  border-radius: 6px !important;
+  position: relative !important;
+  min-height: 0 !important;
+  background: transparent !important;
+}
+
+#adminmenu a.menu-top {
+  color: var(--art-text-gray) !important;
+  font-family: 'Archivo', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  padding: 5px 10px !important;
+  border-radius: 6px !important;
+  line-height: 1.25 !important;
+  transition: background-color 0.14s ease, color 0.14s ease !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  position: relative !important;
+  border-left: 2px solid transparent !important;
+  background: transparent !important;
+  min-height: 31px !important;
+  box-sizing: border-box !important;
+}
+
+#adminmenu li.opensub > a.menu-top,
+#adminmenu li.menu-top:hover > a.menu-top,
+#adminmenu a.menu-top:hover,
+#adminmenu a.menu-top:focus {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: var(--art-text-white) !important;
+  box-shadow: none !important;
+}
+
+#adminmenu li.current > a.menu-top,
+#adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu {
+  background-color: rgba(251, 191, 36, 0.1) !important;
+  border-left-color: #FBBF24 !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+/* Clean Unboxed 18px Stroke SVG Icons (Zero Rainbow Clutter) */
+#adminmenu .wp-menu-image,
+#adminmenu .wp-menu-image.svg {
+  float: none !important;
+  width: 20px !important;
+  height: 20px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #7D8593 !important;
+  transition: color 0.14s ease !important;
+}
+
+#adminmenu .wp-menu-image::before {
+  display: none !important;
+  content: none !important;
+}
+
+#adminmenu .wp-menu-image svg {
+  width: 16px !important;
+  height: 16px !important;
+  stroke: currentColor !important;
+  display: block !important;
+}
+
+#adminmenu li.menu-top:hover > a.menu-top .wp-menu-image,
+#adminmenu li.opensub > a.menu-top .wp-menu-image {
+  color: var(--art-text-white) !important;
+}
+
+#adminmenu li.current > a.menu-top .wp-menu-image,
+#adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu .wp-menu-image {
+  color: #FBBF24 !important;
+}
+
+#adminmenu .wp-menu-name {
+  padding: 0 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  font-size: 13px !important;
+  line-height: 1.3 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Single Crisp Sidebar Counter Pills (Fixes Double-Boxed Plugins Badge & Hides 0) */
+#adminmenu .update-plugins,
+#adminmenu .awaiting-mod {
+  font-family: 'Geist Mono', monospace !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  padding: 0 6px !important;
+  border-radius: 999px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  line-height: 18px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(245, 158, 11, 0.16) !important;
+  border: 1px solid rgba(245, 158, 11, 0.35) !important;
+  color: #FBBF24 !important;
+  margin: 0 0 0 auto !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Strip duplicate nested pill styling on inner count spans */
+#adminmenu .plugin-count,
+#adminmenu .pending-count,
+#adminmenu .update-count {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  height: auto !important;
+  line-height: 1 !important;
+  color: inherit !important;
+  font: inherit !important;
+  display: inline !important;
+}
+
+#adminmenu .update-plugins.count-0,
+#adminmenu .awaiting-mod.count-0 {
   display: none !important;
 }
 
 /* Minimalist Clean Bottom Collapse Bar */
 #collapse-menu {
-  margin-top: 18px !important;
-  border-top: 1px solid var(--art-border) !important;
-  padding: 10px 12px !important;
+  margin: 14px 10px 0 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+  padding: 12px 0 0 !important;
   list-style: none !important;
 }
 
 #collapse-button {
-  background: transparent !important;
+  background: rgba(255, 255, 255, 0.03) !important;
   border: 1px solid var(--art-border) !important;
-  border-radius: 4px !important;
-  color: var(--art-text-muted) !important;
+  border-radius: 6px !important;
+  color: var(--art-text-sub) !important;
   font-family: 'Geist Mono', monospace !important;
-  font-size: 11px !important;
+  font-size: 10.5px !important;
   font-weight: 600 !important;
-  letter-spacing: 0.08em !important;
+  letter-spacing: 0.06em !important;
   text-transform: uppercase !important;
   width: 100% !important;
   height: 32px !important;
@@ -423,454 +832,38 @@ body.admin-bar {
   gap: 8px !important;
   transition: all 0.15s ease !important;
   cursor: pointer !important;
-  padding: 0 !important;
+  padding: 0 8px !important;
   margin: 0 !important;
 }
 
 #collapse-button:hover {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: var(--art-border-strong) !important;
   color: var(--art-text-white) !important;
-}
-
-/* Menu Segmentation Group Headers with Glowing Dots */
-.artcraft-menu-group-header {
-  font-family: 'Geist Mono', monospace !important;
-  font-size: 10px !important;
-  font-weight: 700 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.14em !important;
-  color: rgba(255, 255, 255, 0.45) !important;
-  padding: 18px 0 6px 20px !important; /* Generous breathing room from the left screen edge */
-  margin: 0 !important;
-  list-style: none !important;
-  pointer-events: none !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  box-sizing: border-box !important;
-}
-
-.artcraft-group-dot {
-  width: 6px !important;
-  height: 6px !important;
-  border-radius: 50% !important;
-  display: inline-block !important;
-  flex-shrink: 0 !important;
-}
-
-.dot-blue { background-color: #3B82F6; box-shadow: 0 0 6px rgba(59, 130, 246, 0.7); }
-.dot-purple { background-color: #A855F7; box-shadow: 0 0 6px rgba(168, 85, 247, 0.7); }
-.dot-teal { background-color: #14B8A6; box-shadow: 0 0 6px rgba(20, 184, 166, 0.7); }
-.dot-emerald { background-color: #10B981; box-shadow: 0 0 6px rgba(16, 185, 129, 0.7); }
-.dot-gold { background-color: #F59E0B; box-shadow: 0 0 6px rgba(245, 158, 11, 0.7); }
-
-/* Admin Menu Items */
-#adminmenu {
-  padding-top: 4px;
-}
-
-#adminmenu li.menu-top {
-  border: none !important;
-  margin: 3px 8px !important;
-  border-radius: 4px !important;
-  position: relative !important;
-  transition: all 0.15s ease !important;
-}
-
-#adminmenu a.menu-top {
-  color: var(--art-text-gray) !important;
-  font-family: 'Archivo', sans-serif !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
-  padding: 6px 10px !important;
-  border-radius: 4px !important;
-  line-height: 1.4 !important;
-  transition: all 0.15s ease !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  position: relative !important;
-  border-left: 3px solid transparent !important;
-}
-
-#adminmenu li.menu-top:hover a.menu-top,
-#adminmenu a.menu-top:hover {
-  background-color: rgba(255, 255, 255, 0.04) !important;
-  color: #FFFFFF !important;
-  transform: translateX(2px) !important;
-}
-
-#adminmenu li.current > a.menu-top,
-#adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  color: #FFFFFF !important;
-  font-weight: 600 !important;
-}
-
-/* ==========================================================================
-   VIBRANT COLORFUL ARTCRAFT SIDEBAR ICONS (MATCHING WORKSPACE CARDS)
-   ========================================================================== */
-#adminmenu .wp-menu-image {
-  float: none !important;
-  width: 26px !important;
-  height: 26px !important;
-  border-radius: 5px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin-right: 8px !important;
-  flex-shrink: 0 !important;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-#adminmenu .wp-menu-image:before {
-  display: none !important;
-}
-
-#adminmenu .wp-menu-image svg {
-  width: 15px !important;
-  height: 15px !important;
-  stroke: currentColor !important;
-  stroke-width: 2 !important;
-  transition: stroke 0.15s ease !important;
-}
-
-/* 1. Dashboard: Electric Blue */
-#adminmenu #menu-dashboard .wp-menu-image {
-  background: rgba(59, 130, 246, 0.15) !important;
-  border: 1px solid rgba(59, 130, 246, 0.3) !important;
-  color: #60A5FA !important;
-}
-#adminmenu #menu-dashboard:hover .wp-menu-image {
-  background: rgba(59, 130, 246, 0.28) !important;
-  box-shadow: 0 0 10px rgba(59, 130, 246, 0.45) !important;
-  color: #93C5FD !important;
-}
-#adminmenu #menu-dashboard:hover a.menu-top,
-#adminmenu #menu-dashboard.current a.menu-top {
-  border-left-color: #3B82F6 !important;
-}
-
-/* 2. Gazette Desk: Savannah Gold / Amber */
-#adminmenu #toplevel_page_magazineafrique-desk .wp-menu-image {
-  background: rgba(217, 119, 6, 0.15) !important;
-  border: 1px solid rgba(217, 119, 6, 0.3) !important;
-  color: #FBBF24 !important;
-}
-#adminmenu #toplevel_page_magazineafrique-desk:hover .wp-menu-image {
-  background: rgba(217, 119, 6, 0.28) !important;
-  box-shadow: 0 0 10px rgba(217, 119, 6, 0.45) !important;
-  color: #FDE68A !important;
-}
-#adminmenu #toplevel_page_magazineafrique-desk:hover a.menu-top,
-#adminmenu #toplevel_page_magazineafrique-desk.current a.menu-top {
-  border-left-color: #D97706 !important;
-}
-
-/* 3. Site Kit / Editorial Analytics: Cyan */
-#adminmenu #toplevel_page_googlesitekit-dashboard .wp-menu-image,
-#adminmenu #toplevel_page_magazineafrique-analytics .wp-menu-image {
-  background: rgba(6, 182, 212, 0.15) !important;
-  border: 1px solid rgba(6, 182, 212, 0.3) !important;
-  color: #22D3EE !important;
-}
-#adminmenu #toplevel_page_googlesitekit-dashboard:hover .wp-menu-image,
-#adminmenu #toplevel_page_magazineafrique-analytics:hover .wp-menu-image {
-  background: rgba(6, 182, 212, 0.28) !important;
-  box-shadow: 0 0 10px rgba(6, 182, 212, 0.45) !important;
-  color: #67E8F9 !important;
-}
-#adminmenu #toplevel_page_googlesitekit-dashboard:hover a.menu-top,
-#adminmenu #toplevel_page_googlesitekit-dashboard.current a.menu-top,
-#adminmenu #toplevel_page_magazineafrique-analytics:hover a.menu-top,
-#adminmenu #toplevel_page_magazineafrique-analytics.current a.menu-top {
-  border-left-color: #06B6D4 !important;
-}
-
-/* 4. Posts: Royal Purple */
-#adminmenu #menu-posts .wp-menu-image {
-  background: rgba(168, 85, 247, 0.15) !important;
-  border: 1px solid rgba(168, 85, 247, 0.3) !important;
-  color: #C084FC !important;
-}
-#adminmenu #menu-posts:hover .wp-menu-image {
-  background: rgba(168, 85, 247, 0.28) !important;
-  box-shadow: 0 0 10px rgba(168, 85, 247, 0.45) !important;
-  color: #E9D5FF !important;
-}
-#adminmenu #menu-posts:hover a.menu-top,
-#adminmenu #menu-posts.current a.menu-top,
-#adminmenu #menu-posts.wp-has-current-submenu a.wp-has-current-submenu {
-  border-left-color: #A855F7 !important;
-}
-
-/* 5. Media: Amber / Gold */
-#adminmenu #menu-media .wp-menu-image {
-  background: rgba(245, 158, 11, 0.15) !important;
-  border: 1px solid rgba(245, 158, 11, 0.3) !important;
-  color: #FBBF24 !important;
-}
-#adminmenu #menu-media:hover .wp-menu-image {
-  background: rgba(245, 158, 11, 0.28) !important;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.45) !important;
-  color: #FDE68A !important;
-}
-#adminmenu #menu-media:hover a.menu-top,
-#adminmenu #menu-media.current a.menu-top,
-#adminmenu #menu-media.wp-has-current-submenu a.wp-has-current-submenu {
-  border-left-color: #F59E0B !important;
-}
-
-/* 6. Pages: Indigo */
-#adminmenu #menu-pages .wp-menu-image {
-  background: rgba(99, 102, 241, 0.15) !important;
-  border: 1px solid rgba(99, 102, 241, 0.3) !important;
-  color: #818CF8 !important;
-}
-#adminmenu #menu-pages:hover .wp-menu-image {
-  background: rgba(99, 102, 241, 0.28) !important;
-  box-shadow: 0 0 10px rgba(99, 102, 241, 0.45) !important;
-  color: #C7D2FE !important;
-}
-#adminmenu #menu-pages:hover a.menu-top,
-#adminmenu #menu-pages.current a.menu-top,
-#adminmenu #menu-pages.wp-has-current-submenu a.wp-has-current-submenu {
-  border-left-color: #6366F1 !important;
-}
-
-/* 7. Comments: Sunset Orange */
-#adminmenu #menu-comments .wp-menu-image {
-  background: rgba(249, 115, 22, 0.15) !important;
-  border: 1px solid rgba(249, 115, 22, 0.3) !important;
-  color: #FB923C !important;
-}
-#adminmenu #menu-comments:hover .wp-menu-image {
-  background: rgba(249, 115, 22, 0.28) !important;
-  box-shadow: 0 0 10px rgba(249, 115, 22, 0.45) !important;
-  color: #FDBA74 !important;
-}
-#adminmenu #menu-comments:hover a.menu-top,
-#adminmenu #menu-comments.current a.menu-top,
-#adminmenu #menu-comments.wp-has-current-submenu a.wp-has-current-submenu {
-  border-left-color: #F97316 !important;
-}
-
-/* 8. Appearance: Magenta / Pink */
-#adminmenu #menu-appearance .wp-menu-image {
-  background: rgba(236, 72, 153, 0.15) !important;
-  border: 1px solid rgba(236, 72, 153, 0.3) !important;
-  color: #F472B6 !important;
-}
-#adminmenu #menu-appearance:hover .wp-menu-image {
-  background: rgba(236, 72, 153, 0.28) !important;
-  box-shadow: 0 0 10px rgba(236, 72, 153, 0.45) !important;
-  color: #FBCFE8 !important;
-}
-#adminmenu #menu-appearance:hover a.menu-top,
-#adminmenu #menu-appearance.current a.menu-top,
-#adminmenu #menu-appearance.wp-has-current-submenu a.wp-has-current-submenu {
-  border-left-color: #EC4899 !important;
-}
-
-/* 9. Plugins: Teal / Aqua */
-#adminmenu #menu-plugins .wp-menu-image {
-  background: rgba(20, 184, 166, 0.15) !important;
-  border: 1px solid rgba(20, 184, 166, 0.3) !important;
-  color: #2DD4BF !important;
-}
-#adminmenu #menu-plugins:hover .wp-menu-image {
-  background: rgba(20, 184, 166, 0.28) !important;
-  box-shadow: 0 0 10px rgba(20, 184, 166, 0.45) !important;
-  color: #99F6E4 !important;
-}
-#adminmenu #menu-plugins:hover a.menu-top,
-#adminmenu #menu-plugins.current a.menu-top,
-#adminmenu #menu-plugins.wp-has-current-submenu a.wp-has-current-submenu {
-  border-left-color: #14B8A6 !important;
-}
-
-/* 10. Users: Savannah Gold / Amber */
-#adminmenu #menu-users .wp-menu-image {
-  background: rgba(217, 119, 6, 0.15) !important;
-  border: 1px solid rgba(217, 119, 6, 0.3) !important;
-  color: #FBBF24 !important;
-}
-#adminmenu #menu-users:hover .wp-menu-image {
-  background: rgba(217, 119, 6, 0.28) !important;
-  box-shadow: 0 0 10px rgba(217, 119, 6, 0.45) !important;
-  color: #FDE68A !important;
-}
-#adminmenu #menu-users:hover a.menu-top,
-#adminmenu #menu-users.current a.menu-top,
-#adminmenu #menu-users.wp-has-current-submenu a.wp-has-current-submenu {
-  border-left-color: #D97706 !important;
-}
-
-/* 11. Tools: Crimson / Coral */
-#adminmenu #menu-tools .wp-menu-image {
-  background: rgba(239, 68, 68, 0.15) !important;
-  border: 1px solid rgba(239, 68, 68, 0.3) !important;
-  color: #F87171 !important;
-}
-#adminmenu #menu-tools:hover .wp-menu-image {
-  background: rgba(239, 68, 68, 0.28) !important;
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.45) !important;
-  color: #FECACA !important;
-}
-#adminmenu #menu-tools:hover a.menu-top,
-#adminmenu #menu-tools.current a.menu-top,
-#adminmenu #menu-tools.wp-has-current-submenu a.wp-has-current-submenu {
-  border-left-color: #EF4444 !important;
-}
-
-/* 12. Settings: Deep Violet */
-#adminmenu #menu-settings .wp-menu-image {
-  background: rgba(139, 92, 246, 0.15) !important;
-  border: 1px solid rgba(139, 92, 246, 0.3) !important;
-  color: #A78BFA !important;
-}
-#adminmenu #menu-settings:hover .wp-menu-image {
-  background: rgba(139, 92, 246, 0.28) !important;
-  box-shadow: 0 0 10px rgba(139, 92, 246, 0.45) !important;
-  color: #DDD6FE !important;
-}
-#adminmenu #menu-settings:hover a.menu-top,
-#adminmenu #menu-settings.current a.menu-top,
-#adminmenu #menu-settings.wp-has-current-submenu a.wp-has-current-submenu {
-  border-left-color: #8B5CF6 !important;
-}
-
-/* 13. Yoast SEO: Warm Gold */
-#adminmenu #toplevel_page_wpseo_workouts .wp-menu-image,
-#adminmenu #toplevel_page_wpseo_dashboard .wp-menu-image {
-  background: rgba(234, 179, 8, 0.15) !important;
-  border: 1px solid rgba(234, 179, 8, 0.3) !important;
-  color: #FACC15 !important;
-}
-#adminmenu #toplevel_page_wpseo_workouts:hover .wp-menu-image,
-#adminmenu #toplevel_page_wpseo_dashboard:hover .wp-menu-image {
-  background: rgba(234, 179, 8, 0.28) !important;
-  box-shadow: 0 0 10px rgba(234, 179, 8, 0.45) !important;
-  color: #FEF08A !important;
-}
-#adminmenu #toplevel_page_wpseo_workouts:hover a.menu-top,
-#adminmenu #toplevel_page_wpseo_dashboard:hover a.menu-top {
-  border-left-color: #EAB308 !important;
-}
-
-/* 14. Mailchimp / MC4WP: Canary Yellow */
-#adminmenu #toplevel_page_mailchimp-for-wp .wp-menu-image {
-  background: rgba(250, 204, 21, 0.15) !important;
-  border: 1px solid rgba(250, 204, 21, 0.3) !important;
-  color: #FDE047 !important;
-}
-#adminmenu #toplevel_page_mailchimp-for-wp:hover .wp-menu-image {
-  background: rgba(250, 204, 21, 0.28) !important;
-  box-shadow: 0 0 10px rgba(250, 204, 21, 0.45) !important;
-  color: #FEF9C3 !important;
-}
-#adminmenu #toplevel_page_mailchimp-for-wp:hover a.menu-top {
-  border-left-color: #FACC15 !important;
-}
-
-/* 15. GoSMTP: Sky Blue */
-#adminmenu #toplevel_page_gosmtp .wp-menu-image {
-  background: rgba(14, 165, 233, 0.15) !important;
-  border: 1px solid rgba(14, 165, 233, 0.3) !important;
-  color: #38BDF8 !important;
-}
-#adminmenu #toplevel_page_gosmtp:hover .wp-menu-image {
-  background: rgba(14, 165, 233, 0.28) !important;
-  box-shadow: 0 0 10px rgba(14, 165, 233, 0.45) !important;
-  color: #BAE6FD !important;
-}
-#adminmenu #toplevel_page_gosmtp:hover a.menu-top {
-  border-left-color: #0EA5E9 !important;
-}
-
-/* ArtCraft Status Badges [BETA] / [NEW] in Sidebar */
-#adminmenu .update-plugins,
-#adminmenu .plugin-count,
-#adminmenu .awaiting-mod {
-  font-family: 'Geist Mono', monospace !important;
-  font-size: 9px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.08em !important;
-  padding: 1px 6px !important;
-  border-radius: 2px !important;
-  min-width: 14px !important;
-  height: 16px !important;
-  line-height: 14px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: rgba(59, 130, 246, 0.2) !important;
-  border: 1px solid rgba(59, 130, 246, 0.4) !important;
-  color: #60A5FA !important;
-  vertical-align: middle !important;
-  margin-left: 6px !important;
-}
-
-#adminmenu .update-plugins.count-0 {
-  display: none !important;
-}
-
-#adminmenu .wp-menu-name {
-  padding: 0 !important;
-  flex-grow: 1 !important;
-  font-size: 13px !important;
-}
-
-#adminmenu li.wp-menu-separator {
-  height: 1px !important;
-  background-color: var(--art-border) !important;
-  margin: 10px 14px !important;
-  border: none !important;
 }
 
 /* ==========================================================================
    SUBMENU ARCHITECTURE — ZERO GAP, SMOOTH HOVER FLYOUT & INLINE NESTING
    ========================================================================== */
-/* Hide Home & Updates submenu under Dashboard completely */
 #adminmenu #menu-dashboard .wp-submenu {
   display: none !important;
 }
 
-/* Neutralize WordPress core bright blue on hovered or opensub items */
-#adminmenu li.opensub > a.menu-top,
-#adminmenu li.menu-top:hover > a.menu-top,
-#adminmenu a.menu-top:hover,
-#adminmenu a.menu-top:focus {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  color: #FFFFFF !important;
-}
-
-#adminmenu li.current > a.menu-top,
-#adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-  color: #FFFFFF !important;
-  font-weight: 600 !important;
-}
-
-/* Eliminate dead-air gap: ensure menu-top item is full width with hover bridge */
-#adminmenu li.menu-top {
-  position: relative !important;
-}
-
-#adminmenu li.menu-top:hover::after,
+/* Invisible hover bridge to eliminate dead-air gap (zero visible border) */
+#adminmenu li.menu-top:not(.wp-has-current-submenu):not(.current):hover::after,
 #adminmenu li.opensub::after {
   content: '' !important;
   position: absolute !important;
   top: 0 !important;
-  right: -10px !important;
-  width: 18px !important;
+  right: -12px !important;
+  width: 20px !important;
   height: 100% !important;
   z-index: 99998 !important;
   background: transparent !important;
+  border: none !important;
 }
 
-/* In normal expanded sidebar: active submenu expands cleanly nested inside */
+/* Expanded Sidebar: Active Submenu Nests Cleanly Inline */
 body:not(.folded) #adminmenu .wp-has-current-submenu .wp-submenu,
 body:not(.folded) #adminmenu .wp-menu-open .wp-submenu {
   position: static !important;
@@ -878,11 +871,11 @@ body:not(.folded) #adminmenu .wp-menu-open .wp-submenu {
   display: block !important;
   left: auto !important;
   top: auto !important;
-  margin: 4px 6px 8px 24px !important;
-  padding: 2px 0 4px 10px !important;
+  margin: 4px 4px 6px 20px !important;
+  padding: 2px 0 2px 10px !important;
   background: transparent !important;
   border: none !important;
-  border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   width: auto !important;
@@ -895,18 +888,18 @@ body:not(.folded) #adminmenu .wp-menu-open .wp-submenu .wp-submenu-head {
 
 body:not(.folded) #adminmenu .wp-has-current-submenu .wp-submenu li,
 body:not(.folded) #adminmenu .wp-menu-open .wp-submenu li {
-  margin: 0 !important;
+  margin: 1px 0 !important;
   padding: 0 !important;
 }
 
 body:not(.folded) #adminmenu .wp-has-current-submenu .wp-submenu a,
 body:not(.folded) #adminmenu .wp-menu-open .wp-submenu a {
   padding: 5px 10px !important;
-  font-size: 12px !important;
-  color: var(--art-text-gray) !important;
-  border-radius: 4px !important;
+  font-size: 12.5px !important;
+  color: var(--art-text-sub) !important;
+  border-radius: 5px !important;
   font-weight: 500 !important;
-  line-height: 1.4 !important;
+  line-height: 1.35 !important;
   display: block !important;
   transition: all 0.12s ease !important;
   background: transparent !important;
@@ -916,55 +909,54 @@ body:not(.folded) #adminmenu .wp-has-current-submenu .wp-submenu a:hover,
 body:not(.folded) #adminmenu .wp-menu-open .wp-submenu a:hover {
   color: var(--art-text-white) !important;
   background: rgba(255, 255, 255, 0.05) !important;
-  transform: translateX(2px) !important;
 }
 
 body:not(.folded) #adminmenu .wp-has-current-submenu .wp-submenu li.current a,
 body:not(.folded) #adminmenu .wp-menu-open .wp-submenu li.current a {
-  color: var(--art-accent-ink) !important;
+  color: #FBBF24 !important;
   font-weight: 600 !important;
-  background: rgba(116, 170, 255, 0.1) !important;
+  background: rgba(251, 191, 36, 0.08) !important;
 }
 
-/* Floating Hover Flyout Submenus (When hovering inactive items, or folded sidebar) */
+/* Floating Hover Flyout Submenus (4px Overlap — Zero Gap) */
 #adminmenu li.opensub > .wp-submenu,
-#adminmenu li:hover > .wp-submenu,
-body.folded #adminmenu li:hover .wp-submenu {
+#adminmenu li:not(.wp-has-current-submenu):hover > .wp-submenu,
+body.folded #adminmenu li:hover > .wp-submenu {
   display: block !important;
   position: absolute !important;
-  left: 216px !important; /* 4px overlap with sidebar to completely eliminate gap */
+  left: 210px !important;
   top: -4px !important;
   min-width: 210px !important;
   max-width: 260px !important;
   background: #171513 !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  border-radius: 6px !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 2px 6px rgba(0, 0, 0, 0.4) !important;
-  padding: 8px 6px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), 0 2px 6px rgba(0, 0, 0, 0.4) !important;
+  padding: 6px !important;
   z-index: 99999 !important;
 }
 
-body.folded #adminmenu li:hover .wp-submenu {
-  left: 54px !important;
+body.folded #adminmenu li:hover > .wp-submenu {
+  left: 52px !important;
 }
 
 #adminmenu li.opensub > .wp-submenu li,
-#adminmenu li:hover > .wp-submenu li,
-body.folded #adminmenu li:hover .wp-submenu li {
-  margin: 2px 0 !important;
+#adminmenu li:not(.wp-has-current-submenu):hover > .wp-submenu li,
+body.folded #adminmenu li:hover > .wp-submenu li {
+  margin: 1px 0 !important;
   padding: 0 !important;
   list-style: none !important;
 }
 
 #adminmenu li.opensub > .wp-submenu a,
-#adminmenu li:hover > .wp-submenu a,
-body.folded #adminmenu li:hover .wp-submenu a {
+#adminmenu li:not(.wp-has-current-submenu):hover > .wp-submenu a,
+body.folded #adminmenu li:hover > .wp-submenu a {
   color: #D6CEC3 !important;
   font-family: 'Archivo', sans-serif !important;
   font-size: 12.5px !important;
   font-weight: 500 !important;
-  padding: 6px 12px !important;
-  border-radius: 4px !important;
+  padding: 6px 10px !important;
+  border-radius: 5px !important;
   display: block !important;
   background: transparent !important;
   transition: all 0.12s ease !important;
@@ -972,25 +964,25 @@ body.folded #adminmenu li:hover .wp-submenu a {
 }
 
 #adminmenu li.opensub > .wp-submenu a:hover,
-#adminmenu li:hover > .wp-submenu a:hover,
+#adminmenu li:not(.wp-has-current-submenu):hover > .wp-submenu a:hover,
 #adminmenu li.opensub > .wp-submenu li.current a,
-#adminmenu li:hover > .wp-submenu li.current a,
-body.folded #adminmenu li:hover .wp-submenu a:hover {
+#adminmenu li:not(.wp-has-current-submenu):hover > .wp-submenu li.current a,
+body.folded #adminmenu li:hover > .wp-submenu a:hover {
   color: #FFFFFF !important;
   background: rgba(255, 255, 255, 0.08) !important;
 }
 
 #adminmenu li.opensub > .wp-submenu .wp-submenu-head,
-#adminmenu li:hover > .wp-submenu .wp-submenu-head,
-body.folded #adminmenu li:hover .wp-submenu .wp-submenu-head {
+#adminmenu li:not(.wp-has-current-submenu):hover > .wp-submenu .wp-submenu-head,
+body.folded #adminmenu li:hover > .wp-submenu .wp-submenu-head {
   display: block !important;
   font-family: 'Geist Mono', monospace !important;
-  font-size: 10.5px !important;
+  font-size: 10px !important;
   font-weight: 700 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.1em !important;
   color: #A39A8E !important;
-  padding: 6px 12px 6px !important;
+  padding: 6px 10px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   margin-bottom: 4px !important;
 }
@@ -1008,12 +1000,12 @@ body.folded #adminmenu li:hover .wp-submenu .wp-submenu-head {
 #adminmenu #menu-settings .wp-submenu,
 #adminmenu #menu-plugins.opensub > a,
 #adminmenu #menu-plugins .wp-submenu {
-  background-color: #171513 !important;
+  background-color: transparent !important;
 }
 
-#adminmenu #toplevel_page_wpseo_dashboard > a,
-#adminmenu #toplevel_page_wpseo_workouts > a {
-  background-color: transparent !important;
+#adminmenu li.opensub > .wp-submenu,
+#adminmenu li:not(.wp-has-current-submenu):hover > .wp-submenu {
+  background-color: #171513 !important;
 }
 
 /* ==========================================================================
@@ -1022,75 +1014,54 @@ body.folded #adminmenu li:hover .wp-submenu .wp-submenu-head {
 body.folded #adminmenuback,
 body.folded #adminmenuwrap,
 body.folded #adminmenu {
-  width: 56px !important;
+  width: var(--ma-sidebar-folded-w) !important;
 }
 
 body.folded #wpcontent {
-  margin-left: 56px !important;
+  margin-left: var(--ma-sidebar-folded-w) !important;
 }
 
-body.folded .artcraft-sidebar-header {
-  padding: 12px 10px;
-  justify-content: center;
-}
-
-body.folded .artcraft-sidebar-brand-name,
 body.folded .artcraft-menu-group-header,
 body.folded #adminmenu .wp-menu-name,
-body.folded #adminmenu .wp-menu-arrow {
+body.folded #adminmenu .wp-menu-arrow,
+body.folded #collapse-button .collapse-button-label {
   display: none !important;
 }
 
 body.folded #adminmenu li.menu-top {
-  margin: 4px 6px !important;
-  text-align: center;
+  margin: 3px 8px !important;
 }
 
 body.folded #adminmenu a.menu-top {
-  padding: 9px 0 !important;
+  padding: 8px 0 !important;
   justify-content: center !important;
+  border-left: none !important;
 }
 
 body.folded #adminmenu .wp-menu-image {
   margin: 0 auto !important;
 }
 
-body.folded #adminmenu li:hover .wp-submenu {
-  display: block !important;
-  position: absolute !important;
-  left: 58px !important;
-  top: 0 !important;
-  background: #1E2025 !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  border-radius: 4px !important;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75) !important;
-  padding: 6px !important;
-  min-width: 170px !important;
-  z-index: 99999 !important;
+/* Responsive Admin Topbar Cleanup */
+@media (max-width: 960px) {
+  #wpadminbar #wp-admin-bar-site-name {
+    width: auto !important;
+    border-right: none !important;
+    padding: 0 10px !important;
+  }
+  #wpadminbar .artcraft-bell-label {
+    display: none !important;
+  }
 }
 
-body.folded #adminmenu li:hover .wp-submenu .wp-submenu-head {
-  display: block !important;
-  font-family: 'Geist Mono', monospace !important;
-  font-size: 10px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.1em !important;
-  text-transform: uppercase !important;
-  color: rgba(255, 255, 255, 0.4) !important;
-  padding: 6px 12px 4px !important;
-  border-bottom: 1px solid var(--art-border) !important;
-  margin-bottom: 4px !important;
-}
-
-body.folded #adminmenu li:hover .wp-submenu a {
-  color: var(--art-text-gray) !important;
-  font-size: 12px !important;
-  padding: 6px 12px !important;
-}
-
-body.folded #adminmenu li:hover .wp-submenu a:hover {
-  color: #FFFFFF !important;
-  background: rgba(255, 255, 255, 0.05) !important;
+@media (max-width: 782px) {
+  #wpadminbar .artcraft-bar-purge-pill span,
+  #wpadminbar .artcraft-bar-quick-link span:not(.artcraft-bar-dot) {
+    display: none !important;
+  }
+  #wpcontent, #wpfooter {
+    margin-left: 0 !important;
+  }
 }
 
 /* ==========================================================================
@@ -1259,18 +1230,801 @@ body.folded #adminmenu li:hover .wp-submenu a:hover {
 }
 
 /* ==========================================================================
-   5. ARTCRAFT DASHBOARD WORKSPACE (HOME /wp-admin/index.php)
+   5. MODERN EXECUTIVE COMMAND DASHBOARD (/wp-admin/index.php)
    ========================================================================== */
-#dashboard-widgets-wrap, #dashboard-widgets, .welcome-panel {
+#dashboard-widgets-wrap,
+#dashboard-widgets,
+.welcome-panel,
+body.index-php .wrap > h1 {
   display: none !important;
 }
 
+body.index-php .wrap {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+
+/* Dashboard Shell */
+.ma-dash-shell {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+  box-sizing: border-box;
+}
+
+/* Executive Header */
+.ma-dash-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--art-border);
+}
+
+.ma-dash-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--art-text-sub);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.ma-live-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+  display: inline-block;
+}
+
+.ma-eyebrow-sep,
+.ma-dot-sep {
+  opacity: 0.45;
+}
+
+.ma-dash-title {
+  margin: 0 0 6px !important;
+  font-family: 'Archivo', sans-serif !important;
+  font-size: clamp(1.65rem, 2.8vw, 2.15rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--art-text-white) !important;
+}
+
+.ma-dash-title-accent {
+  color: var(--art-gold);
+}
+
+.ma-dash-subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--art-text-sub);
+  line-height: 1.5;
+}
+
+.ma-dash-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ma-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 7px;
+  font-family: 'Archivo', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, color 0.15s ease;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.ma-btn-primary {
+  background: #D97706;
+  border: 1px solid #F59E0B;
+  color: #111215 !important;
+  box-shadow: 0 4px 16px rgba(217, 119, 6, 0.28);
+}
+
+.ma-btn-primary:hover {
+  background: #F59E0B;
+  color: #111215 !important;
+  transform: translateY(-1px);
+}
+
+.ma-btn-ghost {
+  background: var(--art-bg-card);
+  border: 1px solid var(--art-border-strong);
+  color: var(--art-text-white) !important;
+}
+
+.ma-btn-ghost:hover {
+  background: var(--art-bg-card-hover);
+  border-color: var(--art-border-hover);
+  color: #FFFFFF !important;
+  transform: translateY(-1px);
+}
+
+/* 4-Column Live KPI Stat Cards */
+.ma-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.ma-kpi-card {
+  background: var(--art-bg-card);
+  border: 1px solid var(--art-border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-decoration: none !important;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+  box-sizing: border-box;
+}
+
+.ma-kpi-card:hover {
+  background: var(--art-bg-card-hover);
+  border-color: var(--art-border-strong);
+  transform: translateY(-2px);
+}
+
+.ma-kpi-card.has-attention {
+  border-color: rgba(245, 158, 11, 0.4);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.06) 0%, var(--art-bg-card) 100%);
+}
+
+.ma-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ma-kpi-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--art-text-sub);
+  letter-spacing: 0.01em;
+}
+
+.ma-kpi-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--art-border);
+  color: var(--art-text-gray);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ma-kpi-icon.is-gold {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.28);
+  color: #FBBF24;
+}
+
+.ma-kpi-value-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ma-kpi-value {
+  font-family: 'Archivo', sans-serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--art-text-white);
+}
+
+.ma-kpi-delta {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 999px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ma-kpi-delta.is-positive {
+  background: rgba(16, 185, 129, 0.14);
+  color: #34D399;
+}
+
+.ma-kpi-delta.is-amber {
+  background: rgba(245, 158, 11, 0.16);
+  color: #FBBF24;
+}
+
+.ma-kpi-delta.is-neutral {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--art-text-gray);
+}
+
+.ma-kpi-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--art-text-muted);
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* 2-Column Executive Operations Grid */
+.ma-ops-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 26px;
+  align-items: start;
+}
+
+.ma-ops-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ma-panel {
+  background: var(--art-bg-card);
+  border: 1px solid var(--art-border);
+  border-radius: 10px;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.ma-panel-compact {
+  padding: 16px 20px;
+}
+
+.ma-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ma-panel-title {
+  margin: 0 !important;
+  font-family: 'Archivo', sans-serif !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: var(--art-text-white) !important;
+  line-height: 1.3 !important;
+}
+
+.ma-panel-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--art-text-muted);
+}
+
+.ma-panel-link {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--art-gold) !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.ma-panel-link:hover {
+  color: #FDE68A !important;
+}
+
+.ma-mono-chip {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--art-text-gray);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--art-border);
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Recent Dispatches List */
+.ma-dispatch-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ma-dispatch-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 10px;
+  margin: 0 -10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 7px;
+  transition: background-color 0.14s ease;
+}
+
+.ma-dispatch-row:first-child {
+  border-top: none;
+}
+
+.ma-dispatch-row:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.ma-dispatch-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #1D2027;
+  border: 1px solid var(--art-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--art-gold);
+}
+
+.ma-dispatch-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ma-dispatch-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ma-dispatch-title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--art-text-white) !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+
+.ma-dispatch-title:hover {
+  color: var(--art-gold) !important;
+}
+
+.ma-dispatch-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--art-text-muted);
+  flex-wrap: wrap;
+}
+
+.ma-desk-tag {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--art-text-gray);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.ma-dispatch-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ma-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.ma-status-pill.is-live {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34D399;
+}
+
+.ma-status-pill.is-scheduled {
+  background: rgba(245, 158, 11, 0.14);
+  color: #FBBF24;
+}
+
+.ma-status-pill.is-draft {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--art-text-gray);
+}
+
+.ma-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.ma-status-dot.is-live {
+  background: #10B981;
+}
+
+.ma-status-dot.is-amber {
+  background: #F59E0B;
+}
+
+.ma-dispatch-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ma-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--art-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--art-text-sub) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none !important;
+  transition: all 0.14s ease;
+}
+
+.ma-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--art-border-strong);
+  color: #FFFFFF !important;
+}
+
+.ma-empty-list {
+  padding: 28px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--art-text-muted);
+}
+
+/* 7-Day Publishing Velocity Bar Chart */
+.ma-velocity-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  align-items: end;
+  padding-top: 6px;
+}
+
+.ma-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ma-bar-count {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--art-text-sub);
+}
+
+.ma-bar-col.is-today .ma-bar-count {
+  color: var(--art-gold);
+}
+
+.ma-bar-track {
+  width: 100%;
+  max-width: 28px;
+  height: 82px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: 2px;
+  box-sizing: border-box;
+}
+
+.ma-bar-fill {
+  width: 100%;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #FBBF24 0%, #B45309 100%);
+  transition: height 0.25s ease;
+}
+
+.ma-bar-fill.is-empty {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ma-bar-day {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  color: var(--art-text-muted);
+  text-transform: uppercase;
+}
+
+.ma-bar-col.is-today .ma-bar-day {
+  color: var(--art-text-white);
+  font-weight: 700;
+}
+
+/* Top Editorial Desks Progress Bars */
+.ma-desks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.ma-desk-row {
+  display: block;
+  text-decoration: none !important;
+}
+
+.ma-desk-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-size: 12.5px;
+}
+
+.ma-desk-row-name {
+  color: var(--art-text-white);
+  font-weight: 600;
+  transition: color 0.14s ease;
+}
+
+.ma-desk-row:hover .ma-desk-row-name {
+  color: var(--art-gold);
+}
+
+.ma-desk-row-count {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  color: var(--art-text-sub);
+}
+
+.ma-desk-bar-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.ma-desk-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #B45309 0%, #FBBF24 100%);
+}
+
+/* Platform Status Strip */
+.ma-health-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ma-health-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  text-decoration: none !important;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.ma-health-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--art-border-strong);
+}
+
+.ma-health-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--art-text-white);
+}
+
+.ma-health-val {
+  margin-left: auto;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  color: var(--art-text-sub);
+}
+
+/* Quick Actions Launchpad (Compact 4x2 Grid) */
+.ma-launchpad-section {
+  margin-top: 6px;
+}
+
+.ma-section-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ma-section-kicker {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--art-text-muted);
+  white-space: nowrap;
+}
+
+.ma-section-rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--art-border);
+}
+
+.ma-launchpad-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ma-action-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 9px;
+  background: var(--art-bg-card);
+  border: 1px solid var(--art-border);
+  text-decoration: none !important;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.ma-action-tile:hover {
+  background: var(--art-bg-card-hover);
+  border-color: rgba(251, 191, 36, 0.38);
+  transform: translateY(-1px);
+}
+
+.ma-action-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--art-border);
+  color: var(--art-text-gray);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.ma-action-ico.is-gold,
+.ma-action-tile:hover .ma-action-ico {
+  color: #FBBF24;
+  border-color: rgba(251, 191, 36, 0.3);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.ma-action-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ma-action-copy strong {
+  font-family: 'Archivo', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--art-text-white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ma-action-copy small {
+  font-size: 11.5px;
+  color: var(--art-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ma-action-arrow {
+  font-size: 13px;
+  color: var(--art-text-muted);
+  flex-shrink: 0;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.ma-action-tile:hover .ma-action-arrow {
+  color: var(--art-gold);
+  transform: translateX(2px);
+}
+
+/* Responsive Breakpoints for Executive Dashboard */
+@media (max-width: 1200px) {
+  .ma-kpi-grid,
+  .ma-launchpad-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ma-ops-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .ma-dash-shell {
+    padding: 18px 16px 36px;
+  }
+  .ma-kpi-grid,
+  .ma-launchpad-grid {
+    grid-template-columns: 1fr;
+  }
+  .ma-dispatch-right {
+    display: none;
+  }
+}
+
+/* Shared Workspace Container (Used by Gazette Desk & Analytics Sub-Pages) */
 .workspace-editorial-container {
   display: block !important;
   width: 100% !important;
-  max-width: 1180px !important;
+  max-width: 1240px !important;
   margin: 0 auto !important;
-  padding: 1.5rem 1rem 5rem !important;
+  padding: 2rem 1.75rem 4.5rem !important;
   box-sizing: border-box !important;
 }
 
@@ -1526,47 +2280,30 @@ body.folded #adminmenu li:hover .wp-submenu a:hover {
 }
 
 /* ==========================================================================
-   6. ALL WP-ADMIN SCREENS REVAMP (TECHNICAL TABLES, FORMS, CARDS, INPUTS)
+   6. ALL WP-ADMIN SCREENS REVAMP (TABLES, FORMS, CONTROLS, BUTTONS, MODALS)
    ========================================================================== */
 
-/* Technical Table Frame Card (ArtCraft Cad-Style Corner Reticles) */
+/* Modern Table Card Frame */
 .artcraft-table-card {
   position: relative !important;
-  background-color: #17181C !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background-color: var(--art-bg-card) !important;
+  border: 1px solid var(--art-border-strong) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
   margin: 1.25rem 0 !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35) !important;
 }
 
-/* Technical Corner Reticles (+) Matching ArtCraft CAD Grid */
 .artcraft-table-card .artcraft-reticle {
-  position: absolute !important;
-  width: 14px !important;
-  height: 14px !important;
-  line-height: 12px !important;
-  text-align: center !important;
-  font-family: 'Geist Mono', monospace !important;
-  font-size: 14px !important;
-  font-weight: 400 !important;
-  color: rgba(255, 255, 255, 0.45) !important;
-  pointer-events: none !important;
-  z-index: 10 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  display: none !important;
 }
-
-.artcraft-table-card .artcraft-reticle.reticle-tl { top: -7px !important; left: -7px !important; }
-.artcraft-table-card .artcraft-reticle.reticle-tr { top: -7px !important; right: -7px !important; }
-.artcraft-table-card .artcraft-reticle.reticle-bl { bottom: -7px !important; left: -7px !important; }
-.artcraft-table-card .artcraft-reticle.reticle-br { bottom: -7px !important; right: -7px !important; }
 
 .wp-list-table,
 .widefat {
-  background-color: #17181C !important;
-  border: none !important;
+  background-color: var(--art-bg-card) !important;
+  border: 1px solid var(--art-border) !important;
   box-shadow: none !important;
-  border-radius: 0 !important;
+  border-radius: 10px !important;
   color: var(--art-text-gray) !important;
   margin: 0 !important;
   border-collapse: separate !important;
@@ -1574,25 +2311,35 @@ body.folded #adminmenu li:hover .wp-submenu a:hover {
   width: 100% !important;
 }
 
+.artcraft-table-card .wp-list-table,
+.artcraft-table-card .widefat {
+  border: none !important;
+  border-radius: 0 !important;
+}
+
 .wp-list-table thead th,
+.wp-list-table thead td,
 .wp-list-table tfoot th,
+.wp-list-table tfoot td,
 .widefat thead th,
-.widefat tfoot th {
-  background-color: #131417 !important;
-  color: #9AA0A6 !important;
+.widefat thead td,
+.widefat tfoot th,
+.widefat tfoot td {
+  background-color: var(--art-bg-sidebar) !important;
+  color: var(--art-text-sub) !important;
   font-family: 'Geist Mono', monospace !important;
-  font-size: 11px !important;
+  font-size: 10.5px !important;
   font-weight: 700 !important;
   letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-bottom: 1px solid var(--art-border) !important;
   border-top: none !important;
-  padding: 13px 14px !important;
+  padding: 12px 14px !important;
 }
 
 .wp-list-table thead th a,
 .widefat thead th a {
-  color: #9AA0A6 !important;
+  color: var(--art-text-sub) !important;
   font-weight: 700 !important;
   text-decoration: none !important;
   transition: color 0.15s ease !important;
@@ -1600,40 +2347,58 @@ body.folded #adminmenu li:hover .wp-submenu a:hover {
 
 .wp-list-table thead th a:hover,
 .widefat thead th a:hover {
-  color: #FFFFFF !important;
+  color: var(--art-text-white) !important;
 }
 
 .wp-list-table thead th.sorted a,
 .widefat thead th.sorted a {
-  color: #74AAFF !important;
+  color: var(--art-gold) !important;
 }
 
-.wp-list-table tbody tr {
-  background-color: #17181C !important;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease !important;
+.wp-list-table tbody tr,
+.widefat tbody tr {
+  background-color: var(--art-bg-card) !important;
+  transition: background-color 0.14s ease, box-shadow 0.14s ease !important;
 }
 
-.wp-list-table tbody tr:nth-child(even) {
-  background-color: #141519 !important;
+.wp-list-table tbody tr:nth-child(even),
+.widefat tbody tr:nth-child(even),
+.striped > tbody > :nth-child(odd) {
+  background-color: #13151A !important;
 }
 
-.wp-list-table tbody tr:hover {
-  background-color: #1E2026 !important;
-  box-shadow: inset 3px 0 0 #2D81FF !important;
+.wp-list-table tbody tr:hover,
+.widefat tbody tr:hover {
+  background-color: var(--art-bg-card-hover) !important;
+  box-shadow: inset 3px 0 0 #FBBF24 !important;
 }
 
-.wp-list-table td {
-  color: #9AA0A6 !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+.wp-list-table td,
+.wp-list-table tbody th,
+.widefat td,
+.widefat tbody th {
+  color: var(--art-text-gray) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
   border-bottom: none !important;
-  padding: 14px !important;
+  padding: 13px 14px !important;
   vertical-align: middle !important;
   font-size: 13px !important;
 }
 
+.wp-list-table td a,
+.widefat td a {
+  color: var(--art-text-white) !important;
+  text-decoration: none !important;
+}
+
+.wp-list-table td a:hover,
+.widefat td a:hover {
+  color: var(--art-gold) !important;
+}
+
 .wp-list-table td a.row-title,
 .wp-list-table td strong a {
-  color: #F2F1EE !important;
+  color: var(--art-text-white) !important;
   font-weight: 600 !important;
   font-family: 'Archivo', sans-serif !important;
   text-decoration: none !important;
@@ -1642,15 +2407,38 @@ body.folded #adminmenu li:hover .wp-submenu a:hover {
 
 .wp-list-table td a.row-title:hover,
 .wp-list-table td strong a:hover {
-  color: #74AAFF !important;
+  color: var(--art-gold) !important;
+}
+
+.post-state {
+  font-family: 'Geist Mono', monospace !important;
+  font-size: 10.5px !important;
+  color: var(--art-gold) !important;
+  font-weight: 600 !important;
+}
+
+/* Quick Edit / Bulk Edit Row (Prevents White Flash on Inline Edit) */
+.wp-list-table tr.inline-edit-row,
+.wp-list-table tr.inline-edit-row td,
+.inline-edit-row fieldset {
+  background-color: #14161B !important;
+  color: var(--art-text-gray) !important;
+  border-color: var(--art-border) !important;
+}
+
+.inline-edit-row fieldset label span.title,
+.inline-edit-row .inline-edit-legend {
+  color: var(--art-text-white) !important;
+  font-family: 'Archivo', sans-serif !important;
+  font-weight: 600 !important;
 }
 
 /* User Table Specific: Avatars, Roles, Email */
 .wp-list-table td.column-username img.avatar,
 .wp-list-table .avatar {
   border-radius: 6px !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  background: #121316 !important;
+  border: 1px solid var(--art-border-strong) !important;
+  background: var(--art-bg-input) !important;
   margin-right: 10px !important;
   vertical-align: middle !important;
 }
@@ -1660,37 +2448,49 @@ body.folded #adminmenu li:hover .wp-submenu a:hover {
   font-size: 11px !important;
   font-weight: 600 !important;
   letter-spacing: 0.05em !important;
-  color: #CBD5E1 !important;
+  color: var(--art-gold) !important;
 }
 
 .wp-list-table td.column-email a {
-  color: #93C5FD !important;
+  color: var(--art-text-gray) !important;
   text-decoration: none !important;
   font-family: 'Geist Mono', monospace !important;
   font-size: 12px !important;
 }
 
 .wp-list-table td.column-email a:hover {
-  color: #FFFFFF !important;
+  color: var(--art-gold) !important;
   text-decoration: underline !important;
 }
 
 /* Row actions */
 .row-actions {
-  color: #5F6672 !important;
+  color: var(--art-text-muted) !important;
   font-size: 11px !important;
   font-family: 'Geist Mono', monospace !important;
   margin-top: 4px !important;
 }
 
 .row-actions a {
-  color: #7A8290 !important;
+  color: var(--art-text-sub) !important;
   text-decoration: none !important;
   transition: color 0.15s ease !important;
 }
 
 .row-actions a:hover {
-  color: #74AAFF !important;
+  color: var(--art-gold) !important;
+}
+
+.row-actions .trash a,
+.row-actions .delete a,
+.submitdelete {
+  color: #F87171 !important;
+}
+
+.row-actions .trash a:hover,
+.row-actions .delete a:hover,
+.submitdelete:hover {
+  color: #FCA5A5 !important;
 }
 
 /* Modern Filter Pill Bar (.subsubsub) */
@@ -1723,10 +2523,10 @@ body.folded #adminmenu li:hover .wp-submenu a:hover {
   align-items: center !important;
   gap: 6px !important;
   padding: 5px 12px !important;
-  background-color: #1E2025 !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 20px !important;
-  color: #9AA0A6 !important;
+  background-color: var(--art-bg-card) !important;
+  border: 1px solid var(--art-border) !important;
+  border-radius: 999px !important;
+  color: var(--art-text-gray) !important;
   font-family: 'Archivo', sans-serif !important;
   font-size: 12px !important;
   font-weight: 500 !important;
@@ -1735,15 +2535,15 @@ body.folded #adminmenu li:hover .wp-submenu a:hover {
 }
 
 .subsubsub a:hover {
-  background-color: #262930 !important;
-  border-color: rgba(255, 255, 255, 0.22) !important;
+  background-color: var(--art-bg-card-hover) !important;
+  border-color: var(--art-border-strong) !important;
   color: #FFFFFF !important;
 }
 
 .subsubsub a.current {
-  background-color: rgba(45, 129, 255, 0.15) !important;
-  border-color: rgba(45, 129, 255, 0.45) !important;
-  color: #74AAFF !important;
+  background-color: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.42) !important;
+  color: #FBBF24 !important;
   font-weight: 600 !important;
 }
 
@@ -1754,12 +2554,12 @@ body.folded #adminmenu li:hover .wp-submenu a:hover {
   background: rgba(255, 255, 255, 0.08) !important;
   color: inherit !important;
   padding: 1px 6px !important;
-  border-radius: 10px !important;
+  border-radius: 999px !important;
 }
 
 .subsubsub a.current .count {
-  background: rgba(45, 129, 255, 0.25) !important;
-  color: #FFFFFF !important;
+  background: rgba(245, 158, 11, 0.24) !important;
+  color: #FDE68A !important;
 }
 
 /* Modern Pagination (.tablenav, .tablenav-pages) */
@@ -1796,7 +2596,7 @@ body.folded #adminmenu li:hover .wp-submenu a:hover {
   font-size: 11px !important;
   font-weight: 600 !important;
   letter-spacing: 0.06em !important;
-  color: #7A8290 !important;
+  color: var(--art-text-sub) !important;
   text-transform: uppercase !important;
   margin-right: 10px !important;
 }
@@ -1819,16 +2619,16 @@ body.folded #adminmenu li:hover .wp-submenu a:hover {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  height: 28px !important;
-  min-width: 28px !important;
-  padding: 0 8px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  padding: 0 9px !important;
   font-family: 'Geist Mono', monospace !important;
   font-size: 12px !important;
   font-weight: 600 !important;
-  border-radius: 4px !important;
-  background-color: #1E2025 !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  color: #F2F1EE !important;
+  border-radius: 6px !important;
+  background-color: var(--art-bg-card) !important;
+  border: 1px solid var(--art-border-strong) !important;
+  color: var(--art-text-white) !important;
   text-decoration: none !important;
   transition: all 0.15s ease !important;
   box-shadow: none !important;
@@ -1837,42 +2637,42 @@ body.folded #adminmenu li:hover .wp-submenu a:hover {
 
 .tablenav-pages .pagination-links a:hover,
 .tablenav-pages .pagination-links .button:hover {
-  background-color: #262930 !important;
-  border-color: rgba(116, 170, 255, 0.5) !important;
-  color: #74AAFF !important;
+  background-color: var(--art-bg-card-hover) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+  color: #FBBF24 !important;
 }
 
 .tablenav-pages .pagination-links .disabled,
 .tablenav-pages .pagination-links .disabled:hover {
-  opacity: 0.3 !important;
+  opacity: 0.35 !important;
   cursor: not-allowed !important;
-  background-color: #151619 !important;
-  border-color: rgba(255, 255, 255, 0.06) !important;
-  color: #5F6672 !important;
+  background-color: var(--art-bg-input) !important;
+  border-color: var(--art-border) !important;
+  color: var(--art-text-muted) !important;
 }
 
 .tablenav-pages .current-page {
-  width: 36px !important;
-  height: 28px !important;
+  width: 38px !important;
+  height: 30px !important;
   padding: 0 !important;
   text-align: center !important;
   font-family: 'Geist Mono', monospace !important;
   font-size: 12px !important;
   font-weight: 700 !important;
-  background-color: #121316 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  border-radius: 4px !important;
+  background-color: var(--art-bg-input) !important;
+  border: 1px solid var(--art-border-strong) !important;
+  border-radius: 6px !important;
   color: #FFFFFF !important;
 }
 
 .tablenav-pages .total-pages {
   font-family: 'Geist Mono', monospace !important;
   font-size: 12px !important;
-  color: #7A8290 !important;
+  color: var(--art-text-sub) !important;
   margin: 0 4px !important;
 }
 
-/* Form Controls: Inputs, Selects, Checkboxes, Buttons */
+/* Form Controls: Inputs, Selects, Checkboxes, Radios, Buttons (Unified Savannah Gold) */
 input[type="text"],
 input[type="search"],
 input[type="email"],
@@ -1881,23 +2681,30 @@ input[type="password"],
 input[type="number"],
 input[type="tel"],
 input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
 textarea {
-  background-color: #121316 !important;
-  border: 1px solid rgba(255, 255, 255, 0.13) !important;
-  color: #F2F1EE !important;
-  border-radius: 4px !important;
+  background-color: var(--art-bg-input) !important;
+  border: 1px solid var(--art-border-strong) !important;
+  color: var(--art-text-white) !important;
+  border-radius: 6px !important;
   padding: 7px 12px !important;
   font-size: 13px !important;
   font-family: 'Archivo', sans-serif !important;
-  height: 34px !important;
+  min-height: 34px !important;
   box-sizing: border-box !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3) !important;
-  transition: all 0.15s ease !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--art-text-muted) !important;
 }
 
 textarea {
   height: auto !important;
-  min-height: 80px !important;
+  min-height: 84px !important;
 }
 
 input[type="text"]:focus,
@@ -1906,117 +2713,125 @@ input[type="email"]:focus,
 input[type="url"]:focus,
 input[type="password"]:focus,
 input[type="number"]:focus,
+input[type="tel"]:focus,
+input[type="date"]:focus,
 textarea:focus {
-  background-color: #0E0F12 !important;
-  border-color: #2D81FF !important;
-  box-shadow: 0 0 0 2px rgba(45, 129, 255, 0.25) !important;
+  background-color: #0B0C0E !important;
+  border-color: #F59E0B !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22) !important;
   outline: none !important;
   color: #FFFFFF !important;
 }
 
 select {
-  background-color: #121316 !important;
-  border: 1px solid rgba(255, 255, 255, 0.13) !important;
-  color: #F2F1EE !important;
-  border-radius: 4px !important;
+  background-color: var(--art-bg-input) !important;
+  border: 1px solid var(--art-border-strong) !important;
+  color: var(--art-text-white) !important;
+  border-radius: 6px !important;
   padding: 6px 32px 6px 12px !important;
   font-size: 13px !important;
   font-family: 'Archivo', sans-serif !important;
   height: 34px !important;
   box-sizing: border-box !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35) !important;
   appearance: none !important;
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239AA0A6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A1A6B0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
   background-position: right 10px center !important;
   background-size: 12px !important;
   cursor: pointer !important;
-  transition: all 0.15s ease !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
 }
 
 select:focus {
-  border-color: #2D81FF !important;
-  box-shadow: 0 0 0 2px rgba(45, 129, 255, 0.25) !important;
+  border-color: #F59E0B !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22) !important;
   outline: none !important;
 }
 
 select option {
-  background-color: #1A1C21 !important;
-  color: #F2F1EE !important;
+  background-color: #16181D !important;
+  color: #F5F3EF !important;
   padding: 8px 12px !important;
 }
 
-input[type="checkbox"],
+/* Custom Checkboxes & Radios (Excluding Gutenberg FormToggle overlay inputs) */
+input[type="checkbox"]:not(.components-form-toggle__input),
 input[type="radio"] {
   appearance: none !important;
   -webkit-appearance: none !important;
   width: 17px !important;
   height: 17px !important;
-  background-color: #121316 !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  border-radius: 3px !important;
+  min-width: 17px !important;
+  background-color: var(--art-bg-input) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 4px !important;
   cursor: pointer !important;
   vertical-align: middle !important;
   position: relative !important;
-  margin: 0 !important;
-  transition: all 0.15s ease !important;
+  margin: 0 6px 0 0 !important;
+  box-shadow: none !important;
+  transition: all 0.14s ease !important;
+}
+
+input[type="checkbox"]:not(.components-form-toggle__input)::before,
+input[type="radio"]::before {
+  display: none !important;
+  content: none !important;
 }
 
 input[type="radio"] {
   border-radius: 50% !important;
 }
 
-input[type="checkbox"]:hover,
+input[type="checkbox"]:not(.components-form-toggle__input):hover,
 input[type="radio"]:hover {
-  border-color: #74AAFF !important;
-  background-color: #1A1C22 !important;
+  border-color: #FBBF24 !important;
+  background-color: #1A1D24 !important;
 }
 
-input[type="checkbox"]:checked {
-  background-color: #2D81FF !important;
-  border-color: #2D81FF !important;
+input[type="checkbox"]:not(.components-form-toggle__input):checked,
+input[type="radio"]:checked {
+  background-color: #D97706 !important;
+  border-color: #F59E0B !important;
 }
 
-input[type="checkbox"]:checked::after {
+input[type="checkbox"]:not(.components-form-toggle__input):checked::after {
   content: "" !important;
   position: absolute !important;
   left: 5px !important;
   top: 2px !important;
   width: 4px !important;
   height: 8px !important;
-  border: solid #FFFFFF !important;
+  border: solid #111215 !important;
   border-width: 0 2px 2px 0 !important;
   transform: rotate(45deg) !important;
-}
-
-input[type="radio"]:checked {
-  background-color: #2D81FF !important;
-  border-color: #2D81FF !important;
 }
 
 input[type="radio"]:checked::after {
   content: "" !important;
   position: absolute !important;
   inset: 4px !important;
-  background: #FFFFFF !important;
+  background: #111215 !important;
   border-radius: 50% !important;
 }
 
 .button,
 .button-secondary {
-  background-color: #1E2025 !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  color: #F2F1EE !important;
-  border-radius: 4px !important;
+  background-color: var(--art-bg-card-hover) !important;
+  border: 1px solid var(--art-border-strong) !important;
+  color: var(--art-text-white) !important;
+  border-radius: 6px !important;
   font-family: 'Archivo', sans-serif !important;
-  font-size: 12px !important;
+  font-size: 12.5px !important;
   font-weight: 600 !important;
   height: 34px !important;
   padding: 0 14px !important;
   line-height: 32px !important;
   box-shadow: none !important;
+  text-shadow: none !important;
   cursor: pointer !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -2027,25 +2842,25 @@ input[type="radio"]:checked::after {
 
 .button:hover,
 .button-secondary:hover {
-  background-color: #262930 !important;
-  border-color: rgba(255, 255, 255, 0.28) !important;
+  background-color: #272B35 !important;
+  border-color: var(--art-border-hover) !important;
   color: #FFFFFF !important;
   transform: translateY(-1px) !important;
 }
 
 .button-primary,
 .button.button-primary {
-  background-color: #2D81FF !important;
-  border: 1px solid #2D81FF !important;
-  color: #FFFFFF !important;
+  background-color: #D97706 !important;
+  border: 1px solid #F59E0B !important;
+  color: #111215 !important;
   font-family: 'Archivo', sans-serif !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  border-radius: 4px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  border-radius: 6px !important;
   height: 34px !important;
   padding: 0 16px !important;
   line-height: 32px !important;
-  box-shadow: 0 2px 6px rgba(45, 129, 255, 0.3) !important;
+  box-shadow: 0 3px 12px rgba(217, 119, 6, 0.28) !important;
   text-shadow: none !important;
   cursor: pointer !important;
   display: inline-flex !important;
@@ -2056,10 +2871,12 @@ input[type="radio"]:checked::after {
 }
 
 .button-primary:hover,
-.button.button-primary:hover {
-  background-color: #3B8CFF !important;
-  border-color: #3B8CFF !important;
-  box-shadow: 0 4px 12px rgba(45, 129, 255, 0.45) !important;
+.button.button-primary:hover,
+.button-primary:focus {
+  background-color: #F59E0B !important;
+  border-color: #FBBF24 !important;
+  color: #111215 !important;
+  box-shadow: 0 5px 16px rgba(245, 158, 11, 0.38) !important;
   transform: translateY(-1px) !important;
 }
 
@@ -2084,15 +2901,55 @@ p.search-box input[type="submit"] {
   line-height: 32px !important;
 }
 
+/* Settings Nav Tabs (.nav-tab-wrapper) */
+.nav-tab-wrapper,
+h2.nav-tab-wrapper,
+.wrap h2.nav-tab-wrapper {
+  border-bottom: 1px solid var(--art-border) !important;
+  margin: 1rem 0 1.5rem !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+.nav-tab {
+  background: var(--art-bg-card) !important;
+  border: 1px solid var(--art-border) !important;
+  border-bottom: none !important;
+  border-radius: 7px 7px 0 0 !important;
+  color: var(--art-text-gray) !important;
+  font-family: 'Archivo', sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  padding: 8px 15px !important;
+  margin: 0 !important;
+  text-decoration: none !important;
+  transition: all 0.14s ease !important;
+}
+
+.nav-tab:hover {
+  background: var(--art-bg-card-hover) !important;
+  color: #FFFFFF !important;
+}
+
+.nav-tab-active,
+.nav-tab-active:hover {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.42) !important;
+  color: #FBBF24 !important;
+}
+
 /* Setting Form Tables (options-general.php, etc.) */
 table.form-table {
-  background-color: #17181C !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 6px !important;
-  padding: 1.5rem !important;
+  background-color: var(--art-bg-card) !important;
+  border: 1px solid var(--art-border) !important;
+  border-radius: 10px !important;
+  padding: 1.25rem 1.5rem !important;
   margin-top: 1rem !important;
   margin-bottom: 2rem !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+  border-collapse: separate !important;
 }
 
 table.form-table tr {
@@ -2104,23 +2961,28 @@ table.form-table tr:last-child {
 }
 
 table.form-table th {
-  color: #F2F1EE !important;
+  color: var(--art-text-white) !important;
   font-family: 'Archivo', sans-serif !important;
   font-size: 13px !important;
   font-weight: 600 !important;
-  padding: 16px 16px 16px 8px !important;
+  padding: 15px 16px 15px 10px !important;
   vertical-align: top !important;
   width: 220px !important;
 }
 
 table.form-table td {
-  padding: 14px 8px !important;
-  color: #9AA0A6 !important;
+  padding: 14px 10px !important;
+  color: var(--art-text-gray) !important;
+}
+
+table.form-table td label {
+  color: var(--art-text-gray) !important;
 }
 
 table.form-table td p.description,
-table.form-table td span.description {
-  color: #7A8290 !important;
+table.form-table td span.description,
+.form-wrap p {
+  color: var(--art-text-sub) !important;
   font-size: 12px !important;
   margin-top: 6px !important;
 }
@@ -2128,27 +2990,40 @@ table.form-table td span.description {
 .card,
 .site-health-card,
 .tools-php .card,
-.postbox {
+.postbox,
+.stuffbox {
   background-color: var(--art-bg-card) !important;
   border: 1px solid var(--art-border) !important;
-  border-radius: 4px !important;
+  border-radius: 10px !important;
   box-shadow: none !important;
-  padding: 1.5rem !important;
   color: var(--art-text-gray) !important;
-  margin-bottom: 1.5rem !important;
+  margin-bottom: 1.25rem !important;
 }
 
-.card h2, .card h3, .card h4, .postbox h2, .postbox h3 {
+.card,
+.site-health-card,
+.tools-php .card {
+  padding: 1.5rem !important;
+}
+
+.card h2, .card h3, .card h4, .postbox h2, .postbox h3, .stuffbox h2 {
   color: var(--art-text-white) !important;
 }
 
 .postbox .postbox-header {
   border-bottom: 1px solid var(--art-border) !important;
   background: var(--art-bg-sidebar) !important;
+  border-radius: 10px 10px 0 0 !important;
+}
+
+.postbox .handlediv,
+.postbox .handle-order-higher,
+.postbox .handle-order-lower {
+  color: var(--art-text-sub) !important;
 }
 
 .plugins tr.active th, .plugins tr.active td {
-  background-color: rgba(45, 129, 255, 0.05) !important;
+  background-color: rgba(245, 158, 11, 0.05) !important;
 }
 
 .plugins tr.inactive th, .plugins tr.inactive td {
@@ -2170,35 +3045,334 @@ table.form-table td span.description {
   color: #FCD34D !important;
 }
 
-.attachment {
-  background-color: var(--art-bg-card) !important;
-  box-shadow: inset 0 0 0 1px var(--art-border) !important;
-  border-radius: 3px !important;
+/* ==========================================================================
+   6B. WP CORE SUB-SCREENS (THEMES, MENUS, SITE HEALTH, PLUGIN INSTALL, TAGS)
+   ========================================================================== */
+.wp-filter,
+.upload-plugin .wp-upload-form,
+.upload-theme .wp-upload-form {
+  background: var(--art-bg-card) !important;
+  border: 1px solid var(--art-border) !important;
+  border-radius: 9px !important;
+  color: var(--art-text-gray) !important;
+  box-shadow: none !important;
 }
 
-.media-frame, .media-modal, .media-modal-content {
-  background-color: var(--art-bg-card) !important;
+.filter-links li > a {
   color: var(--art-text-gray) !important;
 }
 
-.media-toolbar, .media-frame-title {
+.filter-links li > a.current {
+  border-bottom-color: #FBBF24 !important;
+  color: #FBBF24 !important;
+}
+
+/* Add New Plugins Directory Cards */
+.plugin-card {
+  background: var(--art-bg-card) !important;
+  border: 1px solid var(--art-border) !important;
+  border-radius: 10px !important;
+  color: var(--art-text-gray) !important;
+}
+
+.plugin-card-top h3 a {
+  color: var(--art-text-white) !important;
+}
+
+.plugin-card-bottom {
+  background: var(--art-bg-sidebar) !important;
+  border-top: 1px solid var(--art-border) !important;
+  color: var(--art-text-sub) !important;
+}
+
+/* Appearance -> Themes */
+.theme-browser .theme {
+  background: var(--art-bg-card) !important;
+  border: 1px solid var(--art-border) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow: none !important;
+}
+
+.theme-browser .theme .theme-name,
+.theme-browser .theme .theme-id-container {
+  background: var(--art-bg-sidebar) !important;
+  color: var(--art-text-white) !important;
+  border-top: 1px solid var(--art-border) !important;
+}
+
+.theme-browser .theme.active .theme-name {
+  background: rgba(217, 119, 6, 0.16) !important;
+  color: #FBBF24 !important;
+}
+
+.theme-browser .theme .theme-actions {
+  background: rgba(13, 14, 16, 0.92) !important;
+  border-left: 1px solid var(--art-border) !important;
+}
+
+.theme-overlay .theme-wrap,
+.theme-overlay .theme-header,
+.theme-overlay .theme-actions {
+  background: var(--art-bg-card) !important;
+  color: var(--art-text-gray) !important;
+  border-color: var(--art-border) !important;
+}
+
+.theme-overlay .theme-name,
+.theme-overlay .theme-author {
+  color: var(--art-text-white) !important;
+}
+
+/* Appearance -> Menus & Widgets */
+.nav-menus-php .manage-menus,
+.nav-menus-php #nav-menu-header,
+.nav-menus-php #nav-menu-footer,
+.nav-menus-php #menu-management .menu-edit,
+.nav-menus-php .accordion-section-content,
+.nav-menus-php .control-section .accordion-section-title,
+.nav-menus-php .menu-item-bar .menu-item-handle,
+.nav-menus-php .menu-item-settings,
+.widget,
+.widget-top,
+.widget-inside,
+.widgets-holder-wrap {
+  background: var(--art-bg-card) !important;
+  border-color: var(--art-border) !important;
+  color: var(--art-text-gray) !important;
+  box-shadow: none !important;
+}
+
+.nav-menus-php .control-section .accordion-section-title,
+.nav-menus-php .menu-item-bar .menu-item-handle .item-title,
+.widget-title h3 {
+  color: var(--art-text-white) !important;
+}
+
+/* Categories & Tags Left Column Form */
+.edit-tags-php #col-left .form-wrap {
+  background: var(--art-bg-card) !important;
+  border: 1px solid var(--art-border) !important;
+  border-radius: 10px !important;
+  padding: 1.25rem !important;
+}
+
+.edit-tags-php .form-field label {
+  color: var(--art-text-white) !important;
+  font-weight: 600 !important;
+}
+
+/* Tools -> Site Health */
+.health-check-header,
+.site-health-header,
+.health-check-accordion,
+.health-check-accordion-trigger,
+.health-check-accordion-panel {
+  background: var(--art-bg-card) !important;
+  border-color: var(--art-border) !important;
+  color: var(--art-text-gray) !important;
+}
+
+.health-check-accordion-trigger .title,
+.health-check-header h1 {
+  color: var(--art-text-white) !important;
+}
+
+.health-check-tab {
+  color: var(--art-text-gray) !important;
+}
+
+.health-check-tab.active {
+  color: #FBBF24 !important;
+  box-shadow: inset 0 -3px #FBBF24 !important;
+}
+
+/* Media Library & Modals & Thickbox */
+.attachment {
+  background-color: var(--art-bg-card) !important;
+  box-shadow: inset 0 0 0 1px var(--art-border) !important;
+  border-radius: 6px !important;
+}
+
+.media-frame,
+.media-modal,
+.media-modal-content,
+.media-frame-menu,
+.media-frame-router,
+.media-frame-content,
+.media-sidebar,
+#TB_window,
+#TB_title,
+.wp-dialog {
+  background-color: var(--art-bg-card) !important;
+  color: var(--art-text-gray) !important;
+  border-color: var(--art-border) !important;
+}
+
+.media-toolbar,
+.media-frame-title,
+.media-router .media-menu-item.active {
   background-color: var(--art-bg-sidebar) !important;
   border-color: var(--art-border) !important;
   color: #FFFFFF !important;
 }
 
+.media-router .media-menu-item {
+  color: var(--art-text-gray) !important;
+}
+
 /* ==========================================================================
-   7. GOOGLE SITE KIT DARK ARTCRAFT REVAMP (admin.php?page=googlesitekit-dashboard)
+   6C. CLASSIC EDITOR & BLOCK EDITOR (GUTENBERG) DARK MODE (ZERO COLLISION)
    ========================================================================== */
+#poststuff #titlewrap input#title {
+  background: var(--art-bg-card) !important;
+  border: 1px solid var(--art-border-strong) !important;
+  color: var(--art-text-white) !important;
+  font-size: 1.45rem !important;
+  font-weight: 700 !important;
+  height: auto !important;
+  padding: 10px 14px !important;
+}
+
+.wp-editor-container {
+  border: 1px solid var(--art-border-strong) !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  background: var(--art-bg-card) !important;
+}
+
+div.mce-toolbar-grp,
+div.mce-statusbar,
+.quicktags-toolbar,
+#post-status-info,
+#major-publishing-actions,
+.categorydiv div.tabs-panel,
+.wp-tab-panel {
+  background: var(--art-bg-sidebar) !important;
+  border-color: var(--art-border) !important;
+  color: var(--art-text-gray) !important;
+}
+
+.wp-switch-editor {
+  background: var(--art-bg-card) !important;
+  border-color: var(--art-border) !important;
+  color: var(--art-text-gray) !important;
+}
+
+.tmce-active .switch-tmce,
+.html-active .switch-html {
+  background: var(--art-bg-sidebar) !important;
+  color: #FBBF24 !important;
+  border-bottom-color: var(--art-bg-sidebar) !important;
+}
+
+#minor-publishing-actions,
+#misc-publishing-actions {
+  background: var(--art-bg-card) !important;
+  color: var(--art-text-gray) !important;
+}
+
+.misc-pub-section strong {
+  color: var(--art-text-white) !important;
+}
+
+/* Block Editor (Gutenberg) Dark Chrome & High-Contrast Canvas */
+body.block-editor-page,
+.interface-interface-skeleton__body,
+.interface-interface-skeleton__header,
+.interface-interface-skeleton__sidebar,
+.interface-interface-skeleton__secondary-sidebar,
+.interface-interface-skeleton__footer,
+.edit-post-header,
+.editor-header,
+.editor-post-publish-panel,
+.editor-post-publish-panel__header,
+.block-editor-inserter__menu,
+.block-editor-inserter__main-area,
+.block-editor-inserter__tabs,
+.components-panel,
+.components-panel__header,
+.components-panel__body,
+.components-popover__content,
+.components-dropdown-menu__menu {
+  background-color: var(--art-bg-sidebar) !important;
+  color: var(--art-text-gray) !important;
+  border-color: var(--art-border) !important;
+}
+
+.components-panel__body-title,
+.components-panel__body-toggle,
+.components-base-control__label,
+.components-toggle-control__label,
+.components-menu-item__button,
+.components-button.is-tertiary,
+.components-button.has-icon,
+.editor-post-publish-panel__header-published,
+.block-editor-inserter__panel-title {
+  color: var(--art-text-white) !important;
+}
+
+.components-panel__body-toggle:hover,
+.components-menu-item__button:hover,
+.components-button.has-icon:hover {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: #FFFFFF !important;
+}
+
+.components-button.is-primary {
+  background: #D97706 !important;
+  color: #111215 !important;
+  font-weight: 700 !important;
+}
+
+.components-button.is-primary:hover {
+  background: #F59E0B !important;
+  color: #111215 !important;
+}
+
+/* High-contrast Block Editor Writing Canvas (Zero Black-on-Black or White-on-White) */
+.interface-interface-skeleton__content,
+.edit-post-visual-editor,
+.editor-styles-wrapper {
+  background-color: #14161B !important;
+  color: #EDEBE6 !important;
+}
+
+.editor-styles-wrapper h1,
+.editor-styles-wrapper h2,
+.editor-styles-wrapper h3,
+.editor-styles-wrapper h4,
+.editor-styles-wrapper .editor-post-title__input,
+.editor-styles-wrapper .wp-block-post-title {
+  color: #FFFFFF !important;
+}
+
+.editor-styles-wrapper p,
+.editor-styles-wrapper li,
+.editor-styles-wrapper blockquote {
+  color: #E2E0DA !important;
+}
+
+.editor-styles-wrapper a {
+  color: #FBBF24 !important;
+}
+
+/* ==========================================================================
+   7. UNIVERSAL THIRD-PARTY PLUGIN DARK MODE (SITE KIT, YOAST, MC4WP, GOSMTP)
+   Prevents ANY plugin white-background from colliding with dark mode ink
+   ========================================================================== */
+
+/* 7A. Google Site Kit */
 .googlesitekit-plugin {
   background-color: var(--art-bg-canvas) !important;
   color: var(--art-text-gray) !important;
 }
 
-.googlesitekit-header {
+.googlesitekit-header,
+.googlesitekit-entity-header {
   background-color: var(--art-bg-sidebar) !important;
   border-bottom: 1px solid var(--art-border) !important;
-  border-radius: 4px !important;
+  border-radius: 8px !important;
 }
 
 .googlesitekit-header h1,
@@ -2216,18 +3390,17 @@ table.form-table td span.description {
 .googlesitekit-chip {
   background-color: var(--art-bg-card) !important;
   border: 1px solid var(--art-border) !important;
-  border-radius: 3px !important;
+  border-radius: 6px !important;
   color: var(--art-text-white) !important;
 }
 
 .googlesitekit-navigation .mdc-tab--active,
 .googlesitekit-chip--selected {
-  background-color: rgba(45, 129, 255, 0.15) !important;
-  border-color: var(--art-blue) !important;
-  color: var(--art-accent-ink) !important;
+  background-color: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
+  color: #FBBF24 !important;
 }
 
-/* Hide or darken Site Kit promotional banner ("Get better quality leads and enhance conversions with Ads") */
 .googlesitekit-setup-module--ads,
 .googlesitekit-ad-banner,
 .googlesitekit-widget--ad-blocking-recovery-banner,
@@ -2235,15 +3408,17 @@ table.form-table td span.description {
   display: none !important;
 }
 
-/* Site Kit Widget Cards */
 .googlesitekit-widget,
 .googlesitekit-widget--card,
 .googlesitekit-km-widget,
 .googlesitekit-km-widget-tile,
-.googlesitekit-sub-dashboard__header {
+.googlesitekit-sub-dashboard__header,
+.googlesitekit-module-page,
+.googlesitekit-plugin .mdc-dialog__surface,
+.googlesitekit-plugin .mdc-menu-surface {
   background-color: var(--art-bg-card) !important;
   border: 1px solid var(--art-border) !important;
-  border-radius: 4px !important;
+  border-radius: 10px !important;
   box-shadow: none !important;
   color: var(--art-text-white) !important;
 }
@@ -2270,12 +3445,11 @@ table.form-table td span.description {
   font-weight: 700 !important;
 }
 
-/* Site Kit Tables */
 .googlesitekit-table,
 .googlesitekit-table__wrapper {
   background-color: var(--art-bg-card) !important;
   border: 1px solid var(--art-border) !important;
-  border-radius: 4px !important;
+  border-radius: 8px !important;
   color: var(--art-text-gray) !important;
 }
 
@@ -2300,7 +3474,128 @@ table.form-table td span.description {
   border: 1px solid rgba(16, 185, 129, 0.3) !important;
   color: #34D399 !important;
   font-family: 'Geist Mono', monospace !important;
-  border-radius: 3px !important;
+  border-radius: 4px !important;
+}
+
+/* 7B. Yoast SEO (Neutralizes Tailwind bg-white / bg-slate-50 Collisions) */
+.yst-root,
+.yst-root .yst-bg-white,
+.yst-root .yst-bg-slate-50,
+.yst-root .yst-bg-slate-100,
+.yst-root .yst-bg-gray-50,
+.yst-root .yst-paper,
+.yst-root .yst-card,
+.yst-root .yst-sidebar-navigation__sidebar,
+.yst-root header,
+.yst-root nav,
+.yst-root aside,
+.yst-root section,
+.yoast-paper,
+.yoast-field-group,
+.wpseo-metabox-content,
+.wpseo_content_wrapper,
+#wpseo-meta-section-content,
+#yoast-seo-general,
+#wpseo_meta {
+  background-color: var(--art-bg-card) !important;
+  color: var(--art-text-gray) !important;
+  border-color: var(--art-border) !important;
+}
+
+.yst-root h1,
+.yst-root h2,
+.yst-root h3,
+.yst-root h4,
+.yst-root label,
+.yst-root strong,
+.yst-root .yst-title,
+.yst-root .yst-text-slate-900,
+.yst-root .yst-text-slate-800,
+.yst-root .yst-text-slate-700,
+.yoast-paper h2,
+.yoast-paper h3,
+.wpseo-metabox-content label {
+  color: var(--art-text-white) !important;
+}
+
+.yst-root p,
+.yst-root span,
+.yst-root li,
+.yst-root .yst-text-slate-600,
+.yst-root .yst-text-slate-500 {
+  color: var(--art-text-gray) !important;
+}
+
+.yst-root a,
+.wpseo-metabox-content a {
+  color: #FBBF24 !important;
+}
+
+.yst-root .yst-button--primary {
+  background-color: #D97706 !important;
+  color: #111215 !important;
+  border-color: #F59E0B !important;
+}
+
+/* 7C. Mailchimp for WP (MC4WP) & GoSMTP */
+#mc4wp-admin,
+.mc4wp-admin,
+.mc4wp-box,
+.mc4wp-sidebar,
+.mc4wp-main-col,
+.mc4wp-tab,
+.gosmtp-wrap,
+.gosmtp-header,
+.gosmtp-card,
+.gosmtp-box,
+.gosmtp-panel,
+.gosmtp-sidebar,
+.gosmtp-content,
+.gosmtp-table,
+[id*="gosmtp"] .postbox,
+[class*="gosmtp"] .card {
+  background-color: var(--art-bg-card) !important;
+  border-color: var(--art-border) !important;
+  color: var(--art-text-gray) !important;
+  box-shadow: none !important;
+}
+
+#mc4wp-admin h1, #mc4wp-admin h2, #mc4wp-admin h3, #mc4wp-admin label,
+.gosmtp-wrap h1, .gosmtp-wrap h2, .gosmtp-wrap h3, .gosmtp-wrap label,
+.gosmtp-wrap th {
+  color: var(--art-text-white) !important;
+}
+
+/* 7D. Universal White-Background Collision Guard for Rogue Third-Party Plugins */
+#wpbody-content div[style*="background:#fff"],
+#wpbody-content div[style*="background: #fff"],
+#wpbody-content div[style*="background:#ffffff"],
+#wpbody-content div[style*="background: #ffffff"],
+#wpbody-content div[style*="background-color:#fff"],
+#wpbody-content div[style*="background-color: #fff"],
+#wpbody-content div[style*="background-color:#ffffff"],
+#wpbody-content div[style*="background-color: #ffffff"],
+#wpbody-content div[style*="background: white"],
+#wpbody-content div[style*="background-color: white"],
+#wpbody-content section[style*="background:#fff"],
+#wpbody-content section[style*="background: #fff"],
+#wpbody-content section[style*="background-color: #fff"],
+#wpbody-content table[style*="background:#fff"],
+#wpbody-content table[style*="background: #fff"],
+#wpbody-content table[style*="background-color: #fff"] {
+  background: var(--art-bg-card) !important;
+  background-color: var(--art-bg-card) !important;
+  color: var(--art-text-gray) !important;
+  border-color: var(--art-border) !important;
+}
+
+#wpbody-content div[style*="color:#000"],
+#wpbody-content div[style*="color: #000"],
+#wpbody-content p[style*="color:#000"],
+#wpbody-content p[style*="color: #000"],
+#wpbody-content span[style*="color:#000"],
+#wpbody-content span[style*="color: #000"] {
+  color: var(--art-text-white) !important;
 }
 
 

@@ -33,8 +33,8 @@ add_filter('document_title_separator', 'magazineafrique_seo_document_title_separ
 
 function magazineafrique_seo_document_title_parts($title) {
     if (is_front_page()) {
-        $title['title'] = get_bloginfo('name');
-        $title['tagline'] = 'Pan-African Journal of Geopolitics, Enterprise & Culture';
+        $title['title'] = 'MGA — ' . get_bloginfo('name');
+        $title['tagline'] = 'Breaking News, Geopolitics, Enterprise & Culture';
     } elseif (is_category()) {
         $cat = get_queried_object();
         $title['title'] = $cat ? $cat->name . ' Intelligence & Wire' : single_cat_title('', false);
@@ -78,7 +78,7 @@ function magazineafrique_seo_get_description() {
     $desc = '';
 
     if (is_front_page() || is_home()) {
-        $desc = "Magazine Afrique is the sovereign pan-African journal of geopolitical analysis, macroeconomic intelligence, continental trade, business, technology, culture, and high-level commentary across all 54 African states.";
+        $desc = "MGA (Magazine Afrique) — Breaking News, pan-African geopolitical analysis, macroeconomic intelligence, business, technology, and culture across all 54 African states.";
     } elseif (is_single()) {
         $post = get_post();
         if ($post) {
@@ -204,10 +204,11 @@ function magazineafrique_seo_meta_tags() {
     echo "    <!-- MAGAZINE AFRIQUE SEO ENGINE (Google, Bing, Social & AI Discover) -->\n";
     echo "    <!-- ========================================================================== -->\n";
     echo '    <meta name="description" content="' . $description . '" />' . "\n";
+    echo '    <meta name="application-name" content="MGA" />' . "\n";
     echo '    <link rel="canonical" href="' . esc_url($canonical_url) . '" />' . "\n";
 
     // Robots Meta Directives
-    $is_private_page = is_search() || is_404() || is_page('onboarding') || is_page('profile') || is_page('notifications') 
+    $is_private_page = is_search() || is_404() || is_page(array('onboarding', 'login', 'profile', 'notifications', 'change'))
         || is_page_template('template-onboarding.php') || is_page_template('template-profile.php') || is_page_template('template-notifications.php');
 
     if ($is_private_page) {
@@ -282,6 +283,7 @@ function magazineafrique_seo_json_ld_schemas() {
         '@type'                => 'NewsMediaOrganization',
         '@id'                  => $site_url . '#organization',
         'name'                 => $site_name,
+        'alternateName'        => array('MGA', 'Magazine Afrique'),
         'url'                  => $site_url,
         'logo'                 => array(
             '@type'  => 'ImageObject',
@@ -326,6 +328,7 @@ function magazineafrique_seo_json_ld_schemas() {
             '@id'             => $site_url . '#website',
             'url'             => $site_url,
             'name'            => $site_name,
+            'alternateName'   => 'MGA',
             'description'     => magazineafrique_seo_get_description(),
             'publisher'       => array('@id' => $site_url . '#organization'),
             'inLanguage'      => get_locale(),
@@ -339,6 +342,26 @@ function magazineafrique_seo_json_ld_schemas() {
             )
         );
         $schemas[] = $website_schema;
+
+        // 2b. Progressive Web App (MGA) Application Schema
+        $schemas[] = array(
+            '@context'            => 'https://schema.org',
+            '@type'               => 'WebApplication',
+            '@id'                 => $site_url . '#app',
+            'name'                => 'MGA',
+            'alternateName'       => 'Magazine Afrique App',
+            'description'         => 'Breaking News',
+            'url'                 => $site_url,
+            'applicationCategory' => 'NewsApplication',
+            'operatingSystem'     => 'iOS, Android, Web',
+            'browserRequirements' => 'Requires JavaScript and Service Worker support',
+            'offers'              => array(
+                '@type'         => 'Offer',
+                'price'         => '0',
+                'priceCurrency' => 'USD'
+            ),
+            'publisher'           => array('@id' => $site_url . '#organization')
+        );
     }
 
     // 3. Single Article Schema (Google News & Discover Rich Results)
@@ -571,3 +594,328 @@ function magazineafrique_seo_json_ld_schemas() {
     }
 }
 add_action('wp_head', 'magazineafrique_seo_json_ld_schemas', 2);
+
+/**
+ * ==========================================================================
+ * 7. ROBUST XML SITEMAP & GOOGLE NEWS SITEMAP ENGINE
+ * Works seamlessly with Yoast SEO Sitemaps + WordPress Core Sitemaps:
+ * - Serves dedicated Google News Sitemap at /news-sitemap.xml (last 48h + fallback)
+ * - Registers /news-sitemap.xml inside Yoast sitemap_index.xml & robots.txt
+ * - Excludes private/noindex utility pages & duplicate feed-N pages from page-sitemap.xml
+ * - Excludes internal non-editorial categories (uncategorized, featured, sponsored)
+ * - Strips dead legacy jnews jeg-empty.png URLs & enriches homepage/article images
+ * - Updates homepage lastmod dynamically to newest published article timestamp
+ * ==========================================================================
+ */
+
+/**
+ * 7.1 Serve Google News Sitemap at /news-sitemap.xml
+ */
+if (!function_exists('magazineafrique_serve_google_news_sitemap')) {
+    function magazineafrique_serve_google_news_sitemap() {
+        $req_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '';
+        $path = trim((string) wp_parse_url($req_uri, PHP_URL_PATH), '/');
+
+        if ($path !== 'news-sitemap.xml') {
+            return;
+        }
+
+        // Google News prefers articles published within the last 48 hours
+        $news_posts = get_posts(array(
+            'post_type'      => 'post',
+            'post_status'    => 'publish',
+            'posts_per_page' => 100,
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+            'date_query'     => array(
+                array(
+                    'after'     => '48 hours ago',
+                    'inclusive' => true,
+                ),
+            ),
+        ));
+
+        // Ensure sitemap is never empty in Search Console by falling back to latest 30 breaking dispatches
+        if (count($news_posts) < 5) {
+            $news_posts = get_posts(array(
+                'post_type'      => 'post',
+                'post_status'    => 'publish',
+                'posts_per_page' => 30,
+                'orderby'        => 'date',
+                'order'          => 'DESC',
+            ));
+        }
+
+        $pub_name = get_bloginfo('name') ?: 'Magazine Afrique';
+        $pub_lang = substr(get_locale(), 0, 2) ?: 'en';
+
+        status_header(200);
+        header('Content-Type: application/xml; charset=utf-8');
+        header('X-Robots-Tag: noindex, follow', true);
+        header('Cache-Control: public, max-age=600');
+
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"' . "\n";
+        echo '        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"' . "\n";
+        echo '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
+
+        foreach ($news_posts as $np) {
+            $loc = get_permalink($np->ID);
+            $pub_date = get_post_time('c', true, $np->ID);
+            $title = html_entity_decode(wp_strip_all_tags($np->post_title), ENT_QUOTES, 'UTF-8');
+
+            // Build clean keywords list from categories + tags (excluding internal terms)
+            $kw_items = array();
+            $cats = get_the_category($np->ID);
+            if (!empty($cats)) {
+                foreach ($cats as $c) {
+                    if (!in_array(strtolower($c->slug), array('uncategorized', 'featured', 'sponsored'), true)) {
+                        $kw_items[] = $c->name;
+                    }
+                }
+            }
+            $tags = get_the_tags($np->ID);
+            if (!empty($tags)) {
+                foreach ($tags as $t) {
+                    $kw_items[] = $t->name;
+                }
+            }
+            $kw_items = array_slice(array_unique($kw_items), 0, 10);
+
+            $thumb_url = has_post_thumbnail($np->ID) ? get_the_post_thumbnail_url($np->ID, 'magazine-hero') : '';
+
+            echo "  <url>\n";
+            echo '    <loc>' . esc_url($loc) . "</loc>\n";
+            echo "    <news:news>\n";
+            echo "      <news:publication>\n";
+            echo '        <news:name>' . esc_xml($pub_name) . "</news:name>\n";
+            echo '        <news:language>' . esc_xml($pub_lang) . "</news:language>\n";
+            echo "      </news:publication>\n";
+            echo '      <news:publication_date>' . esc_xml($pub_date) . "</news:publication_date>\n";
+            echo '      <news:title>' . esc_xml($title) . "</news:title>\n";
+            if (!empty($kw_items)) {
+                echo '      <news:keywords>' . esc_xml(implode(', ', $kw_items)) . "</news:keywords>\n";
+            }
+            echo "    </news:news>\n";
+            if (!empty($thumb_url)) {
+                echo "    <image:image>\n";
+                echo '      <image:loc>' . esc_url($thumb_url) . "</image:loc>\n";
+                echo '      <image:title>' . esc_xml($title) . "</image:title>\n";
+                echo "    </image:image>\n";
+            }
+            echo "  </url>\n";
+        }
+
+        echo "</urlset>\n";
+        exit;
+    }
+    add_action('init', 'magazineafrique_serve_google_news_sitemap', 1);
+}
+
+/**
+ * 7.2 Register /news-sitemap.xml inside Yoast SEO sitemap_index.xml
+ */
+add_filter('wpseo_sitemap_index', function ($sitemap_custom_items) {
+    $last_mod = get_lastpostmodified('gmt', 'post');
+    $lastmod_iso = $last_mod ? mysql2date('c', $last_mod, false) : gmdate('c');
+    $news_url = home_url('/news-sitemap.xml');
+
+    $sitemap_custom_items .= "\t<sitemap>\n";
+    $sitemap_custom_items .= "\t\t<loc>" . esc_url($news_url) . "</loc>\n";
+    $sitemap_custom_items .= "\t\t<lastmod>" . esc_xml($lastmod_iso) . "</lastmod>\n";
+    $sitemap_custom_items .= "\t</sitemap>\n";
+
+    return $sitemap_custom_items;
+});
+
+/**
+ * 7.3 Helper: Collect Private/Utility & Duplicate Page IDs to Exclude from Sitemaps
+ */
+function magazineafrique_get_sitemap_excluded_page_ids() {
+    static $cached_ids = null;
+    if ($cached_ids !== null) {
+        return $cached_ids;
+    }
+
+    global $wpdb;
+    $excluded_slugs = array('onboarding', 'login', 'profile', 'notifications', 'change');
+    $ids = array();
+
+    foreach ($excluded_slugs as $slug) {
+        $p = get_page_by_path($slug);
+        if ($p && !empty($p->ID)) {
+            $ids[] = (int) $p->ID;
+        }
+    }
+
+    // Also exclude any duplicate feed-2, feed-3... pages
+    $dup_feed_ids = $wpdb->get_col(
+        "SELECT ID FROM {$wpdb->posts}
+         WHERE post_type = 'page'
+           AND post_name REGEXP '^feed-[0-9]+$'"
+    );
+    if (!empty($dup_feed_ids)) {
+        foreach ($dup_feed_ids as $fid) {
+            $ids[] = (int) $fid;
+        }
+    }
+
+    $cached_ids = array_values(array_unique($ids));
+    return $cached_ids;
+}
+
+/**
+ * 7.4 Exclude Private/Utility/Duplicate Pages from Yoast & Core Sitemaps
+ */
+add_filter('wpseo_exclude_from_sitemap_by_post_ids', function ($excluded_ids) {
+    if (!is_array($excluded_ids)) {
+        $excluded_ids = array();
+    }
+    return array_values(array_unique(array_merge($excluded_ids, magazineafrique_get_sitemap_excluded_page_ids())));
+});
+
+add_filter('wp_sitemaps_posts_query_args', function ($args, $post_type) {
+    if ($post_type === 'page') {
+        $ex = magazineafrique_get_sitemap_excluded_page_ids();
+        if (!empty($ex)) {
+            $args['post__not_in'] = array_unique(array_merge((array) ($args['post__not_in'] ?? array()), $ex));
+        }
+    }
+    return $args;
+}, 10, 2);
+
+/**
+ * 7.5 Exclude Internal Non-Editorial Categories (uncategorized, featured, sponsored) from Sitemaps
+ */
+function magazineafrique_get_sitemap_excluded_term_ids() {
+    $slugs = array('uncategorized', 'featured', 'sponsored');
+    $term_ids = array(1);
+    foreach ($slugs as $slug) {
+        $cat = get_category_by_slug($slug);
+        if ($cat && !is_wp_error($cat)) {
+            $term_ids[] = (int) $cat->term_id;
+        }
+    }
+    return array_values(array_unique($term_ids));
+}
+
+add_filter('wpseo_exclude_from_sitemap_by_term_ids', function ($excluded_ids) {
+    if (!is_array($excluded_ids)) {
+        $excluded_ids = array();
+    }
+    return array_values(array_unique(array_merge($excluded_ids, magazineafrique_get_sitemap_excluded_term_ids())));
+});
+
+add_filter('wp_sitemaps_taxonomies_query_args', function ($args, $taxonomy) {
+    if ($taxonomy === 'category') {
+        $args['exclude'] = array_unique(array_merge((array) ($args['exclude'] ?? array()), magazineafrique_get_sitemap_excluded_term_ids()));
+    }
+    return $args;
+}, 10, 2);
+
+/**
+ * 7.6 Strip Dead Legacy jnews Placeholder Images & Enrich Homepage/Post Image Sitemaps
+ */
+add_filter('wpseo_sitemap_urlimages', function ($images, $post_id) {
+    $clean = array();
+    $seen = array();
+
+    if (is_array($images)) {
+        foreach ($images as $img) {
+            $src = isset($img['src']) ? (string) $img['src'] : '';
+            if (empty($src)) {
+                continue;
+            }
+            // Purge broken legacy jnews placeholder URLs
+            if (stripos($src, '/themes/jnews/') !== false || stripos($src, 'jeg-empty.png') !== false) {
+                continue;
+            }
+            if (isset($seen[$src])) {
+                continue;
+            }
+            $seen[$src] = true;
+            $clean[] = $img;
+        }
+    }
+
+    // For homepage, attach real featured images from the latest 6 lead dispatches
+    $front_page_id = (int) get_option('page_on_front');
+    if ($front_page_id && (int) $post_id === $front_page_id) {
+        $latest = get_posts(array(
+            'post_type'      => 'post',
+            'post_status'    => 'publish',
+            'posts_per_page' => 6,
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+        ));
+        foreach ($latest as $lp) {
+            if (has_post_thumbnail($lp->ID)) {
+                $thumb = get_the_post_thumbnail_url($lp->ID, 'magazine-hero');
+                if ($thumb && !isset($seen[$thumb])) {
+                    $seen[$thumb] = true;
+                    $clean[] = array(
+                        'src'   => $thumb,
+                        'title' => wp_strip_all_tags($lp->post_title),
+                        'alt'   => wp_strip_all_tags($lp->post_title),
+                    );
+                }
+            }
+        }
+    } elseif ($post_id && has_post_thumbnail($post_id)) {
+        // Guarantee high-res featured image is present on every article URL for Google Discover
+        $thumb = get_the_post_thumbnail_url($post_id, 'magazine-hero');
+        if ($thumb && !isset($seen[$thumb])) {
+            $title = wp_strip_all_tags(get_the_title($post_id));
+            array_unshift($clean, array(
+                'src'   => $thumb,
+                'title' => $title,
+                'alt'   => $title,
+            ));
+        }
+    }
+
+    return $clean;
+}, 20, 2);
+
+/**
+ * 7.7 Keep Homepage <lastmod> Fresh in Yoast Sitemap (Reflects Latest Breaking Article)
+ */
+add_filter('wpseo_sitemap_entry', function ($url, $type, $object) {
+    if ($type === 'post' && isset($object->ID)) {
+        $front_page_id = (int) get_option('page_on_front');
+        if ($front_page_id && (int) $object->ID === $front_page_id) {
+            $latest_mod = get_lastpostmodified('gmt', 'post');
+            if ($latest_mod) {
+                $url['mod'] = $latest_mod;
+            }
+        }
+    }
+    return $url;
+}, 10, 3);
+
+/**
+ * 7.8 Enhance robots.txt with Google News Sitemap & Clean Crawl Directives
+ */
+add_filter('robots_txt', function ($output, $public) {
+    if (!$public) {
+        return $output;
+    }
+
+    $news_sitemap = home_url('/news-sitemap.xml');
+    $lines = "\n# Magazine Afrique (MGA) — Crawl Budget & Google News Directives\n";
+    $lines .= "User-agent: *\n";
+    $lines .= "Disallow: /?s=\n";
+    $lines .= "Disallow: /search/\n";
+    $lines .= "Disallow: /onboarding/\n";
+    $lines .= "Disallow: /login/\n";
+    $lines .= "Disallow: /profile/\n";
+    $lines .= "Disallow: /notifications/\n";
+    $lines .= "Disallow: /change/\n";
+    $lines .= "Allow: /wp-admin/admin-ajax.php\n";
+
+    if (stripos($output, $news_sitemap) === false) {
+        $lines .= "\nSitemap: " . esc_url($news_sitemap) . "\n";
+    }
+
+    return $output . $lines;
+}, 999999, 2);

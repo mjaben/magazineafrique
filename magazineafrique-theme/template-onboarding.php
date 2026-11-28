@@ -145,9 +145,9 @@ if (trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/') === 'login' || t
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                         <div>
                             <label style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-primary, #171513); margin-bottom: 0.35rem;">
-                                Username *
+                                Username * <span style="font-weight: 500; text-transform: none; opacity: 0.65;">(no spaces)</span>
                             </label>
-                            <input type="text" name="username" required placeholder="kwamemensah" class="vintage-box-input" style="width: 100%; font-family: 'JetBrains Mono', monospace; border: 2px solid #000000; box-shadow: 3px 3px 0px #000000;" />
+                            <input type="text" name="username" required pattern="^[A-Za-z0-9._-]{3,32}$" title="Username cannot contain spaces. Use 3–32 letters, numbers, dots, underscores, or hyphens." autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="kwamemensah" class="vintage-box-input ma-no-space-username" style="width: 100%; font-family: 'JetBrains Mono', monospace; border: 2px solid #000000; box-shadow: 3px 3px 0px #000000;" />
                         </div>
                         <div>
                             <label style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-primary, #171513); margin-bottom: 0.35rem;">

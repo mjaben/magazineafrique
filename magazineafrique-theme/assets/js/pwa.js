@@ -13,8 +13,84 @@
 (() => {
   'use strict';
 
-  const currentVersion = (window.magazineafrique_vars && window.magazineafrique_vars.version) || '1.2.5';
+  const currentVersion = (window.magazineafrique_vars && window.magazineafrique_vars.version) || '1.9.12';
+  const pwaVars = window.magafrique_pwa_vars || {};
+  const swBaseUrl = pwaVars.sw_url || '/sw.js';
+  const vapidPublicKey = pwaVars.vapid_public_key || '';
   let deferredPrompt = null;
+  let swRegistration = null;
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+      outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+  }
+
+  function detectPushPlatform() {
+    const ua = window.navigator.userAgent || '';
+    const lower = ua.toLowerCase();
+    let platform = 'desktop';
+    if (/iphone|ipad|ipod/.test(lower) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+      platform = 'ios';
+    } else if (/android/.test(lower)) {
+      platform = 'android';
+    }
+
+    let browser = 'Browser';
+    if (/edg\//i.test(ua)) browser = 'Edge';
+    else if (/samsungbrowser/i.test(ua)) browser = 'Samsung Internet';
+    else if (/firefox|fxios/i.test(ua)) browser = 'Firefox';
+    else if (/crios|chrome/i.test(ua)) browser = 'Chrome';
+    else if (/safari/i.test(ua)) browser = 'Safari';
+
+    return { platform, browser };
+  }
+
+  async function syncPushSubscriptionWithServer(reg) {
+    if (!reg || !('pushManager' in reg) || !vapidPublicKey) {
+      return false;
+    }
+
+    try {
+      let subscription = await reg.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+        });
+      }
+
+      if (!subscription) return false;
+
+      const subJson = subscription.toJSON ? subscription.toJSON() : null;
+      if (!subJson || !subJson.endpoint || !subJson.keys || !subJson.keys.p256dh || !subJson.keys.auth) {
+        return false;
+      }
+
+      const info = detectPushPlatform();
+      const ajaxUrl = pwaVars.ajax_url || (window.magazineafrique_vars && window.magazineafrique_vars.ajax_url) || '/wp-admin/admin-ajax.php';
+      const fd = new FormData();
+      fd.append('action', 'magafrique_push_subscribe');
+      fd.append('nonce', pwaVars.nonce || '');
+      fd.append('endpoint', subJson.endpoint);
+      fd.append('p256dh', subJson.keys.p256dh);
+      fd.append('auth', subJson.keys.auth);
+      fd.append('platform', info.platform);
+      fd.append('browser', info.browser);
+      fd.append('is_pwa', isStandaloneApp() ? '1' : '0');
+
+      const res = await fetch(ajaxUrl, { method: 'POST', body: fd });
+      const data = await res.json();
+      return !!(data && data.success);
+    } catch (e) {
+      return false;
+    }
+  }
 
   // =========================================================================
   // 1. Splashscreen / Preloader Dismissal
@@ -34,12 +110,19 @@
   setTimeout(dismissSplashscreen, 850);
 
   // =========================================================================
-  // 2. Service Worker Registration & Cache Handshake
+  // 2. Service Worker Registration & Cache Handshake (Root Scope /)
   // =========================================================================
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js?v=' + encodeURIComponent(currentVersion))
+      navigator.serviceWorker.register(swBaseUrl + '?v=' + encodeURIComponent(currentVersion), { scope: '/' })
         .then((reg) => {
+          swRegistration = reg;
+
+          // Silently sync PushManager subscription if permission is already granted
+          if ('Notification' in window && Notification.permission === 'granted') {
+            syncPushSubscriptionWithServer(reg);
+          }
+
           if (reg.waiting && !sessionStorage.getItem('magafrique_update_toast_dismissed')) {
             showUpdateToast();
           }
@@ -166,10 +249,19 @@
     }, 2500);
   }
 
-  // Handle Push Permission Request
+  // Handle Push Permission Request & Register Real PushManager Endpoint (iOS & Android)
   async function requestPushPermission() {
+    // On iOS Safari outside installed Home Screen PWA, Apple requires installing MGA first
+    if (isIosDevice() && !isStandaloneApp() && !('Notification' in window)) {
+      if (pushBanner) pushBanner.classList.add('hidden');
+      if (typeof window.magazineafriqueOpenInstallGuide === 'function') {
+        window.magazineafriqueOpenInstallGuide();
+      }
+      return;
+    }
+
     if (!('Notification' in window)) {
-      alert('This device/browser does not support web notifications.');
+      alert('This device/browser does not support web notifications. On iOS, add MGA to your Home Screen first.');
       return;
     }
 
@@ -180,11 +272,16 @@
         if (floatingBell) floatingBell.classList.add('hidden');
         localStorage.removeItem('magafrique_push_dismissed_time');
 
-        // Optional feedback toast
+        // Ensure Service Worker is ready and register PushManager subscription with WP server
+        if ('serviceWorker' in navigator) {
+          const reg = swRegistration || await navigator.serviceWorker.ready;
+          if (reg) {
+            await syncPushSubscriptionWithServer(reg);
+          }
+        }
+
         if (typeof showToast === 'function') {
-          showToast('✓ Breaking news alerts activated!');
-        } else {
-          alert('✓ Breaking news alerts activated! You will receive dispatches on major African developments.');
+          showToast('✓ MGA Breaking News alerts activated!');
         }
       } else {
         if (pushBanner) pushBanner.classList.add('hidden');

@@ -3,7 +3,7 @@
  * Compatible with Android & iOS (16.4+)
  */
 
-const CACHE_NAME = 'magazineafrique-v1.9.11';
+const CACHE_NAME = 'magazineafrique-v1.9.13';
 const STATIC_ASSETS = [
   '/',
   '/wp-content/themes/magazineafrique-theme/assets/css/main.css',
@@ -147,28 +147,34 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// 4. Web Push Notifications Listener (Android & iOS 16.4+)
+// 4. Web Push Notifications Listener (Android & iOS 16.4+ PWA)
 self.addEventListener('push', (event) => {
   let data = {
-    title: 'Magazine Afrique Alert',
+    title: 'MGA — Breaking News',
     body: 'New breaking analysis published on Magazine Afrique.',
-    icon: '/wp-content/themes/magazineafrique-theme/assets/images/logo.jpg',
+    icon: '/wp-content/themes/magazineafrique-theme/assets/images/icon-192.png',
+    badge: '/wp-content/themes/magazineafrique-theme/assets/images/icon-192.png',
+    image: '',
+    tag: 'mga-breaking-news',
     url: '/'
   };
 
   if (event.data) {
     try {
-      data = Object.assign(data, event.data.json());
+      const parsed = event.data.json();
+      data = Object.assign(data, parsed);
     } catch (e) {
       data.body = event.data.text();
     }
   }
 
   const options = {
-    body: data.body,
-    icon: data.icon,
-    badge: data.icon,
-    vibrate: [100, 50, 100],
+    body: data.body || 'Breaking News from MGA',
+    icon: data.icon || '/wp-content/themes/magazineafrique-theme/assets/images/icon-192.png',
+    badge: data.badge || '/wp-content/themes/magazineafrique-theme/assets/images/icon-192.png',
+    tag: data.tag || 'mga-breaking-news',
+    renotify: true,
+    vibrate: [120, 60, 120],
     data: {
       url: data.url || '/'
     },
@@ -178,8 +184,12 @@ self.addEventListener('push', (event) => {
     ]
   };
 
+  if (data.image) {
+    options.image = data.image;
+  }
+
   event.waitUntil(
-    self.registration.showNotification(data.title, options)
+    self.registration.showNotification(data.title || 'MGA — Breaking News', options)
   );
 });
 
@@ -191,7 +201,7 @@ self.addEventListener('notificationclick', (event) => {
     return;
   }
 
-  const targetUrl = event.notification.data && event.notification.data.url ? event.notification.data.url : '/';
+  const targetUrl = (event.notification.data && event.notification.data.url) ? event.notification.data.url : '/';
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {

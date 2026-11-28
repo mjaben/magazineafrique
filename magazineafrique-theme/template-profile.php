@@ -52,8 +52,8 @@ $followed_tags  = function_exists('magazineafrique_get_user_items') ? magazineaf
                         </span>
                     </div>
 
-                    <div style="font-size: 0.75rem; color: var(--text-muted, #8C847A); font-family: 'JetBrains Mono', monospace;">
-                        @<?php echo esc_html($current_user->user_login ?: 'guest_reader'); ?> · Member Since <?php echo esc_html(date('Y')); ?>
+                    <div id="profile-handle-display" style="font-size: 0.75rem; color: var(--text-muted, #8C847A); font-family: 'JetBrains Mono', monospace;">
+                        @<?php echo esc_html(function_exists('magazineafrique_format_handle') ? magazineafrique_format_handle($current_user->user_login) : preg_replace('/\s+/', '', (string) ($current_user->user_login ?: 'guest_reader'))); ?> · Member Since <?php echo esc_html($is_logged_in && !empty($current_user->user_registered) ? date('Y', strtotime($current_user->user_registered)) : date('Y')); ?>
                     </div>
 
                     <?php if (!empty($bio)) : ?>
@@ -403,6 +403,13 @@ $followed_tags  = function_exists('magazineafrique_get_user_items') ? magazineaf
 
             <form id="magazineafrique-profile-update-form" style="display: flex; flex-direction: column; gap: 1.25rem; font-family: 'Plus Jakarta Sans', sans-serif;">
                 
+                <div>
+                    <label style="display: block; font-size: 0.6875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-primary, #171513); margin-bottom: 0.35rem;">
+                        Username / Handle <span style="font-weight: 500; text-transform: none; opacity: 0.65;">(no spaces allowed)</span>
+                    </label>
+                    <input type="text" name="username" id="profile-username-input" value="<?php echo esc_attr(function_exists('magazineafrique_format_handle') ? magazineafrique_format_handle($current_user->user_login) : preg_replace('/\s+/', '', (string) $current_user->user_login)); ?>" required pattern="^[A-Za-z0-9._-]{3,32}$" title="Username cannot contain spaces. Use 3–32 letters, numbers, dots, underscores, or hyphens." autocomplete="username" autocapitalize="none" spellcheck="false" class="vintage-box-input ma-no-space-username" style="width: 100%; font-family: 'JetBrains Mono', monospace;" />
+                </div>
+
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                     <div>
                         <label style="display: block; font-size: 0.6875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-primary, #171513); margin-bottom: 0.35rem;">
@@ -521,13 +528,39 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Prevent spaces in profile username field live
+    const profileUsernameInput = document.getElementById('profile-username-input');
+    if (profileUsernameInput) {
+        profileUsernameInput.addEventListener('keydown', (e) => {
+            if (e.key === ' ') e.preventDefault();
+        });
+        profileUsernameInput.addEventListener('input', () => {
+            const cleaned = profileUsernameInput.value.replace(/\s+/g, '');
+            if (cleaned !== profileUsernameInput.value) {
+                profileUsernameInput.value = cleaned;
+            }
+        });
+    }
+
     // Profile Settings Form
     const profileForm = document.getElementById('magazineafrique-profile-update-form');
     if (profileForm) {
         profileForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const fStatus = document.getElementById('profile-update-feedback');
-            if (fStatus) fStatus.textContent = 'Saving settings...';
+
+            if (profileUsernameInput && /\s/.test(profileUsernameInput.value)) {
+                if (fStatus) {
+                    fStatus.textContent = '✕ Username cannot contain spaces.';
+                    fStatus.style.color = '#DC2626';
+                }
+                return;
+            }
+
+            if (fStatus) {
+                fStatus.textContent = 'Saving settings...';
+                fStatus.style.color = '';
+            }
 
             const formData = new FormData(profileForm);
             formData.append('action', 'magazineafrique_update_profile');
@@ -543,12 +576,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await res.json();
                 if (data.success) {
                     if (fStatus) {
-                        fStatus.textContent = '✓ Profile preferences saved.';
+                        fStatus.textContent = '✓ ' + (data.data?.message || 'Profile preferences saved.');
                         fStatus.style.color = '#B45309';
+                    }
+                    const handleEl = document.getElementById('profile-handle-display');
+                    if (handleEl && data.data?.username) {
+                        handleEl.textContent = handleEl.textContent.trim().replace(/^@[^·]+/, '@' + data.data.username + ' ');
+                    }
+                } else {
+                    if (fStatus) {
+                        fStatus.textContent = '✕ ' + (data.data?.message || 'Could not save profile.');
+                        fStatus.style.color = '#DC2626';
                     }
                 }
             } catch(e) {
-                if (fStatus) fStatus.textContent = '✓ Saved.';
+                if (fStatus) {
+                    fStatus.textContent = '✕ Network error. Please try again.';
+                    fStatus.style.color = '#DC2626';
+                }
             }
         });
     }

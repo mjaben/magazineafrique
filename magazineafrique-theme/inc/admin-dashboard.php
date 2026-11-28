@@ -73,41 +73,62 @@ if (!function_exists('magazineafrique_customize_admin_bar')) {
         $wp_admin_bar->remove_node('updates');
         $wp_admin_bar->remove_node('wpseo-menu');
 
-        // Notification Center Bell Pill
-        $wp_admin_bar->add_node(array(
-            'id'    => 'artcraft-notices-pill',
-            'title' => '<span class="artcraft-bar-bell-cluster"><span class="artcraft-bell-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></span><span class="artcraft-bell-label">ALERTS</span><span class="artcraft-notices-count-badge" id="artcraft-notices-count">0</span></span>',
-            'href'  => '#',
-            'meta'  => array(
-                'class' => 'artcraft-notices-bar-item',
-                'title' => 'Open Notification Center Drawer'
-            )
-        ));
+        // Only mount ArtCraft right-side action pills inside WP-Admin where admin-style.css is active
+        if (!is_admin()) {
+            return;
+        }
 
-        // Quick Live Gazette Link
+        // Quick Purge Cache Button (Right Cluster)
         $wp_admin_bar->add_node(array(
-            'id'    => 'artcraft-live-gazette-link',
-            'title' => '<span class="artcraft-bar-quick-link"><span class="artcraft-bar-dot"></span> LIVE GAZETTE ↗</span>',
-            'href'  => home_url('/'),
-            'meta'  => array(
-                'target' => '_blank',
-                'class'  => 'artcraft-bar-btn-pill'
-            )
-        ));
-
-        // Quick Purge Cache Button
-        $wp_admin_bar->add_node(array(
-            'id'    => 'artcraft-admin-bar-purge',
-            'title' => '<span class="artcraft-bar-purge-pill"><span class="artcraft-purge-bolt">⚡</span> PURGE CACHE</span>',
-            'href'  => '#',
-            'meta'  => array(
-                'class' => 'artcraft-bar-btn-pill',
+            'id'     => 'artcraft-admin-bar-purge',
+            'parent' => 'top-secondary',
+            'title'  => '<span class="artcraft-bar-purge-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span>Purge Cache</span></span>',
+            'href'   => '#',
+            'meta'   => array(
+                'class' => 'artcraft-bar-btn-pill artcraft-bar-order-1',
                 'title' => 'Purge LiteSpeed & Browser Cache'
+            )
+        ));
+
+        // Quick Live Gazette Link (Right Cluster)
+        $wp_admin_bar->add_node(array(
+            'id'     => 'artcraft-live-gazette-link',
+            'parent' => 'top-secondary',
+            'title'  => '<span class="artcraft-bar-quick-link"><span class="artcraft-bar-dot"></span><span>Live Gazette</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></span>',
+            'href'   => home_url('/'),
+            'meta'   => array(
+                'target' => '_blank',
+                'class'  => 'artcraft-bar-btn-pill artcraft-bar-order-2',
+                'title'  => 'Open Live Magazine Afrique Site'
+            )
+        ));
+
+        // Notification Center Bell Pill (Right Cluster)
+        $wp_admin_bar->add_node(array(
+            'id'     => 'artcraft-notices-pill',
+            'parent' => 'top-secondary',
+            'title'  => '<span class="artcraft-bar-bell-cluster"><span class="artcraft-bell-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></span><span class="artcraft-bell-label">Alerts</span><span class="artcraft-notices-count-badge" id="artcraft-notices-count">0</span></span>',
+            'href'   => '#',
+            'meta'   => array(
+                'class' => 'artcraft-notices-bar-item artcraft-bar-order-3',
+                'title' => 'Open Notification Center Drawer'
             )
         ));
     }
     add_action('admin_bar_menu', 'magazineafrique_customize_admin_bar', 100);
 }
+
+/**
+ * 2b. Clean Editorial Admin Footer Text & Version
+ */
+add_filter('admin_footer_text', function() {
+    return '<span class="artcraft-footer-brand">MAGAZINE AFRIQUE EDITORIAL CONSOLE</span>';
+}, 999);
+
+add_filter('update_footer', function() {
+    $ver = defined('MAGAZINEAFRIQUE_VERSION') ? MAGAZINEAFRIQUE_VERSION : '1.9.13';
+    return '<span class="artcraft-footer-ver">MGA Theme v' . esc_html($ver) . '</span>';
+}, 999);
 
 /**
  * 3. Render Slide-Over Notification Center Drawer in Admin Footer
@@ -223,245 +244,489 @@ if (!function_exists('magazineafrique_custom_dashboard_setup')) {
 }
 
 /**
- * 6. Render the Exact ArtCraft UI/UX Workspace
+ * 6. Render the Modern Magazine Afrique Executive Command Dashboard
  */
 if (!function_exists('magazineafrique_render_workspace_dashboard')) {
     function magazineafrique_render_workspace_dashboard() {
-        $site_url = home_url('/');
+        global $wpdb;
+
+        $site_url     = home_url('/');
+        $current_user = wp_get_current_user();
+        $first_name   = !empty($current_user->first_name) ? $current_user->first_name : $current_user->display_name;
+
+        // Time-aware greeting
+        $hour = (int) current_time('G');
+        if ($hour < 12) {
+            $greeting = 'Good morning';
+        } elseif ($hour < 18) {
+            $greeting = 'Good afternoon';
+        } else {
+            $greeting = 'Good evening';
+        }
+
+        // 1. Live Post Metrics
+        $post_counts     = wp_count_posts('post');
+        $published_total = isset($post_counts->publish) ? (int) $post_counts->publish : 0;
+        $draft_total     = isset($post_counts->draft) ? (int) $post_counts->draft : 0;
+        $scheduled_total = isset($post_counts->future) ? (int) $post_counts->future : 0;
+
+        // Real 7-day publishing velocity (daily breakdown)
+        $week_days   = array();
+        $week_total  = 0;
+        $max_day_cnt = 1;
+        $now_ts      = current_time('timestamp');
+
+        $daily_rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT DATE(post_date) AS pub_day, COUNT(ID) AS cnt
+                 FROM {$wpdb->posts}
+                 WHERE post_type = 'post'
+                   AND post_status = 'publish'
+                   AND post_date >= %s
+                 GROUP BY DATE(post_date)",
+                date('Y-m-d 00:00:00', strtotime('-6 days', $now_ts))
+            ),
+            OBJECT_K
+        );
+
+        for ($i = 6; $i >= 0; $i--) {
+            $ts  = strtotime("-{$i} days", $now_ts);
+            $key = date('Y-m-d', $ts);
+            $cnt = isset($daily_rows[$key]) ? (int) $daily_rows[$key]->cnt : 0;
+            $week_total += $cnt;
+            if ($cnt > $max_day_cnt) {
+                $max_day_cnt = $cnt;
+            }
+            $week_days[] = array(
+                'label' => date('D', $ts),
+                'date'  => date('M j', $ts),
+                'count' => $cnt,
+                'today' => ($i === 0),
+            );
+        }
+
+        // 2. Live Push Subscriber Metrics (MGA PWA)
+        $push_total   = 0;
+        $push_ios     = 0;
+        $push_android = 0;
+        $push_tbl     = $wpdb->prefix . 'magazineafrique_push_subscriptions';
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $push_tbl)) === $push_tbl) {
+            $push_total   = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$push_tbl} WHERE is_active = 1");
+            $push_ios     = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$push_tbl} WHERE is_active = 1 AND platform = 'ios'");
+            $push_android = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$push_tbl} WHERE is_active = 1 AND platform = 'android'");
+        }
+        $vapid_ready = !empty(get_option('magazineafrique_vapid_public_key', ''));
+
+        // 3. Live Readers & Comments Metrics
+        $user_counts     = count_users();
+        $total_users     = isset($user_counts['total_users']) ? (int) $user_counts['total_users'] : 0;
+        $comment_counts  = wp_count_comments();
+        $pending_comms   = isset($comment_counts->moderated) ? (int) $comment_counts->moderated : 0;
+        $approved_comms  = isset($comment_counts->approved) ? (int) $comment_counts->approved : 0;
+
+        // 4. Live Commercial Ad Desk Metrics
+        $ad_tbl          = $wpdb->prefix . 'magazineafrique_ad_campaigns';
+        $active_ads      = 0;
+        $pending_ads     = 0;
+        $total_ad_booked = 0;
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $ad_tbl)) === $ad_tbl) {
+            $active_ads      = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$ad_tbl} WHERE status = 'active'");
+            $pending_ads     = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$ad_tbl} WHERE status = 'pending_review' OR payment_status = 'unpaid'");
+            $total_ad_booked = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$ad_tbl}");
+        }
+
+        // 5. Recent 6 Dispatches (Published, Drafts, Scheduled)
+        $recent_posts = get_posts(array(
+            'numberposts' => 6,
+            'post_type'   => 'post',
+            'post_status' => array('publish', 'draft', 'future', 'pending'),
+            'orderby'     => 'date',
+            'order'       => 'DESC',
+        ));
+
+        // 6. Top 5 Editorial Desks (Categories)
+        $top_desks = get_categories(array(
+            'orderby'    => 'count',
+            'order'      => 'DESC',
+            'number'     => 5,
+            'hide_empty' => true,
+            'exclude'    => array(1), // exclude Uncategorized
+        ));
+        $max_desk_count = (!empty($top_desks) && $top_desks[0]->count > 0) ? (int) $top_desks[0]->count : 1;
+
+        $edition_date = strtoupper(date_i18n('l, j F Y', $now_ts));
+        $theme_ver    = defined('MAGAZINEAFRIQUE_VERSION') ? MAGAZINEAFRIQUE_VERSION : '1.9.13';
         ?>
-        <div class="workspace-editorial-container">
-            
-            <!-- Top Pill Bar (Matches ArtCraft [ HOME ] bar) -->
-            <div class="workspace-top-pill-bar">
-                <div class="artcraft-home-pill">
-                    WORKSPACE
+        <div class="ma-dash-shell">
+
+            <!-- Executive Command Header -->
+            <header class="ma-dash-header">
+                <div class="ma-dash-header-left">
+                    <div class="ma-dash-eyebrow">
+                        <span class="ma-live-pulse"></span>
+                        <span>NEWSROOM LIVE</span>
+                        <span class="ma-eyebrow-sep">·</span>
+                        <span><?php echo esc_html($edition_date); ?></span>
+                    </div>
+                    <h1 class="ma-dash-title">
+                        <?php echo esc_html($greeting); ?>, <span class="ma-dash-title-accent"><?php echo esc_html($first_name); ?></span>
+                    </h1>
+                    <p class="ma-dash-subtitle">
+                        Pan-African editorial dispatch velocity, MGA mobile push reach, readership, and commercial inventory.
+                    </p>
                 </div>
-                <div class="artcraft-right-links">
-                    <a href="<?php echo esc_url(home_url('/subscribe/')); ?>" target="_blank" class="artcraft-link-text">
-                        ★ Club Prestige
+                <div class="ma-dash-header-actions">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-push')); ?>" class="ma-btn ma-btn-ghost">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                        <span>Send Push</span>
                     </a>
-                    <a href="<?php echo esc_url($site_url); ?>" target="_blank" class="artcraft-btn-white">
-                        Live Gazette ↗
+                    <a href="<?php echo esc_url(admin_url('post-new.php')); ?>" class="ma-btn ma-btn-primary">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        <span>New Dispatch</span>
                     </a>
                 </div>
-            </div>
+            </header>
 
-            <!-- Hero Header (User Specified Title) -->
-            <div class="workspace-hero-header">
-                <div class="workspace-tag-badge">EDITORIAL COMMAND CONSOLE</div>
-                <h1 class="workspace-main-title">
-                    What do you want to <span class="highlight-blue">work</span> on today?
-                </h1>
-                <p class="workspace-subtitle">
-                    Select a tool to craft breaking news, manage subscribers, or audit performance.
-                </p>
-            </div>
+            <!-- 4-Column Live KPI Stat Cards -->
+            <section class="ma-kpi-grid" aria-label="Key Newsroom Metrics">
 
-            <!-- Section Header & Line (Matches ArtCraft CREATE section) -->
-            <div class="workspace-section-header-row">
-                <div class="workspace-section-label">CREATE &amp; MANAGE</div>
-                <div class="workspace-section-divider"></div>
-            </div>
-
-            <!-- Cards Grid (Exact User Specified Tools) -->
-            <div class="workspace-tools-grid">
-                
-                <!-- 1. ADD A POST -->
-                <a href="<?php echo esc_url(admin_url('post-new.php')); ?>" class="workspace-tool-card">
-                    <div class="tool-card-top">
-                        <div class="tool-badge-cluster">
-                            <div class="tool-icon-box bg-blue">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M12 20h9"></path>
-                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                                </svg>
-                            </div>
-                            <div class="tool-name-wrap">
-                                <h3 class="tool-name">ADD A POST</h3>
-                            </div>
-                        </div>
-                        <div class="tool-card-arrow">→</div>
+                <!-- KPI 1: Published Dispatches -->
+                <a href="<?php echo esc_url(admin_url('edit.php')); ?>" class="ma-kpi-card">
+                    <div class="ma-kpi-top">
+                        <span class="ma-kpi-label">Published Dispatches</span>
+                        <span class="ma-kpi-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                        </span>
                     </div>
-                    <p class="tool-desc">Draft breaking dispatch, investigative report, or exclusive dossier.</p>
+                    <div class="ma-kpi-value-row">
+                        <span class="ma-kpi-value"><?php echo esc_html(number_format($published_total)); ?></span>
+                        <span class="ma-kpi-delta <?php echo $week_total > 0 ? 'is-positive' : 'is-neutral'; ?>">
+                            +<?php echo esc_html($week_total); ?> / 7d
+                        </span>
+                    </div>
+                    <div class="ma-kpi-foot">
+                        <span><?php echo esc_html($draft_total); ?> drafts</span>
+                        <span class="ma-dot-sep">·</span>
+                        <span><?php echo esc_html($scheduled_total); ?> scheduled</span>
+                    </div>
                 </a>
 
-                <!-- 2. ADD A CATEGORY -->
-                <a href="<?php echo esc_url(admin_url('edit-tags.php?taxonomy=category')); ?>" class="workspace-tool-card">
-                    <div class="tool-card-top">
-                        <div class="tool-badge-cluster">
-                            <div class="tool-icon-box bg-gold">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-                                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
-                                </svg>
-                            </div>
-                            <div class="tool-name-wrap">
-                                <h3 class="tool-name">ADD A CATEGORY</h3>
-                            </div>
-                        </div>
-                        <div class="tool-card-arrow">→</div>
+                <!-- KPI 2: MGA Push Subscribers -->
+                <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-push')); ?>" class="ma-kpi-card">
+                    <div class="ma-kpi-top">
+                        <span class="ma-kpi-label">MGA Push Audience</span>
+                        <span class="ma-kpi-icon is-gold">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                        </span>
                     </div>
-                    <p class="tool-desc">Create or organize news desks, geopolitical sections, and tags.</p>
+                    <div class="ma-kpi-value-row">
+                        <span class="ma-kpi-value"><?php echo esc_html(number_format($push_total)); ?></span>
+                        <span class="ma-kpi-delta <?php echo $vapid_ready ? 'is-positive' : 'is-amber'; ?>">
+                            <?php echo $vapid_ready ? 'VAPID Live' : 'Setup Ready'; ?>
+                        </span>
+                    </div>
+                    <div class="ma-kpi-foot">
+                        <span><?php echo esc_html($push_ios); ?> iOS</span>
+                        <span class="ma-dot-sep">·</span>
+                        <span><?php echo esc_html($push_android); ?> Android</span>
+                    </div>
                 </a>
 
-                <!-- 3. ADD MEDIA -->
-                <a href="<?php echo esc_url(admin_url('media-new.php')); ?>" class="workspace-tool-card">
-                    <div class="tool-card-top">
-                        <div class="tool-badge-cluster">
-                            <div class="tool-icon-box bg-cyan">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                                    <polyline points="21 15 16 10 5 21"></polyline>
-                                </svg>
-                            </div>
-                            <div class="tool-name-wrap">
-                                <h3 class="tool-name">ADD MEDIA</h3>
-                            </div>
-                        </div>
-                        <div class="tool-card-arrow">→</div>
+                <!-- KPI 3: Readers & Community -->
+                <a href="<?php echo esc_url(admin_url('users.php')); ?>" class="ma-kpi-card">
+                    <div class="ma-kpi-top">
+                        <span class="ma-kpi-label">Registered Readers</span>
+                        <span class="ma-kpi-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </span>
                     </div>
-                    <p class="tool-desc">Upload vintage archival photography, illustrations, maps, and charts.</p>
+                    <div class="ma-kpi-value-row">
+                        <span class="ma-kpi-value"><?php echo esc_html(number_format($total_users)); ?></span>
+                        <span class="ma-kpi-delta <?php echo $pending_comms > 0 ? 'is-amber' : 'is-neutral'; ?>">
+                            <?php echo $pending_comms > 0 ? esc_html($pending_comms) . ' pending' : esc_html($approved_comms) . ' comments'; ?>
+                        </span>
+                    </div>
+                    <div class="ma-kpi-foot">
+                        <span>Club Prestige &amp; editorial team</span>
+                    </div>
                 </a>
 
-                <!-- 4. CLEAR CACHE -->
-                <div class="workspace-tool-card" id="admin-purge-cache-card" style="cursor: pointer;">
-                    <div class="tool-card-top">
-                        <div class="tool-badge-cluster">
-                            <div class="tool-icon-box bg-red">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <polyline points="23 4 23 10 17 10"></polyline>
-                                    <polyline points="1 20 1 14 7 14"></polyline>
-                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                                </svg>
-                            </div>
-                            <div class="tool-name-wrap">
-                                <h3 class="tool-name">CLEAR CACHE</h3>
-                                <span class="tool-tag-beta">1-CLICK</span>
-                            </div>
-                        </div>
-                        <div class="tool-card-arrow" id="admin-cache-spinner">↻</div>
+                <!-- KPI 4: Commercial Ad Inventory -->
+                <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-brand-ads')); ?>" class="ma-kpi-card <?php echo $pending_ads > 0 ? 'has-attention' : ''; ?>">
+                    <div class="ma-kpi-top">
+                        <span class="ma-kpi-label">Brand Reach Ads</span>
+                        <span class="ma-kpi-icon <?php echo $pending_ads > 0 ? 'is-gold' : ''; ?>">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>
+                        </span>
                     </div>
-                    <p class="tool-desc" id="admin-cache-status-text">Purge LiteSpeed edge cache and PWA Service Worker.</p>
+                    <div class="ma-kpi-value-row">
+                        <span class="ma-kpi-value"><?php echo esc_html(number_format($active_ads)); ?></span>
+                        <span class="ma-kpi-delta <?php echo $pending_ads > 0 ? 'is-amber' : 'is-neutral'; ?>">
+                            <?php echo $pending_ads > 0 ? esc_html($pending_ads) . ' awaiting review' : esc_html($total_ad_booked) . ' total booked'; ?>
+                        </span>
+                    </div>
+                    <div class="ma-kpi-foot">
+                        <span><?php echo $pending_ads > 0 ? 'Approve Eco Bank wire receipts →' : 'Direct broadsheet ad inventory'; ?></span>
+                    </div>
+                </a>
+
+            </section>
+
+            <!-- 2-Column Executive Operations Grid -->
+            <section class="ma-ops-grid">
+
+                <!-- Left Panel: Latest Newsroom Dispatches -->
+                <div class="ma-panel ma-panel-dispatches">
+                    <div class="ma-panel-head">
+                        <div>
+                            <h2 class="ma-panel-title">Recent Dispatches</h2>
+                            <p class="ma-panel-sub">Latest published reports, drafts, and scheduled editions</p>
+                        </div>
+                        <a href="<?php echo esc_url(admin_url('edit.php')); ?>" class="ma-panel-link">
+                            View all <?php echo esc_html(number_format($published_total)); ?> →
+                        </a>
+                    </div>
+
+                    <div class="ma-dispatch-list">
+                        <?php if (!empty($recent_posts)) : ?>
+                            <?php foreach ($recent_posts as $p) :
+                                $thumb_url   = get_the_post_thumbnail_url($p->ID, 'thumbnail');
+                                $cats        = get_the_category($p->ID);
+                                $desk_name   = !empty($cats) ? $cats[0]->name : 'General';
+                                $author_name = get_the_author_meta('display_name', $p->post_author);
+                                $edit_link   = get_edit_post_link($p->ID);
+                                $view_link   = get_permalink($p->ID);
+                                $status      = $p->post_status;
+                                $status_lbl  = ($status === 'publish') ? 'Published' : (($status === 'future') ? 'Scheduled' : ucfirst($status));
+                                $status_cls  = ($status === 'publish') ? 'is-live' : (($status === 'future') ? 'is-scheduled' : 'is-draft');
+                                $time_diff   = human_time_diff(get_post_time('U', false, $p), $now_ts) . ' ago';
+                            ?>
+                                <div class="ma-dispatch-row">
+                                    <div class="ma-dispatch-thumb">
+                                        <?php if ($thumb_url) : ?>
+                                            <img src="<?php echo esc_url($thumb_url); ?>" alt="" loading="lazy" />
+                                        <?php else : ?>
+                                            <span>MA</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="ma-dispatch-main">
+                                        <a href="<?php echo esc_url($edit_link); ?>" class="ma-dispatch-title">
+                                            <?php echo esc_html($p->post_title ? $p->post_title : '(Untitled Draft)'); ?>
+                                        </a>
+                                        <div class="ma-dispatch-meta">
+                                            <span class="ma-desk-tag"><?php echo esc_html($desk_name); ?></span>
+                                            <span><?php echo esc_html($author_name); ?></span>
+                                            <span class="ma-dot-sep">·</span>
+                                            <span><?php echo esc_html($time_diff); ?></span>
+                                        </div>
+                                    </div>
+                                    <div class="ma-dispatch-right">
+                                        <span class="ma-status-pill <?php echo esc_attr($status_cls); ?>">
+                                            <span class="ma-status-dot"></span>
+                                            <?php echo esc_html($status_lbl); ?>
+                                        </span>
+                                        <div class="ma-dispatch-actions">
+                                            <a href="<?php echo esc_url($edit_link); ?>" class="ma-icon-btn" title="Edit Dispatch">
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                                            </a>
+                                            <?php if ($status === 'publish') : ?>
+                                                <a href="<?php echo esc_url($view_link); ?>" target="_blank" class="ma-icon-btn" title="View Live">
+                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                                                </a>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php else : ?>
+                            <div class="ma-empty-list">No dispatches yet. Click <strong>New Dispatch</strong> to publish your first story.</div>
+                        <?php endif; ?>
+                    </div>
                 </div>
 
-                <!-- 5. SETTINGS -->
-                <a href="<?php echo esc_url(admin_url('options-general.php')); ?>" class="workspace-tool-card">
-                    <div class="tool-card-top">
-                        <div class="tool-badge-cluster">
-                            <div class="tool-icon-box bg-purple">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                                </svg>
-                            </div>
-                            <div class="tool-name-wrap">
-                                <h3 class="tool-name">SETTINGS</h3>
-                            </div>
-                        </div>
-                        <div class="tool-card-arrow">→</div>
-                    </div>
-                    <p class="tool-desc">Configure site parameters, reading rules, and AdSense desk.</p>
-                </a>
+                <!-- Right Column: Publishing Cadence + Top Desks + System Health -->
+                <div class="ma-ops-side">
 
-                <!-- 6. USERS -->
-                <a href="<?php echo esc_url(admin_url('users.php')); ?>" class="workspace-tool-card">
-                    <div class="tool-card-top">
-                        <div class="tool-badge-cluster">
-                            <div class="tool-icon-box bg-orange">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="9" cy="7" r="4"></circle>
-                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                                </svg>
+                    <!-- 7-Day Publishing Velocity Chart -->
+                    <div class="ma-panel">
+                        <div class="ma-panel-head">
+                            <div>
+                                <h2 class="ma-panel-title">7-Day Dispatch Velocity</h2>
+                                <p class="ma-panel-sub">Published stories per day</p>
                             </div>
-                            <div class="tool-name-wrap">
-                                <h3 class="tool-name">USERS</h3>
-                            </div>
+                            <span class="ma-mono-chip"><?php echo esc_html($week_total); ?> total</span>
                         </div>
-                        <div class="tool-card-arrow">→</div>
-                    </div>
-                    <p class="tool-desc">Manage editors, correspondents, subscribers, and reader profiles.</p>
-                </a>
-
-                <!-- 7. PAYWALL MANAGEMENT -->
-                <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-desk')); ?>" class="workspace-tool-card">
-                    <div class="tool-card-top">
-                        <div class="tool-badge-cluster">
-                            <div class="tool-icon-box bg-emerald">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                </svg>
-                            </div>
-                            <div class="tool-name-wrap">
-                                <h3 class="tool-name">PAYWALL MANAGEMENT</h3>
-                                <span class="tool-tag-new">PREMIUM</span>
-                            </div>
+                        <div class="ma-velocity-bars" role="img" aria-label="7-day publishing bar chart">
+                            <?php foreach ($week_days as $day) :
+                                $pct = ($day['count'] > 0) ? max(16, (int) round(($day['count'] / $max_day_cnt) * 100)) : 6;
+                            ?>
+                                <div class="ma-bar-col <?php echo $day['today'] ? 'is-today' : ''; ?>" title="<?php echo esc_attr($day['date'] . ': ' . $day['count'] . ' published'); ?>">
+                                    <span class="ma-bar-count"><?php echo esc_html($day['count']); ?></span>
+                                    <div class="ma-bar-track">
+                                        <div class="ma-bar-fill <?php echo $day['count'] === 0 ? 'is-empty' : ''; ?>" style="height: <?php echo esc_attr($pct); ?>%;"></div>
+                                    </div>
+                                    <span class="ma-bar-day"><?php echo esc_html($day['label']); ?></span>
+                                </div>
+                            <?php endforeach; ?>
                         </div>
-                        <div class="tool-card-arrow">→</div>
                     </div>
-                    <p class="tool-desc">Configure Club Prestige tiers ($4.99, $12, $39) and exclusive gating.</p>
-                </a>
 
-                <!-- 8. EDITORIAL ANALYTICS (Matches Site Kit Data) -->
-                <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-analytics')); ?>" class="workspace-tool-card">
-                    <div class="tool-card-top">
-                        <div class="tool-badge-cluster">
-                            <div class="tool-icon-box bg-blue">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <line x1="18" y1="20" x2="18" y2="10"></line>
-                                    <line x1="12" y1="20" x2="12" y2="4"></line>
-                                    <line x1="6" y1="20" x2="6" y2="14"></line>
-                                </svg>
+                    <!-- Top Editorial Desks -->
+                    <div class="ma-panel">
+                        <div class="ma-panel-head">
+                            <div>
+                                <h2 class="ma-panel-title">Top Editorial Desks</h2>
+                                <p class="ma-panel-sub">Archive depth by section</p>
                             </div>
-                            <div class="tool-name-wrap">
-                                <h3 class="tool-name">ANALYTICS DESK</h3>
-                                <span class="tool-tag-beta">LIVE METRICS</span>
-                            </div>
+                            <a href="<?php echo esc_url(admin_url('edit-tags.php?taxonomy=category')); ?>" class="ma-panel-link">Manage →</a>
                         </div>
-                        <div class="tool-card-arrow">→</div>
-                    </div>
-                    <p class="tool-desc">Real-time readership stats, author leaderboard, and traffic channels.</p>
-                </a>
-
-                <!-- 9. PLUGINS -->
-                <a href="<?php echo esc_url(admin_url('plugins.php')); ?>" class="workspace-tool-card">
-                    <div class="tool-card-top">
-                        <div class="tool-badge-cluster">
-                            <div class="tool-icon-box bg-amber">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
-                                </svg>
-                            </div>
-                            <div class="tool-name-wrap">
-                                <h3 class="tool-name">PLUGINS</h3>
-                            </div>
+                        <div class="ma-desks-list">
+                            <?php foreach ($top_desks as $desk) :
+                                $bar_w = max(8, (int) round(($desk->count / $max_desk_count) * 100));
+                            ?>
+                                <a href="<?php echo esc_url(admin_url('edit.php?cat=' . (int) $desk->term_id)); ?>" class="ma-desk-row">
+                                    <div class="ma-desk-row-top">
+                                        <span class="ma-desk-row-name"><?php echo esc_html($desk->name); ?></span>
+                                        <span class="ma-desk-row-count"><?php echo esc_html(number_format($desk->count)); ?></span>
+                                    </div>
+                                    <div class="ma-desk-bar-track">
+                                        <div class="ma-desk-bar-fill" style="width: <?php echo esc_attr($bar_w); ?>%;"></div>
+                                    </div>
+                                </a>
+                            <?php endforeach; ?>
                         </div>
-                        <div class="tool-card-arrow">→</div>
                     </div>
-                    <p class="tool-desc">Manage installed extensions, SEO, performance, and add-ons.</p>
-                </a>
 
-                <!-- 10. COMMENTS -->
-                <a href="<?php echo esc_url(admin_url('edit-comments.php')); ?>" class="workspace-tool-card">
-                    <div class="tool-card-top">
-                        <div class="tool-badge-cluster">
-                            <div class="tool-icon-box bg-indigo">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                                </svg>
-                            </div>
-                            <div class="tool-name-wrap">
-                                <h3 class="tool-name">COMMENTS</h3>
-                            </div>
+                    <!-- Platform Readiness Strip -->
+                    <div class="ma-panel ma-panel-compact">
+                        <div class="ma-panel-head">
+                            <h2 class="ma-panel-title">Platform Status</h2>
+                            <span class="ma-mono-chip">v<?php echo esc_html($theme_ver); ?></span>
                         </div>
-                        <div class="tool-card-arrow">→</div>
+                        <div class="ma-health-grid">
+                            <a href="<?php echo esc_url(home_url('/manifest.json')); ?>" target="_blank" class="ma-health-item">
+                                <span class="ma-status-dot is-live"></span>
+                                <span class="ma-health-name">MGA PWA</span>
+                                <span class="ma-health-val">Active</span>
+                            </a>
+                            <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-push')); ?>" class="ma-health-item">
+                                <span class="ma-status-dot <?php echo $vapid_ready ? 'is-live' : 'is-amber'; ?>"></span>
+                                <span class="ma-health-name">Web Push</span>
+                                <span class="ma-health-val"><?php echo $vapid_ready ? 'Ready' : 'Init'; ?></span>
+                            </a>
+                            <a href="<?php echo esc_url(home_url('/news-sitemap.xml')); ?>" target="_blank" class="ma-health-item">
+                                <span class="ma-status-dot is-live"></span>
+                                <span class="ma-health-name">News Sitemap</span>
+                                <span class="ma-health-val">XML Live</span>
+                            </a>
+                            <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-desk')); ?>" class="ma-health-item">
+                                <span class="ma-status-dot is-live"></span>
+                                <span class="ma-health-name">AdSense Desk</span>
+                                <span class="ma-health-val">Connected</span>
+                            </a>
+                        </div>
                     </div>
-                    <p class="tool-desc">Moderate reader discussions, feedback, and correspondence.</p>
-                </a>
 
-            </div>
+                </div>
+            </section>
+
+            <!-- Compact 8-Tile Command Launchpad (Symmetrical 4x2 Grid) -->
+            <section class="ma-launchpad-section" aria-label="Quick Actions">
+                <div class="ma-section-bar">
+                    <span class="ma-section-kicker">QUICK ACTIONS</span>
+                    <span class="ma-section-rule"></span>
+                </div>
+
+                <div class="ma-launchpad-grid">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-push')); ?>" class="ma-action-tile">
+                        <span class="ma-action-ico">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                        </span>
+                        <span class="ma-action-copy">
+                            <strong>Push Broadcast</strong>
+                            <small>iOS &amp; Android breaking alerts</small>
+                        </span>
+                        <span class="ma-action-arrow">→</span>
+                    </a>
+
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-analytics')); ?>" class="ma-action-tile">
+                        <span class="ma-action-ico">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                        </span>
+                        <span class="ma-action-copy">
+                            <strong>Analytics Desk</strong>
+                            <small>Readership &amp; author velocity</small>
+                        </span>
+                        <span class="ma-action-arrow">→</span>
+                    </a>
+
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-brand-ads')); ?>" class="ma-action-tile">
+                        <span class="ma-action-ico">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m3 11 18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>
+                        </span>
+                        <span class="ma-action-copy">
+                            <strong>Buy Ad Space</strong>
+                            <small>Brand Reach flights &amp; wires</small>
+                        </span>
+                        <span class="ma-action-arrow">→</span>
+                    </a>
+
+                    <a href="<?php echo esc_url(admin_url('upload.php')); ?>" class="ma-action-tile">
+                        <span class="ma-action-ico">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        </span>
+                        <span class="ma-action-copy">
+                            <strong>Media Vault</strong>
+                            <small>Photos, charts &amp; archive art</small>
+                        </span>
+                        <span class="ma-action-arrow">→</span>
+                    </a>
+
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-desk')); ?>" class="ma-action-tile">
+                        <span class="ma-action-ico">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        </span>
+                        <span class="ma-action-copy">
+                            <strong>Gazette &amp; AdSense</strong>
+                            <small>Monetization &amp; Prestige tiers</small>
+                        </span>
+                        <span class="ma-action-arrow">→</span>
+                    </a>
+
+                    <a href="<?php echo esc_url(admin_url('edit-comments.php')); ?>" class="ma-action-tile">
+                        <span class="ma-action-ico">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        </span>
+                        <span class="ma-action-copy">
+                            <strong>Moderation Queue</strong>
+                            <small><?php echo esc_html($pending_comms); ?> pending reader dispatches</small>
+                        </span>
+                        <span class="ma-action-arrow">→</span>
+                    </a>
+
+                    <a href="<?php echo esc_url(admin_url('plugins.php')); ?>" class="ma-action-tile">
+                        <span class="ma-action-ico">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 17.5h7"></path><path d="M17.5 14v7"></path></svg>
+                        </span>
+                        <span class="ma-action-copy">
+                            <strong>Extensions</strong>
+                            <small>SEO, SMTP &amp; core add-ons</small>
+                        </span>
+                        <span class="ma-action-arrow">→</span>
+                    </a>
+
+                    <button type="button" class="ma-action-tile ma-action-tile-btn" id="admin-purge-cache-card">
+                        <span class="ma-action-ico is-gold">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                        </span>
+                        <span class="ma-action-copy">
+                            <strong>Purge Cache</strong>
+                            <small id="admin-cache-status-text">Clear LiteSpeed &amp; PWA SW</small>
+                        </span>
+                        <span class="ma-action-arrow" id="admin-cache-spinner">↻</span>
+                    </button>
+                </div>
+            </section>
 
         </div>
         <?php
