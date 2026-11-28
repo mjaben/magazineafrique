@@ -359,14 +359,13 @@ if (!function_exists('magazineafrique_render_workspace_dashboard')) {
         ?>
         <div class="ma-dash-shell">
 
-            <!-- Executive Command Header -->
+            <!-- Executive Command Masthead (Buy Ad Space Broadsheet Language) -->
             <header class="ma-dash-header">
                 <div class="ma-dash-header-left">
                     <div class="ma-dash-eyebrow">
+                        <span class="ma-kicker-solid">EDITORIAL COMMAND DESK</span>
                         <span class="ma-live-pulse"></span>
-                        <span>NEWSROOM LIVE</span>
-                        <span class="ma-eyebrow-sep">·</span>
-                        <span><?php echo esc_html($edition_date); ?></span>
+                        <span>NEWSROOM LIVE · <?php echo esc_html($edition_date); ?></span>
                     </div>
                     <h1 class="ma-dash-title">
                         <?php echo esc_html($greeting); ?>, <span class="ma-dash-title-accent"><?php echo esc_html($first_name); ?></span>
@@ -378,11 +377,10 @@ if (!function_exists('magazineafrique_render_workspace_dashboard')) {
                 <div class="ma-dash-header-actions">
                     <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-push')); ?>" class="ma-btn ma-btn-ghost">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                        <span>Send Push</span>
+                        <span>Send Push Alert</span>
                     </a>
                     <a href="<?php echo esc_url(admin_url('post-new.php')); ?>" class="ma-btn ma-btn-primary">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                        <span>New Dispatch</span>
+                        <span>+ New Dispatch</span>
                     </a>
                 </div>
             </header>

@@ -1,0 +1,917 @@
+/**
+ * ============================================================================
+ * MAGAZINE AFRIQUE — SOVEREIGN BROADSHEET ADMIN THEME
+ * 100% Unified with the "Buy Ad Space & Commercial Ledger" Design Language
+ *
+ * Palette:
+ *   Canvas:         #0E0D0C (Deep Broadsheet Obsidian)
+ *   Chrome/Strips:  #13110F (Warm Roasted Espresso)
+ *   Cards/Surfaces: #171513 (Signature Broadsheet Charcoal)
+ *   Inset/Inputs:   #11100F / #141210
+ *   Hover Lift:     #1F1C19
+ *   Primary Ink:    #FAF7F2 (Warm Newsprint Ivory)
+ *   Secondary Ink:  #D6CEC3 / #A39A8E / #78716C
+ *   Accents:        #D97706 (Savannah Ochre) / #FBBF24 (Savannah Gold) / #34D399 (Emerald)
+ *   Typography:     'Newsreader', Georgia, serif + 'Geist Mono', monospace + 'Archivo', sans-serif
+ *   Corners:        Sharp 4px architectural precision
+ * ============================================================================
+ */
+
+:root {
+  --ma-canvas: #0E0D0C;
+  --ma-chrome: #13110F;
+  --ma-surface: #171513;
+  --ma-surface-inset: #11100F;
+  --ma-surface-matrix: #141210;
+  --ma-surface-hover: #1F1C19;
+  --ma-border: rgba(255, 255, 255, 0.12);
+  --ma-border-soft: rgba(255, 255, 255, 0.08);
+  --ma-border-strong: rgba(255, 255, 255, 0.2);
+  --ma-ochre: #D97706;
+  --ma-ochre-hover: #F59E0B;
+  --ma-gold: #FBBF24;
+  --ma-gold-soft: rgba(217, 119, 6, 0.12);
+  --ma-gold-border: rgba(217, 119, 6, 0.42);
+  --ma-emerald: #34D399;
+  --ma-red: #F87171;
+  --ma-ink: #FAF7F2;
+  --ma-ink-secondary: #D6CEC3;
+  --ma-ink-muted: #A39A8E;
+  --ma-ink-subtle: #78716C;
+  --ma-radius: 4px;
+  --ma-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --ma-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.48);
+  --ma-font-serif: 'Newsreader', Georgia, serif;
+  --ma-font-mono: 'Geist Mono', monospace;
+  --ma-font-sans: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Map legacy --art-* tokens directly into Sovereign Broadsheet */
+  --art-bg-canvas: var(--ma-canvas);
+  --art-bg-sidebar: var(--ma-chrome);
+  --art-bg-card: var(--ma-surface);
+  --art-bg-card-hover: var(--ma-surface-hover);
+  --art-bg-input: var(--ma-surface-inset);
+  --art-border: var(--ma-border);
+  --art-border-strong: var(--ma-border-strong);
+  --art-border-hover: rgba(255, 255, 255, 0.28);
+  --art-blue: var(--ma-ochre);
+  --art-blue-hover: var(--ma-ochre-hover);
+  --art-accent-ink: var(--ma-gold);
+  --art-gold: var(--ma-gold);
+  --art-text-white: var(--ma-ink);
+  --art-text-gray: var(--ma-ink-secondary);
+  --art-text-muted: var(--ma-ink-subtle);
+  --art-text-sub: var(--ma-ink-muted);
+}
+
+/* ==========================================================================
+   1. GLOBAL CANVAS, TYPOGRAPHY & MASTHEAD HEADINGS
+   ========================================================================== */
+html,
+body.wp-admin,
+body.ma-sovereign-admin,
+#wpwrap,
+#wpcontent,
+#wpbody,
+#wpbody-content {
+  background-color: var(--ma-canvas) !important;
+  color: var(--ma-ink-secondary) !important;
+  font-family: var(--ma-font-sans) !important;
+}
+
+body.ma-sovereign-admin a {
+  color: var(--ma-gold);
+}
+
+body.ma-sovereign-admin a:hover {
+  color: #FDE68A;
+}
+
+.wrap {
+  margin: 1.75rem 2rem 3.5rem !important;
+  max-width: 1400px !important;
+}
+
+/* Buy Ad Space Masthead H1 across ALL WP-Admin screens */
+.wrap > h1,
+.wrap > .wp-heading-inline {
+  font-family: var(--ma-font-serif) !important;
+  font-size: 1.95rem !important;
+  font-weight: 800 !important;
+  color: #FFFFFF !important;
+  letter-spacing: -0.015em !important;
+  line-height: 1.2 !important;
+  margin: 0 0 1.25rem !important;
+  padding-bottom: 0.9rem !important;
+  border-bottom: 1px solid var(--ma-border) !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 0.75rem !important;
+}
+
+.wrap > .wp-heading-inline {
+  border-bottom: none !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 1rem !important;
+  display: inline-flex !important;
+}
+
+.wrap h2,
+.wrap h3,
+.postbox h2,
+.postbox h3,
+.card h2,
+.card h3 {
+  font-family: var(--ma-font-serif) !important;
+  font-weight: 800 !important;
+  color: #FFFFFF !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* Page Title Action ("Add New") — Buy Ad Space Solid Ochre Mono Button */
+.wrap .page-title-action,
+.wrap .page-title-action:active {
+  background: var(--ma-ochre) !important;
+  border: 1px solid var(--ma-ochre) !important;
+  color: #171513 !important;
+  font-family: var(--ma-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  padding: 7px 14px !important;
+  border-radius: var(--ma-radius) !important;
+  line-height: 1 !important;
+  top: 0 !important;
+  vertical-align: middle !important;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25) !important;
+}
+
+.wrap .page-title-action:hover {
+  background: var(--ma-ochre-hover) !important;
+  border-color: var(--ma-gold) !important;
+  color: #171513 !important;
+}
+
+/* ==========================================================================
+   2. TOP ADMIN BAR & LEFT SIDEBAR — WARM ESPRESSO BROADSHEET CHROME
+   ========================================================================== */
+#wpadminbar {
+  background-color: var(--ma-chrome) !important;
+  border-bottom: 1px solid var(--ma-border) !important;
+}
+
+#wpadminbar #wp-admin-bar-site-name {
+  border-right: 1px solid var(--ma-border) !important;
+}
+
+#wpadminbar #wp-admin-bar-site-name > .ab-item {
+  font-family: var(--ma-font-serif) !important;
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+  color: var(--ma-ink) !important;
+  letter-spacing: 0 !important;
+}
+
+#wpadminbar #wp-admin-bar-command-palette > .ab-item,
+#wpadminbar #wp-admin-bar-new-content > .ab-item,
+#wpadminbar .artcraft-bar-purge-pill,
+#wpadminbar .artcraft-bar-quick-link,
+#wpadminbar .artcraft-bar-bell-cluster {
+  font-family: var(--ma-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  border-radius: var(--ma-radius) !important;
+}
+
+#wpadminbar .artcraft-bar-purge-pill {
+  background: rgba(217, 119, 6, 0.14) !important;
+  border: 1px solid rgba(217, 119, 6, 0.42) !important;
+  color: var(--ma-gold) !important;
+}
+
+#wpadminbar .artcraft-bar-purge-pill:hover {
+  background: var(--ma-ochre) !important;
+  border-color: var(--ma-ochre) !important;
+  color: #171513 !important;
+}
+
+#wpadminbar .artcraft-bar-quick-link {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid var(--ma-border-strong) !important;
+  color: var(--ma-ink) !important;
+}
+
+#wpadminbar .artcraft-bar-bell-cluster {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--ma-border) !important;
+  color: var(--ma-ink-secondary) !important;
+}
+
+#wpadminbar .menupop .ab-sub-wrapper {
+  background: var(--ma-surface) !important;
+  border: 1px solid var(--ma-border-strong) !important;
+  border-radius: var(--ma-radius) !important;
+  box-shadow: var(--ma-shadow-lg) !important;
+}
+
+/* Warm Espresso Sidebar */
+#adminmenuback,
+#adminmenuwrap,
+#adminmenu {
+  background-color: var(--ma-chrome) !important;
+  border-right: 1px solid var(--ma-border) !important;
+}
+
+.artcraft-menu-group-header {
+  color: var(--ma-ink-subtle) !important;
+  border-top-color: var(--ma-border-soft) !important;
+}
+
+#adminmenu li.menu-top,
+#adminmenu a.menu-top {
+  border-radius: var(--ma-radius) !important;
+}
+
+#adminmenu a.menu-top {
+  color: var(--ma-ink-muted) !important;
+}
+
+#adminmenu li.menu-top:hover > a.menu-top,
+#adminmenu li.opensub > a.menu-top {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--ma-ink) !important;
+}
+
+#adminmenu li.current > a.menu-top,
+#adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu {
+  background: rgba(217, 119, 6, 0.14) !important;
+  border-left: 3px solid var(--ma-ochre) !important;
+  color: var(--ma-gold) !important;
+  font-weight: 700 !important;
+}
+
+#adminmenu .wp-menu-image {
+  color: var(--ma-ink-subtle) !important;
+}
+
+#adminmenu li.menu-top:hover > a.menu-top .wp-menu-image,
+#adminmenu li.opensub > a.menu-top .wp-menu-image {
+  color: var(--ma-ink) !important;
+}
+
+#adminmenu li.current > a.menu-top .wp-menu-image,
+#adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu .wp-menu-image {
+  color: var(--ma-gold) !important;
+}
+
+#adminmenu .update-plugins,
+#adminmenu .awaiting-mod {
+  background: var(--ma-ochre) !important;
+  border: 1px solid var(--ma-ochre) !important;
+  color: #171513 !important;
+  font-weight: 800 !important;
+  border-radius: 999px !important;
+}
+
+#adminmenu li.opensub > .wp-submenu,
+#adminmenu li:not(.wp-has-current-submenu):hover > .wp-submenu,
+body.folded #adminmenu li:hover > .wp-submenu {
+  background: var(--ma-surface) !important;
+  border: 1px solid var(--ma-border-strong) !important;
+  border-radius: var(--ma-radius) !important;
+  box-shadow: var(--ma-shadow-lg) !important;
+}
+
+#collapse-button {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--ma-border) !important;
+  border-radius: var(--ma-radius) !important;
+  color: var(--ma-ink-muted) !important;
+}
+
+#collapse-button:hover {
+  background: rgba(217, 119, 6, 0.12) !important;
+  border-color: var(--ma-gold-border) !important;
+  color: var(--ma-gold) !important;
+}
+
+/* ==========================================================================
+   3. BUY AD SPACE SIGNATURE COMPONENTS ACROSS ALL WP-ADMIN
+   ========================================================================== */
+
+/* Buttons — Exact Buy Ad Space Geist Mono 4px Buttons */
+.button,
+.button-secondary,
+.wp-core-ui .button,
+.wp-core-ui .button-secondary {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid var(--ma-border-strong) !important;
+  color: var(--ma-ink) !important;
+  font-family: var(--ma-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  border-radius: var(--ma-radius) !important;
+  height: 34px !important;
+  padding: 0 13px !important;
+  line-height: 32px !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.button:hover,
+.button-secondary:hover,
+.wp-core-ui .button:hover,
+.wp-core-ui .button-secondary:hover {
+  background: rgba(255, 255, 255, 0.13) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  color: #FFFFFF !important;
+}
+
+.button-primary,
+.wp-core-ui .button-primary,
+.wp-core-ui .button.button-primary {
+  background: var(--ma-ochre) !important;
+  border: 1px solid var(--ma-ochre) !important;
+  color: #171513 !important;
+  font-family: var(--ma-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  border-radius: var(--ma-radius) !important;
+  height: 34px !important;
+  padding: 0 15px !important;
+  line-height: 32px !important;
+  box-shadow: 0 2px 10px rgba(217, 119, 6, 0.28) !important;
+  text-shadow: none !important;
+}
+
+.button-primary:hover,
+.wp-core-ui .button-primary:hover,
+.wp-core-ui .button.button-primary:hover {
+  background: var(--ma-ochre-hover) !important;
+  border-color: var(--ma-gold) !important;
+  color: #171513 !important;
+}
+
+.button-small,
+.wp-core-ui .button-small {
+  height: 28px !important;
+  line-height: 26px !important;
+  padding: 0 10px !important;
+  font-size: 10.5px !important;
+}
+
+/* Tabs — Exact Buy Ad Space 3px Savannah Ochre Bottom-Border Tabs */
+.nav-tab-wrapper,
+h2.nav-tab-wrapper,
+.wrap h2.nav-tab-wrapper {
+  border-bottom: 2px solid var(--ma-border) !important;
+  display: flex !important;
+  gap: 0.35rem !important;
+  padding: 0 !important;
+  margin: 0 0 1.5rem !important;
+}
+
+.nav-tab {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 3px solid transparent !important;
+  border-radius: 4px 4px 0 0 !important;
+  color: var(--ma-ink-muted) !important;
+  font-family: var(--ma-font-mono) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  padding: 9px 15px !important;
+  margin: 0 0 -2px 0 !important;
+}
+
+.nav-tab:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--ma-ink) !important;
+}
+
+.nav-tab-active,
+.nav-tab-active:hover {
+  background: rgba(217, 119, 6, 0.12) !important;
+  border-bottom: 3px solid var(--ma-ochre) !important;
+  color: var(--ma-gold) !important;
+}
+
+/* Filter Pill Strip (.subsubsub) — Exact Buy Ad Space Dark Strip & Ochre Active Pill */
+.subsubsub {
+  background: var(--ma-chrome) !important;
+  border: 1px solid var(--ma-border) !important;
+  border-radius: var(--ma-radius) !important;
+  padding: 0.65rem 0.9rem !important;
+  margin: 0 0 1.25rem !important;
+  gap: 0.4rem !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.subsubsub a {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid transparent !important;
+  border-radius: 3px !important;
+  color: var(--ma-ink) !important;
+  font-family: var(--ma-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  padding: 4px 10px !important;
+}
+
+.subsubsub a:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #FFFFFF !important;
+}
+
+.subsubsub a.current {
+  background: var(--ma-ochre) !important;
+  border-color: var(--ma-ochre) !important;
+  color: #171513 !important;
+  font-weight: 800 !important;
+}
+
+.subsubsub a.current .count {
+  background: rgba(23, 21, 19, 0.18) !important;
+  color: #171513 !important;
+}
+
+/* Inputs, Textareas, Selects, Checkboxes, Radios — Warm Inset #11100F */
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="url"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+textarea,
+select {
+  background-color: var(--ma-surface-inset) !important;
+  border: 1px solid var(--ma-border-strong) !important;
+  color: var(--ma-ink) !important;
+  border-radius: var(--ma-radius) !important;
+}
+
+input[type="text"]:focus,
+input[type="search"]:focus,
+input[type="email"]:focus,
+input[type="url"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+textarea:focus,
+select:focus {
+  background-color: #0B0A09 !important;
+  border-color: var(--ma-ochre) !important;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25) !important;
+}
+
+select option {
+  background-color: var(--ma-surface) !important;
+  color: var(--ma-ink) !important;
+}
+
+input[type="checkbox"]:not(.components-form-toggle__input),
+input[type="radio"] {
+  background-color: var(--ma-surface-inset) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.26) !important;
+  border-radius: 3px !important;
+}
+
+input[type="radio"] {
+  border-radius: 50% !important;
+}
+
+input[type="checkbox"]:not(.components-form-toggle__input):checked,
+input[type="radio"]:checked {
+  background-color: var(--ma-ochre) !important;
+  border-color: var(--ma-gold) !important;
+}
+
+input[type="checkbox"]:not(.components-form-toggle__input):checked::after {
+  border-color: #171513 !important;
+}
+
+input[type="radio"]:checked::after {
+  background: #171513 !important;
+}
+
+/* Tables, Settings Forms, Cards, Postboxes — Warm Charcoal #171513 4px Architecture */
+.artcraft-table-card,
+.wp-list-table,
+.widefat,
+table.form-table,
+.card,
+.postbox,
+.stuffbox,
+.site-health-card,
+.plugin-card,
+.wp-filter,
+.theme-browser .theme,
+.edit-tags-php #col-left .form-wrap {
+  background-color: var(--ma-surface) !important;
+  border: 1px solid var(--ma-border) !important;
+  border-radius: var(--ma-radius) !important;
+  box-shadow: var(--ma-shadow) !important;
+}
+
+.artcraft-table-card .wp-list-table,
+.artcraft-table-card .widefat {
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.wp-list-table thead th,
+.wp-list-table thead td,
+.wp-list-table tfoot th,
+.wp-list-table tfoot td,
+.widefat thead th,
+.widefat tfoot th,
+.postbox .postbox-header,
+.plugin-card-bottom,
+.theme-browser .theme .theme-name {
+  background-color: var(--ma-chrome) !important;
+  border-color: var(--ma-border) !important;
+  color: var(--ma-ink-muted) !important;
+  font-family: var(--ma-font-mono) !important;
+}
+
+.wp-list-table tbody tr,
+.widefat tbody tr {
+  background-color: var(--ma-surface) !important;
+}
+
+.wp-list-table tbody tr:nth-child(even),
+.widefat tbody tr:nth-child(even),
+.striped > tbody > :nth-child(odd) {
+  background-color: var(--ma-surface-matrix) !important;
+}
+
+.wp-list-table tbody tr:hover,
+.widefat tbody tr:hover {
+  background-color: var(--ma-surface-hover) !important;
+  box-shadow: inset 3px 0 0 var(--ma-ochre) !important;
+}
+
+.wp-list-table td,
+.wp-list-table tbody th,
+table.form-table td {
+  color: var(--ma-ink-secondary) !important;
+  border-top-color: var(--ma-border-soft) !important;
+}
+
+.wp-list-table td a.row-title,
+.wp-list-table td strong a,
+table.form-table th {
+  color: var(--ma-ink) !important;
+}
+
+.wp-list-table td a.row-title:hover,
+.wp-list-table td strong a:hover,
+.row-actions a:hover {
+  color: var(--ma-gold) !important;
+}
+
+.tablenav-pages .pagination-links .button,
+.tablenav-pages .pagination-links a,
+.tablenav-pages .pagination-links span {
+  background: var(--ma-surface) !important;
+  border: 1px solid var(--ma-border) !important;
+  border-radius: var(--ma-radius) !important;
+  color: var(--ma-ink) !important;
+}
+
+.tablenav-pages .pagination-links a:hover,
+.tablenav-pages .pagination-links .button:hover {
+  background: var(--ma-ochre) !important;
+  border-color: var(--ma-ochre) !important;
+  color: #171513 !important;
+}
+
+/* ==========================================================================
+   4. EXECUTIVE DASHBOARD — 100% BUY AD SPACE BROADSHEET DESIGN
+   ========================================================================== */
+.ma-dash-shell {
+  max-width: 1400px !important;
+  padding: 1.5rem 2rem 3.5rem !important;
+}
+
+.ma-dash-header {
+  border-bottom: 1px solid var(--ma-border) !important;
+  padding-bottom: 1.25rem !important;
+  margin-bottom: 1.5rem !important;
+}
+
+.ma-kicker-solid {
+  background: var(--ma-ochre);
+  color: #171513;
+  font-family: var(--ma-font-mono);
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 3px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+.ma-dash-eyebrow {
+  font-family: var(--ma-font-mono) !important;
+  font-size: 11px !important;
+  color: var(--ma-ink-muted) !important;
+  gap: 0.6rem !important;
+  margin-bottom: 0.45rem !important;
+}
+
+.ma-dash-title {
+  font-family: var(--ma-font-serif) !important;
+  font-size: clamp(1.75rem, 3vw, 2.25rem) !important;
+  font-weight: 800 !important;
+  color: #FFFFFF !important;
+  letter-spacing: -0.015em !important;
+}
+
+.ma-dash-title-accent {
+  color: var(--ma-gold) !important;
+}
+
+.ma-dash-subtitle {
+  color: var(--ma-ink-muted) !important;
+  font-size: 13px !important;
+}
+
+.ma-btn {
+  font-family: var(--ma-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  border-radius: var(--ma-radius) !important;
+  height: 36px !important;
+  padding: 0 14px !important;
+}
+
+.ma-btn-primary {
+  background: var(--ma-ochre) !important;
+  border: 1px solid var(--ma-ochre) !important;
+  color: #171513 !important;
+  box-shadow: 0 2px 10px rgba(217, 119, 6, 0.28) !important;
+}
+
+.ma-btn-primary:hover {
+  background: var(--ma-ochre-hover) !important;
+  border-color: var(--ma-gold) !important;
+  color: #171513 !important;
+}
+
+.ma-btn-ghost {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--ma-border-strong) !important;
+  color: var(--ma-ink) !important;
+}
+
+.ma-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+}
+
+/* Buy Ad Space KPI Metric Cards */
+.ma-kpi-card {
+  background: var(--ma-surface) !important;
+  border: 1px solid var(--ma-border) !important;
+  border-radius: var(--ma-radius) !important;
+  box-shadow: var(--ma-shadow) !important;
+  padding: 1.25rem !important;
+}
+
+.ma-kpi-card:hover {
+  background: var(--ma-surface-hover) !important;
+  border-color: var(--ma-gold-border) !important;
+}
+
+.ma-kpi-card.has-attention {
+  border-color: rgba(245, 158, 11, 0.45) !important;
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.08) 0%, var(--ma-surface) 100%) !important;
+}
+
+.ma-kpi-label {
+  font-family: var(--ma-font-mono) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  color: var(--ma-ink-muted) !important;
+}
+
+.ma-kpi-value {
+  font-family: var(--ma-font-mono) !important;
+  font-size: 1.8rem !important;
+  font-weight: 800 !important;
+  color: var(--ma-ink) !important;
+}
+
+.ma-kpi-card:nth-child(1) .ma-kpi-value { color: var(--ma-gold) !important; }
+.ma-kpi-card:nth-child(2) .ma-kpi-value { color: #FFFFFF !important; }
+.ma-kpi-card:nth-child(3) .ma-kpi-value { color: var(--ma-emerald) !important; }
+.ma-kpi-card:nth-child(4) .ma-kpi-value { color: #F59E0B !important; }
+
+.ma-kpi-icon {
+  border-radius: var(--ma-radius) !important;
+  background: var(--ma-surface-matrix) !important;
+  border: 1px solid var(--ma-border) !important;
+  color: var(--ma-ink-muted) !important;
+}
+
+.ma-kpi-foot {
+  font-family: var(--ma-font-mono) !important;
+  font-size: 10.5px !important;
+  color: var(--ma-ink-subtle) !important;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Dashboard Operational Panels */
+.ma-panel {
+  background: var(--ma-surface) !important;
+  border: 1px solid var(--ma-border) !important;
+  border-radius: var(--ma-radius) !important;
+  box-shadow: var(--ma-shadow) !important;
+}
+
+.ma-panel-title {
+  font-family: var(--ma-font-serif) !important;
+  font-size: 1.15rem !important;
+  font-weight: 800 !important;
+  color: #FFFFFF !important;
+}
+
+.ma-panel-sub {
+  font-family: var(--ma-font-mono) !important;
+  font-size: 10.5px !important;
+  color: var(--ma-ink-subtle) !important;
+}
+
+.ma-dispatch-thumb,
+.ma-icon-btn,
+.ma-health-item,
+.ma-action-tile,
+.ma-action-ico {
+  border-radius: var(--ma-radius) !important;
+}
+
+.ma-dispatch-row:hover {
+  background: var(--ma-surface-hover) !important;
+}
+
+.ma-dispatch-thumb {
+  background: var(--ma-surface-matrix) !important;
+  border-color: var(--ma-border) !important;
+}
+
+.ma-health-item {
+  background: var(--ma-surface-inset) !important;
+  border: 1px solid var(--ma-border) !important;
+}
+
+.ma-action-tile {
+  background: var(--ma-surface) !important;
+  border: 1px solid var(--ma-border) !important;
+  box-shadow: var(--ma-shadow) !important;
+}
+
+.ma-action-tile:hover {
+  background: var(--ma-surface-hover) !important;
+  border-color: var(--ma-ochre) !important;
+}
+
+.ma-action-ico {
+  background: var(--ma-surface-matrix) !important;
+  border: 1px solid var(--ma-border) !important;
+}
+
+.ma-action-copy strong {
+  font-family: var(--ma-font-mono) !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: var(--ma-ink) !important;
+}
+
+.ma-action-copy small {
+  color: var(--ma-ink-muted) !important;
+}
+
+/* ==========================================================================
+   5. EDITORS, PLUGINS & UNIVERSAL WHITE-BACKGROUND COLLISION SHIELD
+   ========================================================================== */
+.interface-interface-skeleton__body,
+.interface-interface-skeleton__header,
+.interface-interface-skeleton__sidebar,
+.interface-interface-skeleton__secondary-sidebar,
+.interface-interface-skeleton__footer,
+.edit-post-header,
+.editor-header,
+.components-panel,
+.components-panel__header,
+.components-panel__body,
+.components-popover__content,
+.block-editor-inserter__menu {
+  background-color: var(--ma-chrome) !important;
+  border-color: var(--ma-border) !important;
+  color: var(--ma-ink-secondary) !important;
+}
+
+.interface-interface-skeleton__content,
+.edit-post-visual-editor,
+.editor-styles-wrapper {
+  background-color: var(--ma-surface-matrix) !important;
+  color: var(--ma-ink) !important;
+}
+
+.editor-styles-wrapper .editor-post-title__input,
+.editor-styles-wrapper .wp-block-post-title {
+  font-family: var(--ma-font-serif) !important;
+  color: #FFFFFF !important;
+}
+
+.components-button.is-primary {
+  background: var(--ma-ochre) !important;
+  color: #171513 !important;
+  font-family: var(--ma-font-mono) !important;
+  font-weight: 800 !important;
+  border-radius: var(--ma-radius) !important;
+}
+
+/* Third-Party Plugins (Yoast, Site Kit, MC4WP, GoSMTP) -> Warm Espresso & Charcoal */
+.yst-root,
+.yst-root .yst-bg-white,
+.yst-root .yst-bg-slate-50,
+.yst-root .yst-bg-slate-100,
+.yst-root .yst-bg-gray-50,
+.yst-root .yst-paper,
+.yst-root .yst-card,
+.yst-root header,
+.yst-root nav,
+.yst-root aside,
+.yst-root section,
+.yoast-paper,
+.wpseo-metabox-content,
+.googlesitekit-widget,
+.googlesitekit-widget--card,
+.googlesitekit-km-widget-tile,
+.googlesitekit-table,
+#mc4wp-admin,
+.mc4wp-box,
+.gosmtp-wrap,
+.gosmtp-card,
+.gosmtp-box,
+.gosmtp-panel {
+  background-color: var(--ma-surface) !important;
+  border-color: var(--ma-border) !important;
+  color: var(--ma-ink-secondary) !important;
+  border-radius: var(--ma-radius) !important;
+}
+
+.googlesitekit-plugin {
+  background-color: var(--ma-canvas) !important;
+}
+
+.googlesitekit-header,
+.googlesitekit-entity-header {
+  background-color: var(--ma-chrome) !important;
+  border-color: var(--ma-border) !important;
+}
+
+/* Branded Sovereign Admin Footer */
+#wpfooter {
+  background: var(--ma-canvas) !important;
+  border-top: 1px solid var(--ma-border) !important;
+  color: var(--ma-ink-subtle) !important;
+  font-family: var(--ma-font-mono) !important;
+  font-size: 10.5px !important;
+}
+
+.ma-sovereign-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ma-ink-muted);
+  letter-spacing: 0.08em;
+}
+
+.ma-footer-badge {
+  background: var(--ma-ochre);
+  color: #171513;
+  font-weight: 900;
+  font-size: 9.5px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.08em;
+}
+
+.ma-sovereign-footer-ver {
+  color: var(--ma-ink-subtle);
+}
