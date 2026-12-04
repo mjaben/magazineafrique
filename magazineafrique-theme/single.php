@@ -123,7 +123,15 @@ get_header(); ?>
     <?php if (has_post_thumbnail()) : ?>
         <figure class="vintage-double-frame vintage-featured-image-box">
             <div class="vintage-frame-inner">
-                <?php the_post_thumbnail('large', array('class' => 'vintage-framed-img')); ?>
+                <?php
+                the_post_thumbnail('large', array(
+                    'class'         => 'vintage-framed-img',
+                    'loading'       => 'eager',
+                    'decoding'      => 'async',
+                    'fetchpriority' => 'high',
+                    'sizes'         => '(max-width: 768px) 94vw, (max-width: 1200px) 66vw, 820px',
+                ));
+                ?>
             </div>
             <?php if (get_the_post_thumbnail_caption()) : ?>
                 <figcaption class="vintage-photo-caption">

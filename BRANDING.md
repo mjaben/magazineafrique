@@ -1,6 +1,6 @@
 # Magazine Afrique — Design System & Brand Guidelines
 > **Living Specification & Single Source of Truth**  
-> *Version: 1.9.22 · Last Updated: 2026-12-04*  
+> *Version: 1.9.23 · Last Updated: 2026-12-04*  
 > *Applies to: User Frontend (Desktop & Mobile) and WordPress Admin Console (ArtCraft)*
 
 ---
@@ -192,11 +192,12 @@ Featured images on single articles and landing pages must **never overflow horiz
 - Includes an integrated 3px bottom **reading-progress indicator bar** (`#B45309` light / `#FBBF24` dark).
 - Reveals smoothly after scrolling past `360px`, respects `prefers-reduced-motion: reduce`, manages `tabindex`/`aria-hidden` for accessibility, and automatically clears the WhatsApp Wire Pill on mobile when active.
 
-### 4.7 First-Time Viewer Welcome Modal (`#magafrique-welcome-modal`)
-- Appears for first-time viewers and immediately after local cache is purged (`magazineafriquePurgeCacheAndReload` clears dismissal state).
+### 4.7 First-Time Viewer Welcome Modal (`#magafrique-welcome-modal`) & PWA Splashscreen
+- **Engagement-Gated Welcome Modal:** Appears for first-time viewers (and after local cache purge) ONLY after initial reader engagement (scroll `>= 140px`, click/tap, keydown, or `12s` post-load idle) so it never obstructs initial FCP, LCP, or Speed Index.
 - Prompts two clean one-tap actions inside a Tactile Box UI modal: **Install PWA App** (native `beforeinstallprompt` or inline iOS/browser guidance) and **Turn On Location** (`navigator.geolocation` for regional bourses and bureau alerts).
-- Dismissing sets a **7-day cooldown** (`magafrique_welcome_dismissed_at`).
-- **Never renders inside an installed PWA app** (`display-mode: standalone/fullscreen/minimal-ui`, `navigator.standalone`, or `android-app://`).
+- Dismissing sets a **7-day cooldown** (`magafrique_welcome_dismissed_at`), and it **never renders inside an installed PWA app** (`display-mode: standalone/fullscreen/minimal-ui`, `navigator.standalone`, or `android-app://`).
+- **Standalone-Only Splashscreen:** `#magafrique-splashscreen` is hidden (`display: none`) on normal browser visits and only displays inside `@media (display-mode: standalone)` installed app launches.
+- **Core Web Vitals & Edge Caching (`functions.php`, `header.php`, `inc/onboarding-profile.php`, Cloudflare):** PHP sessions are scoped strictly to interactive/AJAX routes (zero `PHPSESSID` / `no-store` on public reads), Google Translate loads on-demand, Google Fonts & secondary plugin CSS load non-blocking, frontend scripts are deferred, LCP hero images preload with `fetchpriority="high"` + mobile-tight `sizes`, minified `.min.css`/`.min.js` bundles are served automatically, and Cloudflare Early Hints, 0-RTT, Speed Brain, and anonymous HTML/static Cache Rules are active on the edge.
 
 ### 4.8 Seasonal Masthead Ornament (Christmas Santa Cap)
 - Controlled by `MAGAZINEAFRIQUE_XMAS_CAP` (`true` during the holiday season, filterable via `magazineafrique_show_xmas_cap`) and rendered by `magazineafrique_render_logo_xmas_cap($context)` inside `.ma-logo-stage` across the Header Masthead (`header.php`), Broadsheet Index Drawer (`header.php`), and Footer Masthead (`footer.php`).

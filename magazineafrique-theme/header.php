@@ -26,25 +26,14 @@
     })();
     </script>
 
-    <!-- Google Fonts: Playfair Display, Newsreader, Plus Jakarta Sans, JetBrains Mono -->
+    <!-- Google Fonts: Non-blocking async load with instant swap for fast FCP -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,400;1,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"></noscript>
 
     <!-- Google AdSense loaded conditionally via inc/ads.php (single loader, subscriber & utility-page safe) -->
-
-    <!-- Google Translate Element (Hidden Container) -->
-    <div id="google_translate_element" style="display:none;"></div>
-    <script type="text/javascript">
-    function googleTranslateElementInit() {
-        new google.translate.TranslateElement({
-            pageLanguage: 'en',
-            includedLanguages: 'en,fr,ar,pt,sw',
-            autoDisplay: false
-        }, 'google_translate_element');
-    }
-    </script>
-    <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
     <?php wp_head(); ?>
 </head>
@@ -52,7 +41,35 @@
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 
-<!-- Editorial Gazette PWA Splashscreen / Preloader -->
+<!-- On-Demand Google Translate Mount (Zero Render-Blocking JS for English Readers) -->
+<div id="google_translate_element" style="display:none;"></div>
+<script>
+window.googleTranslateElementInit = function () {
+    if (window.google && google.translate && google.translate.TranslateElement) {
+        new google.translate.TranslateElement({
+            pageLanguage: 'en',
+            includedLanguages: 'en,fr,ar,pt,sw',
+            autoDisplay: false
+        }, 'google_translate_element');
+    }
+};
+window.magazineafriqueLoadTranslate = function (cb) {
+    if (window._maGtLoaded) { if (typeof cb === 'function') cb(); return; }
+    window._maGtLoaded = true;
+    var s = document.createElement('script');
+    s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    s.async = true;
+    if (typeof cb === 'function') { s.onload = cb; }
+    document.head.appendChild(s);
+};
+if (/googtrans=\/en\/(fr|ar|pt|sw)/.test(document.cookie)) {
+    window.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () { window.magazineafriqueLoadTranslate(); }, 150);
+    });
+}
+</script>
+
+<!-- Editorial Gazette PWA Splashscreen (Standalone Installed App Launches Only — Zero Web FCP/LCP Block) -->
 <div id="magafrique-splashscreen" class="magafrique-splashscreen" aria-hidden="true">
     <div class="splash-inner">
         <div class="splash-logo-cluster">

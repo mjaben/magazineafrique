@@ -3,12 +3,11 @@
  * Compatible with Android & iOS (16.4+)
  */
 
-const CACHE_NAME = 'magazineafrique-v1.9.22';
+const CACHE_NAME = 'magazineafrique-v1.9.23';
 const STATIC_ASSETS = [
   '/',
-  '/wp-content/themes/magazineafrique-theme/assets/css/main.css',
-  '/wp-content/themes/magazineafrique-theme/assets/js/main.js',
-  '/wp-content/themes/magazineafrique-theme/assets/images/logo.jpg',
+  '/wp-content/themes/magazineafrique-theme/assets/css/main.min.css',
+  '/wp-content/themes/magazineafrique-theme/assets/js/main.min.js',
   '/wp-content/themes/magazineafrique-theme/manifest.json'
 ];
 

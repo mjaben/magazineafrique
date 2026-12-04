@@ -56,13 +56,24 @@
       }
     });
 
-    // 4. Trigger Google Translate DOM Element
+    // 4. Trigger Google Translate DOM Element (lazy-loaded on demand for zero English render block)
     var select = document.querySelector('.goog-te-combo');
     if (select) {
       select.value = targetLang;
       select.dispatchEvent(new Event('change'));
+    } else if (targetLang !== 'en' && typeof window.magazineafriqueLoadTranslate === 'function') {
+      window.magazineafriqueLoadTranslate(function () {
+        setTimeout(function () {
+          var lateSelect = document.querySelector('.goog-te-combo');
+          if (lateSelect) {
+            lateSelect.value = targetLang;
+            lateSelect.dispatchEvent(new Event('change'));
+          } else if (isUserAction) {
+            window.location.reload();
+          }
+        }, 450);
+      });
     } else if (isUserAction) {
-      // Reload only on manual user choice if DOM widget isn't ready
       window.location.reload();
     }
   };

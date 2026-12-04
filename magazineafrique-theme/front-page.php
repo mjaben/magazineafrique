@@ -68,7 +68,15 @@ get_header(); ?>
                 <?php if (has_post_thumbnail()) : ?>
                     <figure class="hero-lead-figure">
                         <a href="<?php the_permalink(); ?>" class="hero-lead-img-wrap">
-                            <?php the_post_thumbnail('magazine-hero', array('class' => 'hero-lead-img')); ?>
+                            <?php
+                            the_post_thumbnail('magazine-hero', array(
+                                'class'         => 'hero-lead-img',
+                                'loading'       => 'eager',
+                                'decoding'      => 'async',
+                                'fetchpriority' => 'high',
+                                'sizes'         => '(max-width: 768px) 92vw, (max-width: 1200px) 58vw, 760px',
+                            ));
+                            ?>
                         </a>
                     </figure>
                 <?php endif; ?>

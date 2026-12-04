@@ -11,11 +11,27 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * 1. Initialize Reader Session & Cookie Engine
+ * 1. Initialize Reader Session & Cookie Engine (Scoped to Interactive Routes & AJAX Only)
+ * Avoids emitting Set-Cookie: PHPSESSID + Cache-Control: no-store on anonymous public pageviews
+ * so LiteSpeed and Cloudflare Edge Caching can serve sub-150ms TTFB cleanly.
  */
 if (!function_exists('magazineafrique_init_session')) {
     function magazineafrique_init_session() {
-        if (!session_id() && !headers_sent() && php_sapi_name() !== 'cli') {
+        if (php_sapi_name() === 'cli' || headers_sent() || is_admin()) {
+            return;
+        }
+
+        $req_method = isset($_SERVER['REQUEST_METHOD']) ? strtoupper($_SERVER['REQUEST_METHOD']) : 'GET';
+        $req_path   = isset($_SERVER['REQUEST_URI']) ? (string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) : '/';
+        $has_cookie = !empty($_COOKIE[session_name()]);
+        $is_interactive_route = (bool) preg_match('#^/(onboarding|profile|feed|wire|for-you|notifications|subscribe|login|register)(/|$)#i', $req_path);
+
+        $needs_session = wp_doing_ajax() || $req_method === 'POST' || $has_cookie || $is_interactive_route;
+        if (!$needs_session) {
+            return;
+        }
+
+        if (!session_id()) {
             session_start();
         }
 

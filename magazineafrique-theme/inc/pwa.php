@@ -217,9 +217,10 @@ if (!function_exists('magazineafrique_pwa_head_tags')) {
  */
 if (!function_exists('magazineafrique_enqueue_pwa_script')) {
     function magazineafrique_enqueue_pwa_script() {
+        $pwa_rel = file_exists(get_theme_file_path('/assets/js/pwa.min.js')) ? '/assets/js/pwa.min.js' : '/assets/js/pwa.js';
         wp_enqueue_script(
             'magazineafrique-pwa',
-            get_theme_file_uri('/assets/js/pwa.js'),
+            get_theme_file_uri($pwa_rel),
             array(),
             MAGAZINEAFRIQUE_VERSION,
             true

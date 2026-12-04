@@ -422,12 +422,31 @@
       }).catch(() => {});
     }
 
-    // Show modal cleanly after splashscreen clears
-    setTimeout(() => {
-      if (isStandaloneApp()) return;
+    // Show modal cleanly ONLY after first real user engagement (or 12s idle) so initial paint, FCP, LCP & Speed Index are never obstructed
+    let welcomeShown = false;
+    function revealWelcomeModal() {
+      if (welcomeShown || isStandaloneApp()) return;
+      welcomeShown = true;
+      window.removeEventListener('scroll', onEngageScroll);
+      window.removeEventListener('pointerdown', onEngageAction);
+      window.removeEventListener('keydown', onEngageAction);
       welcomeModal.classList.remove('hidden');
       document.body.classList.add('magafrique-welcome-open');
-    }, 1200);
+    }
+    function onEngageScroll() {
+      if ((window.scrollY || window.pageYOffset || 0) >= 140) {
+        setTimeout(revealWelcomeModal, 350);
+      }
+    }
+    function onEngageAction() {
+      setTimeout(revealWelcomeModal, 900);
+    }
+    window.addEventListener('scroll', onEngageScroll, { passive: true });
+    window.addEventListener('pointerdown', onEngageAction, { passive: true, once: true });
+    window.addEventListener('keydown', onEngageAction, { once: true });
+    window.addEventListener('load', () => {
+      setTimeout(revealWelcomeModal, 12000);
+    }, { once: true });
 
     // Dismiss handlers (X, Continue button, Backdrop click, ESC key)
     if (closeBtn) closeBtn.addEventListener('click', dismissWelcomeModal);
