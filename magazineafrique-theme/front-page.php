@@ -185,7 +185,7 @@ get_header(); ?>
          ========================================================================== -->
     <?php
     if (function_exists('magazineafrique_render_ad_mid_home')) {
-        magazineafrique_render_ad_mid_home();
+        magazineafrique_render_ad_mid_home(1);
     }
     ?>
 
@@ -774,6 +774,13 @@ get_header(); ?>
 
     <!-- Clean Editorial Hairline Divider -->
     <div class="editorial-section-divider"></div>
+
+    <!-- Strategic Mid-Home Lower Leaderboard (Lazy Hydrated, Slot 9866978622) -->
+    <?php
+    if (function_exists('magazineafrique_render_ad_mid_home')) {
+        magazineafrique_render_ad_mid_home(2);
+    }
+    ?>
 
     <!-- ==========================================================================
          5. PAN-AFRICAN ARCHIVE VAULT (History, Culture & Liberation Papers)

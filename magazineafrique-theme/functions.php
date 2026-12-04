@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('MAGAZINEAFRIQUE_VERSION')) {
-    define('MAGAZINEAFRIQUE_VERSION', '1.9.20');
+    define('MAGAZINEAFRIQUE_VERSION', '1.9.21');
 }
 
 if (!defined('MAGAZINEAFRIQUE_XMAS_CAP')) {

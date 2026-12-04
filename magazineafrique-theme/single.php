@@ -224,10 +224,10 @@ get_header(); ?>
             }
             ?>
 
-            <!-- Strategic In-Article Conclusion Ad Slot (Slot 1801863291 - Before Related Dossiers) -->
+            <!-- Strategic In-Article Conclusion Ad Slot (Slot 9866978622 - Lazy Hydrated Before Related Dossiers) -->
             <?php
             if (function_exists('magazineafrique_render_ad_bottom')) {
-                magazineafrique_render_ad_bottom();
+                magazineafrique_render_ad_bottom('article_conclusion');
             }
             ?>
 
@@ -295,7 +295,7 @@ get_header(); ?>
         <aside class="article-sidebar-column">
             <div class="article-sidebar-sticky">
 
-                <!-- 1. Commercial Dispatch Sidebar Ad Slot (Slot 1854558906) -->
+                <!-- 1. Commercial Dispatch Sticky Sidebar Ad Slot (Slot 9866978622 — Desktop Only) -->
                 <?php
                 if (function_exists('magazineafrique_render_ad_sidebar')) {
                     magazineafrique_render_ad_sidebar();

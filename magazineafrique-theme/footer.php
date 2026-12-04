@@ -8,9 +8,10 @@
 ?>
 
 <?php
-// Bottom Ad Slot (Slot 1801863291 - Above Footer)
-if (function_exists('magazineafrique_render_ad_bottom')) {
-    magazineafrique_render_ad_bottom();
+// Pre-Footer Leaderboard Ad Slot (Slot 9866978622 - Lazy Hydrated)
+// Suppressed on single posts because single.php renders its own Conclusion ad before Related Dossiers (prevents back-to-back stacking).
+if (!is_singular('post') && function_exists('magazineafrique_render_ad_bottom')) {
+    magazineafrique_render_ad_bottom('footer_leaderboard');
 }
 ?>
 

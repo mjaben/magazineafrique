@@ -31,8 +31,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,400;1,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 
-    <!-- Google AdSense Tag -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7175564788277515" crossorigin="anonymous"></script>
+    <!-- Google AdSense loaded conditionally via inc/ads.php (single loader, subscriber & utility-page safe) -->
 
     <!-- Google Translate Element (Hidden Container) -->
     <div id="google_translate_element" style="display:none;"></div>
@@ -221,9 +220,9 @@
 </nav>
 
 <?php 
-// Header Leaderboard Ad Slot (Slot 4687046934)
-// Only show on non-front-page to keep homepage hero strictly 100% visible in the above-the-fold viewport!
-if (!is_front_page() && function_exists('magazineafrique_render_ad_header')) {
+// Top Desk Leaderboard Ad Slot (Slot 9866978622)
+// Only show on archive/desk/search listings — keep Homepage Hero and Single Article headlines 100% uncluttered above the fold!
+if (!is_front_page() && !is_singular('post') && function_exists('magazineafrique_render_ad_header')) {
     magazineafrique_render_ad_header();
 }
 ?>

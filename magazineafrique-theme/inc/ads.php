@@ -1,17 +1,17 @@
 <?php
 /**
- * Magazine Afrique — Strategic Google AdSense Monetization Engine
- * Client ID: ca-pub-7175564788277515
- * 
- * Ad Inventory:
- * 1. Header Leaderboard: Slot 4687046934 (Responsive)
- * 2. In-Article Ad 1:   Slot 9866978622 (Different sizes per screen: Mobile 300x250, Tablet 336x280 / 728x90, Desktop 728x90)
- * 3. In-Article Ad 2:   Slot 3777306824 (Fluid Native In-Article format, rotated and mixed with Ad 1)
- * 4. Sidebar Ad:        Slot 1854558906 (300x250 / 300x600)
- * 5. Bottom Ad:         Slot 1801863291 (Horizontal / Responsive above footer & article end)
+ * Magazine Afrique — High-RPM Manual Google AdSense Monetization Engine
+ * Auto Ads: OFF (100% publisher-controlled editorial positions)
+ * Publisher Client: ca-pub-7175564788277515
+ * Unified Responsive Display Unit: 9866978622
  *
- * Fully subscriber-suppressed (100% Ad-Free for Club Prestige members).
- * Zero Cumulative Layout Shift (CLS) architecture.
+ * Viewability & High-Bid Strategy:
+ * - Multi-size programmatic auction via format hints (970x250, 728x90, 336x280, 300x600, 300x250)
+ * - IntersectionObserver lazy hydration (rootMargin 320px) for >75% Active View viewability
+ * - Hidden-slot skip guard (never fires wasted 0%-viewability requests on display:none breakpoints)
+ * - Strict density caps (max 3 in-article units, max 3 homepage units, 0 on utility/checkout pages)
+ * - Direct Brand Reach sponsor priority + post-hydration unfilled fallback
+ * - 100% Ad-Free for paying Club Prestige subscribers; always visible for staff auditing
  *
  * @package MagazineAfrique
  */
@@ -20,21 +20,57 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+if (!defined('MAGAZINEAFRIQUE_ADSENSE_CLIENT')) {
+    define('MAGAZINEAFRIQUE_ADSENSE_CLIENT', 'ca-pub-7175564788277515');
+}
+
+if (!defined('MAGAZINEAFRIQUE_ADSENSE_SLOT')) {
+    define('MAGAZINEAFRIQUE_ADSENSE_SLOT', '9866978622');
+}
+
 /**
- * Determine if ads should be displayed
+ * Determine if ads should be displayed on the current request
  */
 if (!function_exists('magazineafrique_should_display_ads')) {
     function magazineafrique_should_display_ads() {
-        if (is_admin()) {
+        if (is_admin() || is_404() || is_feed() || is_preview()) {
             return false;
         }
 
-        // Administrators and Editors MUST always see live ads to monitor and test ad inventory
+        // Never place AdSense on utility, auth, checkout, or direct-ad-sales pages
+        $excluded_templates = array(
+            'template-subscribe.php',
+            'template-buy-ad-space.php',
+            'template-onboarding.php',
+            'template-profile.php',
+            'template-notifications.php',
+            'template-contact.php',
+        );
+        if (is_page_template($excluded_templates)) {
+            return false;
+        }
+
+        $excluded_slugs = array(
+            'subscribe',
+            'advertise',
+            'buy-ad-space',
+            'onboarding',
+            'profile',
+            'notifications',
+            'contact',
+            'login',
+            'register',
+        );
+        if (is_page($excluded_slugs)) {
+            return false;
+        }
+
+        // Administrators and Editors always see live ads on editorial pages for auditing
         if (current_user_can('edit_posts')) {
             return true;
         }
 
-        // 100% Ad-Free reading experience for paying Club Prestige subscribers (non-staff)
+        // 100% Ad-Free reading experience for paying Club Prestige subscribers
         $user_id = get_current_user_id();
         if ($user_id) {
             $sub_status = get_user_meta($user_id, 'magazineafrique_sub_status', true);
@@ -51,7 +87,7 @@ if (!function_exists('magazineafrique_should_display_ads')) {
 }
 
 /**
- * Enqueue Google AdSense Asynchronous Script in Head
+ * Enqueue Single Clean Google AdSense Script + Zero-CLS Broadsheet Ad Styles
  */
 if (!function_exists('magazineafrique_enqueue_adsense_script')) {
     function magazineafrique_enqueue_adsense_script() {
@@ -59,80 +95,105 @@ if (!function_exists('magazineafrique_enqueue_adsense_script')) {
             return;
         }
         ?>
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7175564788277515" crossorigin="anonymous"></script>
-        <style>
-            /* Responsive Sizing for Article Ad 1 (Slot 9866978622) */
-            .magafrique-article-ad-slot-1 {
-                display: block;
-                margin: 0 auto;
-                width: 300px;
-                height: 250px; /* Default: Mobile screen */
-            }
-            @media (min-width: 500px) and (max-width: 767px) {
-                .magafrique-article-ad-slot-1 {
-                    width: 336px;
-                    height: 280px; /* Phablet / Large Mobile */
-                }
-            }
-            @media (min-width: 768px) and (max-width: 1023px) {
-                .magafrique-article-ad-slot-1 {
-                    width: 728px;
-                    height: 90px; /* Tablet Leaderboard */
-                }
-            }
-            @media (min-width: 1024px) {
-                .magafrique-article-ad-slot-1 {
-                    width: 728px;
-                    height: 90px; /* Desktop Leaderboard */
-                }
-            }
-
-            /* Container styling */
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<?php echo esc_attr(MAGAZINEAFRIQUE_ADSENSE_CLIENT); ?>" crossorigin="anonymous"></script>
+        <style id="magazineafrique-ads-css">
+            /* Calm Broadsheet Ad Framing (Zero CLS & Invalid-Click Safe Breathing Room) */
             .vintage-ad-container {
-                margin: 1.5rem auto;
+                margin: 2rem auto;
+                padding: 0.85rem 0;
                 text-align: center;
                 clear: both;
                 width: 100%;
                 box-sizing: border-box;
+                border-top: 1px solid rgba(35, 31, 29, 0.12);
+                border-bottom: 1px solid rgba(35, 31, 29, 0.12);
+            }
+            [data-theme="dark"] .vintage-ad-container {
+                border-top-color: rgba(255, 255, 255, 0.1);
+                border-bottom-color: rgba(255, 255, 255, 0.1);
+            }
+            .vintage-ad-container.sidebar-ad-zone {
+                margin: 0 auto 0.5rem;
+                padding: 0.75rem;
+                background: rgba(35, 31, 29, 0.025);
+                border: 1px solid rgba(35, 31, 29, 0.14);
+                border-radius: 3px;
+            }
+            [data-theme="dark"] .vintage-ad-container.sidebar-ad-zone {
+                background: rgba(255, 255, 255, 0.025);
+                border-color: rgba(255, 255, 255, 0.12);
+            }
+            /* Hide desktop sticky sidebar ad on <1024px so mobile never stacks extra ads at page bottom */
+            @media (max-width: 1023px) {
+                .vintage-ad-container.sidebar-ad-zone {
+                    display: none !important;
+                }
             }
             .vintage-ad-label {
-                font-family: 'JetBrains Mono', monospace;
-                font-size: 0.625rem;
+                font-family: 'Geist Mono', 'JetBrains Mono', monospace;
+                font-size: 0.6rem;
                 font-weight: 700;
-                letter-spacing: 0.12em;
+                letter-spacing: 0.16em;
                 text-transform: uppercase;
                 color: var(--text-muted, #857D73);
-                margin-bottom: 0.35rem;
+                margin-bottom: 0.55rem;
+                line-height: 1;
             }
             .vintage-ad-box {
                 background: transparent;
                 border: none !important;
                 padding: 0;
-                display: block !important;
-                width: 100% !important;
-                box-sizing: border-box !important;
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
                 margin: 0 auto;
                 position: relative;
                 overflow: hidden;
             }
+            .vintage-ad-box--leaderboard {
+                max-width: 970px;
+                min-height: 90px;
+            }
+            .vintage-ad-box--in-article {
+                max-width: 728px;
+                min-height: 250px;
+            }
+            .vintage-ad-box--sidebar {
+                width: 300px;
+                max-width: 100%;
+                min-height: 250px;
+            }
+            @media (min-width: 768px) {
+                .vintage-ad-box--leaderboard {
+                    min-height: 90px;
+                }
+                .vintage-ad-box--in-article {
+                    min-height: 250px;
+                }
+            }
             .vintage-ad-box ins.adsbygoogle {
                 display: block !important;
-                width: 100% !important;
-                min-width: 280px;
-                min-height: 90px;
+                width: 100%;
+                margin: 0 auto;
+            }
+            .vintage-ad-box--sidebar ins.adsbygoogle {
+                width: 300px;
+                max-width: 100%;
             }
             .vintage-ad-box ins.adsbygoogle[data-ad-status="unfilled"],
             .vintage-ad-box.ad-slot-unfilled ins.adsbygoogle {
                 display: none !important;
             }
+
+            /* Direct Brand Reach Fallback (ONLY visible after a hydrated slot comes back unfilled/blocked) */
             .ad-house-fallback {
                 display: none;
                 align-items: center;
                 justify-content: space-between;
                 flex-wrap: wrap;
                 gap: 1rem;
-                padding: 1rem 1.5rem;
-                background: linear-gradient(135deg, #171513 0%, #2A241F 100%);
+                padding: 1rem 1.4rem;
+                background: linear-gradient(135deg, #171513 0%, #26211C 100%);
                 color: #FAF7F2;
                 border: 2px solid #000000;
                 box-shadow: 4px 4px 0px #000000;
@@ -151,23 +212,20 @@ if (!function_exists('magazineafrique_enqueue_adsense_script')) {
             .vintage-ad-box.ad-slot-filled .ad-house-fallback {
                 display: none !important;
             }
-            [data-theme="dark"] .vintage-ad-box {
-                border-color: transparent;
-            }
             .ad-house-fallback-left {
-                flex: 1 1 300px;
+                flex: 1 1 260px;
             }
             .ad-house-fallback-kicker {
-                font-family: 'JetBrains Mono', monospace;
+                font-family: 'Geist Mono', 'JetBrains Mono', monospace;
                 font-size: 0.625rem;
                 font-weight: 800;
-                color: #D97706;
+                color: #FBBF24;
                 letter-spacing: 0.1em;
                 text-transform: uppercase;
                 margin-bottom: 0.2rem;
             }
             .ad-house-fallback-title {
-                font-family: 'Playfair Display', Georgia, serif;
+                font-family: 'Newsreader', 'Playfair Display', Georgia, serif;
                 font-size: 1.05rem;
                 font-weight: 700;
                 color: #FAF7F2;
@@ -182,24 +240,34 @@ if (!function_exists('magazineafrique_enqueue_adsense_script')) {
                 line-height: 1.4;
             }
             .ad-house-fallback-btn {
-                font-family: 'Plus Jakarta Sans', sans-serif;
-                font-size: 0.75rem;
+                font-family: 'Geist Mono', 'JetBrains Mono', monospace;
+                font-size: 0.72rem;
                 font-weight: 800;
                 text-transform: uppercase;
-                letter-spacing: 0.05em;
-                background-color: #B85D18;
-                color: #FAF7F2 !important;
-                padding: 0.55rem 1.1rem;
+                letter-spacing: 0.06em;
+                background-color: #D97706;
+                color: #0E0D0C !important;
+                padding: 0.55rem 1.05rem;
                 border: 2px solid #000000;
                 box-shadow: 3px 3px 0px #000000;
                 border-radius: 2px;
                 text-decoration: none !important;
                 white-space: nowrap;
-                transition: transform 0.15s ease;
+                transition: transform 0.15s ease, background-color 0.15s ease;
             }
             .ad-house-fallback-btn:hover {
-                background-color: #C25E00;
+                background-color: #FBBF24;
                 transform: translate(-1px, -1px);
+            }
+            .ad-house-fallback--sidebar {
+                padding: 1.25rem 1rem;
+                text-align: center;
+                flex-direction: column;
+            }
+            .ad-house-fallback--sidebar .ad-house-fallback-btn {
+                width: 100%;
+                text-align: center;
+                box-sizing: border-box;
             }
         </style>
         <?php
@@ -208,316 +276,211 @@ if (!function_exists('magazineafrique_enqueue_adsense_script')) {
 }
 
 /**
- * 1. Render Header Ad Slot (Slot: 4687046934 / Direct Brand Reach)
+ * Unified High-RPM Ad Unit Renderer (Direct Brand Reach priority + AdSense Slot 9866978622)
+ *
+ * @param array $args Configuration options for the placement.
+ * @return string Rendered HTML markup.
  */
-if (!function_exists('magazineafrique_render_ad_header')) {
-    function magazineafrique_render_ad_header() {
+if (!function_exists('magazineafrique_build_ad_unit')) {
+    function magazineafrique_build_ad_unit($args = array()) {
         if (!magazineafrique_should_display_ads()) {
-            return;
+            return '';
         }
 
-        // Check for active direct Brand Reach campaign in this 5-hour rotation shift
-        $direct_ad = function_exists('magazineafrique_get_active_brand_ad') ? magazineafrique_get_active_brand_ad('header_masthead', 'header') : false;
-        if ($direct_ad) {
-            ?>
-            <div class="vintage-ad-container header-ad-zone container-editorial">
-                <div class="vintage-ad-label">— CONTINENTAL BRAND REACH PARTNER —</div>
-                <div class="vintage-ad-box direct-brand-reach-box" style="max-width: 970px; padding: 0; background: transparent; border: 1px solid rgba(0,0,0,0.15);">
-                    <a href="<?php echo esc_url($direct_ad->destination_url); ?>" target="_blank" rel="sponsored noopener" class="direct-brand-ad-link" data-campaign-id="<?php echo esc_attr($direct_ad->id); ?>" style="display: block; width: 100%;">
-                        <img src="<?php echo esc_url($direct_ad->creative_url); ?>" alt="<?php echo esc_attr($direct_ad->brand_name); ?>" class="direct-brand-ad-img" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" />
-                    </a>
+        $defaults = array(
+            'placement'        => 'mid_home',
+            'container_class'  => 'container-editorial',
+            'box_variant'      => 'leaderboard', // leaderboard | in-article | sidebar
+            'ad_format'        => 'horizontal',  // horizontal | rectangle, horizontal | vertical, rectangle
+            'full_width_resp'  => 'true',
+            'hydration'        => 'lazy',        // eager | lazy
+            'direct_spot'      => '',
+            'direct_zone'      => '',
+            'sidebar_fallback' => false,
+        );
+        $cfg = wp_parse_args($args, $defaults);
+
+        // 1. Direct Brand Reach Partner campaign always takes top priority
+        if (!empty($cfg['direct_spot']) && function_exists('magazineafrique_get_active_brand_ad')) {
+            $direct_ad = magazineafrique_get_active_brand_ad($cfg['direct_spot'], $cfg['direct_zone']);
+            if ($direct_ad) {
+                $max_w = ($cfg['box_variant'] === 'sidebar') ? 'width: 300px; margin: 0 auto;' : 'max-width: 970px;';
+                ob_start();
+                ?>
+                <div class="vintage-ad-container <?php echo esc_attr($cfg['container_class']); ?>" data-ad-placement="<?php echo esc_attr($cfg['placement']); ?>">
+                    <div class="vintage-ad-label">— CONTINENTAL BRAND REACH PARTNER —</div>
+                    <div class="vintage-ad-box direct-brand-reach-box" style="<?php echo esc_attr($max_w); ?> padding: 0; background: transparent; border: 1px solid rgba(0,0,0,0.15);">
+                        <a href="<?php echo esc_url($direct_ad->destination_url); ?>" target="_blank" rel="sponsored noopener" class="direct-brand-ad-link" data-campaign-id="<?php echo esc_attr($direct_ad->id); ?>" style="display: block; width: 100%;">
+                            <img src="<?php echo esc_url($direct_ad->creative_url); ?>" alt="<?php echo esc_attr($direct_ad->brand_name); ?>" class="direct-brand-ad-img" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" />
+                        </a>
+                    </div>
                 </div>
-            </div>
-            <?php
-            return;
+                <?php
+                return ob_get_clean();
+            }
         }
+
+        // 2. Programmatic AdSense Display Unit (ca-pub-7175564788277515 / 9866978622)
+        $box_class = 'vintage-ad-box vintage-ad-box--' . sanitize_html_class($cfg['box_variant']);
+        ob_start();
         ?>
-        <div class="vintage-ad-container header-ad-zone container-editorial">
+        <aside class="vintage-ad-container <?php echo esc_attr($cfg['container_class']); ?>" aria-label="Advertisement" data-ad-placement="<?php echo esc_attr($cfg['placement']); ?>">
             <div class="vintage-ad-label">— ADVERTISEMENT —</div>
-            <div class="vintage-ad-box" style="min-height: 90px; max-width: 970px;">
+            <div class="<?php echo esc_attr($box_class); ?>" data-ad-hydration="<?php echo esc_attr($cfg['hydration']); ?>" data-ad-placement="<?php echo esc_attr($cfg['placement']); ?>">
                 <ins class="adsbygoogle"
                      style="display:block"
-                     data-ad-client="ca-pub-7175564788277515"
-                     data-ad-slot="4687046934"
-                     data-ad-format="auto"
-                     data-full-width-responsive="true"></ins>
-                <script>
-                     (adsbygoogle = window.adsbygoogle || []).push({});
-                </script>
-                <div class="ad-house-fallback">
-                    <div class="ad-house-fallback-left">
-                        <div class="ad-house-fallback-kicker">✦ Pan-African Brand Reach Inventory</div>
-                        <h4 class="ad-house-fallback-title">Reach 1.8M+ Continental Decision Makers &amp; Founders</h4>
-                        <p class="ad-house-fallback-desc">Promote your brand directly across our investigative dossiers and regional economic briefings.</p>
-                    </div>
+                     data-ad-client="<?php echo esc_attr(MAGAZINEAFRIQUE_ADSENSE_CLIENT); ?>"
+                     data-ad-slot="<?php echo esc_attr(MAGAZINEAFRIQUE_ADSENSE_SLOT); ?>"
+                     data-ad-format="<?php echo esc_attr($cfg['ad_format']); ?>"
+                     data-full-width-responsive="<?php echo esc_attr($cfg['full_width_resp']); ?>"></ins>
+                <?php if (!empty($cfg['sidebar_fallback'])) : ?>
+                <div class="ad-house-fallback ad-house-fallback--sidebar">
+                    <div class="ad-house-fallback-kicker">✦ Continental Brand Reach</div>
+                    <h4 class="ad-house-fallback-title">Reach 1.8M+ Decision Makers</h4>
+                    <p class="ad-house-fallback-desc">Premium sticky sidebar placement across all editorial desks.</p>
                     <a href="<?php echo esc_url(home_url('/advertise/')); ?>" class="ad-house-fallback-btn">
-                        Reserve Ad Space →
-                    </a>
-                </div>
-            </div>
-        </div>
-        <?php
-    }
-}
-
-/**
- * 2. Render In-Article Ad Slot 1 (Slot: 9866978622 / Direct Brand Reach)
- */
-if (!function_exists('magazineafrique_render_article_ad_1')) {
-    function magazineafrique_render_article_ad_1() {
-        if (!magazineafrique_should_display_ads()) {
-            return '';
-        }
-
-        // Check for active direct Brand Reach campaign in this 5-hour rotation shift (Zone: article_1)
-        $direct_ad = function_exists('magazineafrique_get_active_brand_ad') ? magazineafrique_get_active_brand_ad('in_article', 'article_1') : false;
-        if ($direct_ad) {
-            ob_start();
-            ?>
-            <div class="vintage-ad-container in-article-ad-1 my-6">
-                <div class="vintage-ad-label">— CONTINENTAL BRAND REACH PARTNER —</div>
-                <div class="vintage-ad-box direct-brand-reach-box" style="padding: 0; background: transparent; border: 1px solid rgba(0,0,0,0.15);">
-                    <a href="<?php echo esc_url($direct_ad->destination_url); ?>" target="_blank" rel="sponsored noopener" class="direct-brand-ad-link" data-campaign-id="<?php echo esc_attr($direct_ad->id); ?>" style="display: block; width: 100%;">
-                        <img src="<?php echo esc_url($direct_ad->creative_url); ?>" alt="<?php echo esc_attr($direct_ad->brand_name); ?>" class="direct-brand-ad-img" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" />
-                    </a>
-                </div>
-            </div>
-            <?php
-            return ob_get_clean();
-        }
-
-        ob_start();
-        ?>
-        <div class="vintage-ad-container in-article-ad-1 my-6">
-            <div class="vintage-ad-label">— ADVERTISEMENT —</div>
-            <div class="vintage-ad-box" style="min-height: 100px;">
-                <ins class="adsbygoogle magafrique-article-ad-slot-1"
-                     data-ad-client="ca-pub-7175564788277515"
-                     data-ad-slot="9866978622"></ins>
-                <script>
-                     (adsbygoogle = window.adsbygoogle || []).push({});
-                </script>
-                <div class="ad-house-fallback">
-                    <div class="ad-house-fallback-left">
-                        <div class="ad-house-fallback-kicker">✦ Pan-African Brand Reach Inventory</div>
-                        <h4 class="ad-house-fallback-title">Reach 1.8M+ Continental Decision Makers &amp; Founders</h4>
-                        <p class="ad-house-fallback-desc">Promote your brand directly across our investigative dossiers and regional economic briefings.</p>
-                    </div>
-                    <a href="<?php echo esc_url(home_url('/advertise/')); ?>" class="ad-house-fallback-btn">
-                        Reserve Ad Space →
-                    </a>
-                </div>
-            </div>
-        </div>
-        <?php
-        return ob_get_clean();
-    }
-}
-
-/**
- * 3. Render In-Article Ad Slot 2 (Slot: 3777306824 / Direct Brand Reach)
- */
-if (!function_exists('magazineafrique_render_article_ad_2')) {
-    function magazineafrique_render_article_ad_2() {
-        if (!magazineafrique_should_display_ads()) {
-            return '';
-        }
-
-        // Check for active direct Brand Reach campaign in this 5-hour rotation shift (Zone: article_2)
-        $direct_ad = function_exists('magazineafrique_get_active_brand_ad') ? magazineafrique_get_active_brand_ad('in_article', 'article_2') : false;
-        if ($direct_ad) {
-            ob_start();
-            ?>
-            <div class="vintage-ad-container in-article-ad-2 my-6">
-                <div class="vintage-ad-label">— CONTINENTAL BRAND REACH PARTNER —</div>
-                <div class="vintage-ad-box direct-brand-reach-box" style="padding: 0; background: transparent; border: 1px solid rgba(0,0,0,0.15);">
-                    <a href="<?php echo esc_url($direct_ad->destination_url); ?>" target="_blank" rel="sponsored noopener" class="direct-brand-ad-link" data-campaign-id="<?php echo esc_attr($direct_ad->id); ?>" style="display: block; width: 100%;">
-                        <img src="<?php echo esc_url($direct_ad->creative_url); ?>" alt="<?php echo esc_attr($direct_ad->brand_name); ?>" class="direct-brand-ad-img" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" />
-                    </a>
-                </div>
-            </div>
-            <?php
-            return ob_get_clean();
-        }
-
-        ob_start();
-        ?>
-        <div class="vintage-ad-container in-article-ad-2 my-6">
-            <div class="vintage-ad-label">— ADVERTISEMENT —</div>
-            <div class="vintage-ad-box" style="min-height: 120px; width: 100%; max-width: 728px;">
-                <ins class="adsbygoogle"
-                     style="display:block; text-align:center;"
-                     data-ad-layout="in-article"
-                     data-ad-format="fluid"
-                     data-ad-client="ca-pub-7175564788277515"
-                     data-ad-slot="3777306824"></ins>
-                <script>
-                     (adsbygoogle = window.adsbygoogle || []).push({});
-                </script>
-                <div class="ad-house-fallback">
-                    <div class="ad-house-fallback-left">
-                        <div class="ad-house-fallback-kicker">✦ Pan-African Brand Reach Inventory</div>
-                        <h4 class="ad-house-fallback-title">Reach 1.8M+ Continental Decision Makers &amp; Founders</h4>
-                        <p class="ad-house-fallback-desc">Promote your brand directly across our investigative dossiers and regional economic briefings.</p>
-                    </div>
-                    <a href="<?php echo esc_url(home_url('/advertise/')); ?>" class="ad-house-fallback-btn">
-                        Reserve Ad Space →
-                    </a>
-                </div>
-            </div>
-        </div>
-        <?php
-        return ob_get_clean();
-    }
-}
-
-/**
- * 4. Render Sidebar Ad Slot (Slot: 1854558906 / Direct Brand Reach)
- */
-if (!function_exists('magazineafrique_render_ad_sidebar')) {
-    function magazineafrique_render_ad_sidebar() {
-        if (!magazineafrique_should_display_ads()) {
-            return;
-        }
-
-        // Check for active direct Brand Reach campaign in this 5-hour rotation shift (Zone: sidebar)
-        $direct_ad = function_exists('magazineafrique_get_active_brand_ad') ? magazineafrique_get_active_brand_ad('sidebar', 'sidebar') : false;
-        if ($direct_ad) {
-            ?>
-            <div class="vintage-ad-container sidebar-ad-zone">
-                <div class="vintage-ad-label">— BRAND REACH PARTNER —</div>
-                <div class="vintage-ad-box direct-brand-reach-box" style="width: 300px; margin: 0 auto; padding: 0; background: transparent; border: 1px solid rgba(0,0,0,0.15);">
-                    <a href="<?php echo esc_url($direct_ad->destination_url); ?>" target="_blank" rel="sponsored noopener" class="direct-brand-ad-link" data-campaign-id="<?php echo esc_attr($direct_ad->id); ?>" style="display: block; width: 100%;">
-                        <img src="<?php echo esc_url($direct_ad->creative_url); ?>" alt="<?php echo esc_attr($direct_ad->brand_name); ?>" class="direct-brand-ad-img" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" />
-                    </a>
-                </div>
-            </div>
-            <?php
-            return;
-        }
-        ?>
-        <div class="vintage-ad-container sidebar-ad-zone">
-            <div class="vintage-ad-label">— ADVERTISEMENT —</div>
-            <div class="vintage-ad-box" style="min-height: 250px; width: 300px; margin: 0 auto;">
-                <ins class="adsbygoogle"
-                     style="display:inline-block;width:300px;height:250px"
-                     data-ad-client="ca-pub-7175564788277515"
-                     data-ad-slot="1854558906"></ins>
-                <script>
-                     (adsbygoogle = window.adsbygoogle || []).push({});
-                </script>
-                <div class="ad-house-fallback" style="padding: 1.25rem 1rem; text-align: center; flex-direction: column;">
-                    <div class="ad-house-fallback-kicker" style="font-size: 0.58rem;">✦ Continental Brand Reach</div>
-                    <h4 class="ad-house-fallback-title" style="font-size: 0.95rem; margin-bottom: 0.5rem;">Reach 1.8M+ Decision Makers</h4>
-                    <p class="ad-house-fallback-desc" style="font-size: 0.72rem; margin-bottom: 0.75rem;">Premium sidebar placement across all desks.</p>
-                    <a href="<?php echo esc_url(home_url('/advertise/')); ?>" class="ad-house-fallback-btn" style="width: 100%; text-align: center; box-sizing: border-box;">
                         Reserve Ad →
                     </a>
                 </div>
+                <?php else : ?>
+                <div class="ad-house-fallback">
+                    <div class="ad-house-fallback-left">
+                        <div class="ad-house-fallback-kicker">✦ Pan-African Brand Reach Inventory</div>
+                        <h4 class="ad-house-fallback-title">Reach 1.8M+ Continental Decision Makers &amp; Founders</h4>
+                        <p class="ad-house-fallback-desc">Promote your brand directly across our investigative dossiers and regional economic briefings.</p>
+                    </div>
+                    <a href="<?php echo esc_url(home_url('/advertise/')); ?>" class="ad-house-fallback-btn">
+                        Reserve Ad Space →
+                    </a>
+                </div>
+                <?php endif; ?>
             </div>
-        </div>
+        </aside>
         <?php
+        return ob_get_clean();
     }
 }
 
 /**
- * 5. Render Bottom Ad Slot (Slot: 1801863291 / Direct Brand Reach)
+ * 1. Top Desk Leaderboard (Archives, Categories, Tags, Search — NOT Homepage or Single Articles)
+ */
+if (!function_exists('magazineafrique_render_ad_header')) {
+    function magazineafrique_render_ad_header() {
+        echo magazineafrique_build_ad_unit(array(
+            'placement'       => 'header_leaderboard',
+            'container_class' => 'header-ad-zone container-editorial',
+            'box_variant'     => 'leaderboard',
+            'ad_format'       => 'horizontal',
+            'full_width_resp' => 'true',
+            'hydration'       => 'eager',
+            'direct_spot'     => 'header_masthead',
+            'direct_zone'     => 'header',
+        ));
+    }
+}
+
+/**
+ * 2. In-Article Prime Unit (After Paragraph 2 — Peak Attention & High CTR)
+ */
+if (!function_exists('magazineafrique_render_article_ad_1')) {
+    function magazineafrique_render_article_ad_1($hydration = 'eager') {
+        return magazineafrique_build_ad_unit(array(
+            'placement'       => 'in_article_primary',
+            'container_class' => 'in-article-ad-1 my-6',
+            'box_variant'     => 'in-article',
+            'ad_format'       => 'rectangle, horizontal',
+            'full_width_resp' => 'true',
+            'hydration'       => ($hydration === 'lazy') ? 'lazy' : 'eager',
+            'direct_spot'     => 'in_article',
+            'direct_zone'     => 'article_1',
+        ));
+    }
+}
+
+/**
+ * 3. In-Article Secondary Unit (Mid-Article & Deep Reads — Lazy Hydrated for High Viewability)
+ */
+if (!function_exists('magazineafrique_render_article_ad_2')) {
+    function magazineafrique_render_article_ad_2() {
+        return magazineafrique_build_ad_unit(array(
+            'placement'       => 'in_article_mid',
+            'container_class' => 'in-article-ad-2 my-6',
+            'box_variant'     => 'in-article',
+            'ad_format'       => 'rectangle, horizontal',
+            'full_width_resp' => 'true',
+            'hydration'       => 'lazy',
+            'direct_spot'     => 'in_article',
+            'direct_zone'     => 'article_2',
+        ));
+    }
+}
+
+/**
+ * 4. Sticky Desktop Sidebar Unit (300x600 Half-Page / 300x250 Rectangle — #1 Desktop RPM Slot)
+ */
+if (!function_exists('magazineafrique_render_ad_sidebar')) {
+    function magazineafrique_render_ad_sidebar() {
+        echo magazineafrique_build_ad_unit(array(
+            'placement'        => 'sidebar_sticky',
+            'container_class'  => 'sidebar-ad-zone',
+            'box_variant'      => 'sidebar',
+            'ad_format'        => 'vertical, rectangle',
+            'full_width_resp'  => 'false',
+            'hydration'        => 'eager',
+            'direct_spot'      => 'sidebar',
+            'direct_zone'      => 'sidebar',
+            'sidebar_fallback' => true,
+        ));
+    }
+}
+
+/**
+ * 5. Conclusion / Pre-Footer Leaderboard (Lazy Hydrated — Suppressed on Footer of Single Posts)
  */
 if (!function_exists('magazineafrique_render_ad_bottom')) {
-    function magazineafrique_render_ad_bottom() {
-        if (!magazineafrique_should_display_ads()) {
-            return;
-        }
-
-        // Check for active direct Brand Reach campaign in this 5-hour rotation shift (Zone: bottom)
-        $direct_ad = function_exists('magazineafrique_get_active_brand_ad') ? magazineafrique_get_active_brand_ad('bottom', 'bottom') : false;
-        if ($direct_ad) {
-            ?>
-            <div class="vintage-ad-container bottom-ad-zone container-editorial" style="margin-top: 2rem; margin-bottom: 2rem;">
-                <div class="vintage-ad-label">— CONTINENTAL BRAND REACH PARTNER —</div>
-                <div class="vintage-ad-box direct-brand-reach-box" style="max-width: 970px; padding: 0; background: transparent; border: 1px solid rgba(0,0,0,0.15);">
-                    <a href="<?php echo esc_url($direct_ad->destination_url); ?>" target="_blank" rel="sponsored noopener" class="direct-brand-ad-link" data-campaign-id="<?php echo esc_attr($direct_ad->id); ?>" style="display: block; width: 100%;">
-                        <img src="<?php echo esc_url($direct_ad->creative_url); ?>" alt="<?php echo esc_attr($direct_ad->brand_name); ?>" class="direct-brand-ad-img" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" />
-                    </a>
-                </div>
-            </div>
-            <?php
-            return;
-        }
-        ?>
-        <div class="vintage-ad-container bottom-ad-zone container-editorial" style="margin-top: 2rem; margin-bottom: 2rem;">
-            <div class="vintage-ad-label">— ADVERTISEMENT —</div>
-            <div class="vintage-ad-box" style="min-height: 90px; max-width: 970px;">
-                <ins class="adsbygoogle"
-                     style="display:block"
-                     data-ad-client="ca-pub-7175564788277515"
-                     data-ad-slot="1801863291"
-                     data-ad-format="auto"
-                     data-full-width-responsive="true"></ins>
-                <script>
-                     (adsbygoogle = window.adsbygoogle || []).push({});
-                </script>
-                <div class="ad-house-fallback">
-                    <div class="ad-house-fallback-left">
-                        <div class="ad-house-fallback-kicker">✦ Pan-African Brand Reach Inventory</div>
-                        <h4 class="ad-house-fallback-title">Reach 1.8M+ Continental Decision Makers &amp; Founders</h4>
-                        <p class="ad-house-fallback-desc">Promote your brand directly across our investigative dossiers and regional economic briefings.</p>
-                    </div>
-                    <a href="<?php echo esc_url(home_url('/advertise/')); ?>" class="ad-house-fallback-btn">
-                        Reserve Ad Space →
-                    </a>
-                </div>
-            </div>
-        </div>
-        <?php
+    function magazineafrique_render_ad_bottom($placement = 'bottom_leaderboard') {
+        echo magazineafrique_build_ad_unit(array(
+            'placement'       => sanitize_key($placement),
+            'container_class' => 'bottom-ad-zone container-editorial',
+            'box_variant'     => 'leaderboard',
+            'ad_format'       => 'horizontal',
+            'full_width_resp' => 'true',
+            'hydration'       => 'lazy',
+            'direct_spot'     => 'bottom',
+            'direct_zone'     => 'bottom',
+        ));
     }
 }
 
 /**
- * 6. Render Mid-Home Ad Slot (Responsive Leaderboard between Front Page Sections)
+ * 6. Mid-Home Editorial Leaderboard (Lazy Hydrated between Major Front Page Desks)
  */
 if (!function_exists('magazineafrique_render_ad_mid_home')) {
-    function magazineafrique_render_ad_mid_home() {
-        if (!magazineafrique_should_display_ads()) {
-            return;
-        }
-        ?>
-        <div class="vintage-ad-container mid-home-ad-zone container-editorial" style="margin-top: 2.5rem; margin-bottom: 2.5rem;">
-            <div class="vintage-ad-label">— ADVERTISEMENT —</div>
-            <div class="vintage-ad-box" style="min-height: 90px; max-width: 970px;">
-                <ins class="adsbygoogle"
-                     style="display:block"
-                     data-ad-client="ca-pub-7175564788277515"
-                     data-ad-slot="4687046934"
-                     data-ad-format="auto"
-                     data-full-width-responsive="true"></ins>
-                <script>
-                     (adsbygoogle = window.adsbygoogle || []).push({});
-                </script>
-                <div class="ad-house-fallback">
-                    <div class="ad-house-fallback-left">
-                        <div class="ad-house-fallback-kicker">✦ Pan-African Brand Reach Inventory</div>
-                        <h4 class="ad-house-fallback-title">Reach 1.8M+ Continental Decision Makers &amp; Founders</h4>
-                        <p class="ad-house-fallback-desc">Promote your brand directly across our investigative dossiers and regional economic briefings.</p>
-                    </div>
-                    <a href="<?php echo esc_url(home_url('/advertise/')); ?>" class="ad-house-fallback-btn">
-                        Reserve Ad Space →
-                    </a>
-                </div>
-            </div>
-        </div>
-        <?php
+    function magazineafrique_render_ad_mid_home($slot_index = 1) {
+        $zone_key = ($slot_index === 2) ? 'mid_home_lower' : 'mid_home_upper';
+        echo magazineafrique_build_ad_unit(array(
+            'placement'       => $zone_key,
+            'container_class' => 'mid-home-ad-zone container-editorial',
+            'box_variant'     => 'leaderboard',
+            'ad_format'       => 'horizontal',
+            'full_width_resp' => 'true',
+            'hydration'       => 'lazy',
+            'direct_spot'     => ($slot_index === 1) ? 'header_masthead' : '',
+            'direct_zone'     => $zone_key,
+        ));
     }
 }
 
 /**
- * Auto-inject and Mix In-Article Ads into single post content
- * Dynamic Multi-Ad Logic for All Lengths:
- * - Short articles (2-3 paragraphs): Injects 1 ad after paragraph 1 or 2.
- * - Medium articles (4-7 paragraphs): Injects 2 ads (after paragraph 2 and paragraph 5).
- * - Long articles (8-12 paragraphs): Injects 3 ads (after paragraph 2, paragraph 5, and paragraph 8).
- * - Very long investigations (> 12 paragraphs): Injects periodically every 3-4 paragraphs (paras 2, 6, 10, 14...).
- * - Alternates dynamically between Slot 9866978622 (Responsive Ad 1) and Slot 3777306824 (Fluid In-Article Ad 2).
+ * Smart High-RPM In-Article Ad Injector
+ * Disciplined, non-intrusive spacing with a strict MAX 3 cap:
+ * - < 3 body paragraphs:  0 in-article ads (Article Conclusion unit covers brief dispatches)
+ * - 3–6 body paragraphs:  1 ad  (after body paragraph 2 — eager)
+ * - 7–12 body paragraphs: 2 ads (after body paragraphs 2 & 6 — #2 lazy)
+ * - 13+ body paragraphs:  3 ads (after body paragraphs 2, 6 & 11 — #2 & #3 lazy)
+ *
+ * Skips empty paragraphs, image-only paragraphs, short subhead lines (<25 chars),
+ * blockquote interiors, and never injects immediately before the final paragraph.
  */
 if (!function_exists('magazineafrique_inject_in_article_ads')) {
     function magazineafrique_inject_in_article_ads($content) {
@@ -525,67 +488,107 @@ if (!function_exists('magazineafrique_inject_in_article_ads')) {
             return $content;
         }
 
-        // If post has paywall excerpt only and user is not paid/admin, don't inject inside preview
+        // Do not inject inside paywall preview excerpts
         if (function_exists('magazineafrique_is_premium_post') && magazineafrique_is_premium_post() &&
             (!function_exists('magazineafrique_user_has_active_subscription') || !magazineafrique_user_has_active_subscription())) {
             return $content;
         }
 
-        $paragraphs = explode('</p>', $content);
-        $total_paras = count($paragraphs);
-
-        if ($total_paras < 2) {
+        $chunks = explode('</p>', $content);
+        if (count($chunks) < 4) {
             return $content;
         }
 
-        $post_id = get_the_ID();
+        // Identify eligible meaningful body paragraph indices outside blockquotes/figures
+        $eligible = array();
+        $blockquote_depth = 0;
 
-        // Calculate target insertion paragraphs based on article length
-        $target_indices = array();
-        if ($total_paras <= 3) {
-            $target_indices[] = 1; // After para 2 (0-indexed: 1)
-        } elseif ($total_paras <= 7) {
-            $target_indices[] = 1; // After para 2
-            $target_indices[] = 4; // After para 5
-        } elseif ($total_paras <= 12) {
-            $target_indices[] = 1; // After para 2
-            $target_indices[] = 4; // After para 5
-            $target_indices[] = 7; // After para 8
+        foreach ($chunks as $idx => $chunk) {
+            // Last trailing chunk after final </p> is not a closed paragraph
+            if ($idx === count($chunks) - 1) {
+                break;
+            }
+
+            $bq_open  = substr_count(strtolower($chunk), '<blockquote');
+            $bq_close = substr_count(strtolower($chunk), '</blockquote>');
+            $blockquote_depth += ($bq_open - $bq_close);
+            if ($blockquote_depth < 0) {
+                $blockquote_depth = 0;
+            }
+            if ($blockquote_depth > 0) {
+                continue;
+            }
+
+            $plain = trim(wp_strip_all_tags($chunk));
+            $plain = html_entity_decode($plain, ENT_QUOTES, 'UTF-8');
+            $plain = trim(preg_replace('/\s+/u', ' ', $plain));
+
+            // Require at least 35 characters of real prose so we never inject right after captions/labels
+            if (mb_strlen($plain) >= 35) {
+                $eligible[] = $idx;
+            }
+        }
+
+        $eligible_count = count($eligible);
+        if ($eligible_count < 3) {
+            return $content;
+        }
+
+        // Determine insertion points (0-based positions within $eligible; never after the last eligible para)
+        $target_positions = array();
+        if ($eligible_count <= 6) {
+            $target_positions[] = 1; // After 2nd meaningful paragraph
+        } elseif ($eligible_count <= 12) {
+            $target_positions[] = 1; // After 2nd
+            $target_positions[] = 5; // After 6th
         } else {
-            // For long investigative reports (>12 paragraphs), inject every 4 paragraphs up to paragraph count - 2
-            for ($p = 1; $p < ($total_paras - 2); $p += 4) {
-                $target_indices[] = $p;
+            $target_positions[] = 1;  // After 2nd
+            $target_positions[] = 5;  // After 6th
+            $target_positions[] = 10; // After 11th (hard cap: 3 units max)
+        }
+
+        // Map to actual chunk indices while guaranteeing at least 1 paragraph remains after the last ad
+        $last_eligible_idx = $eligible[$eligible_count - 1];
+        $insert_map = array(); // chunk_index => ordinal (1, 2, 3)
+        $ordinal = 1;
+        foreach ($target_positions as $pos) {
+            if (isset($eligible[$pos]) && $eligible[$pos] < $last_eligible_idx) {
+                $insert_map[$eligible[$pos]] = $ordinal;
+                $ordinal++;
             }
         }
 
-        $injected = '';
-        $ad_counter = ($post_id % 2 === 0) ? 0 : 1;
+        if (empty($insert_map)) {
+            return $content;
+        }
 
-        foreach ($paragraphs as $index => $para) {
-            if (trim($para) === '') continue;
-            $injected .= $para . '</p>';
-
-            if (in_array($index, $target_indices, true)) {
-                // Alternate between Ad Slot 1 (Responsive Leaderboard/Box) and Ad Slot 2 (Fluid Native In-Article)
-                $current_ad = ($ad_counter % 2 === 0) 
-                    ? magazineafrique_render_article_ad_1() 
+        $output = '';
+        $last_idx = count($chunks) - 1;
+        foreach ($chunks as $idx => $chunk) {
+            if ($idx === $last_idx) {
+                $output .= $chunk;
+                continue;
+            }
+            $output .= $chunk . '</p>';
+            if (isset($insert_map[$idx])) {
+                $slot_num = $insert_map[$idx];
+                $output .= ($slot_num === 1)
+                    ? magazineafrique_render_article_ad_1('eager')
                     : magazineafrique_render_article_ad_2();
-                $injected .= $current_ad;
-                $ad_counter++;
             }
         }
 
-        return $injected;
+        return $output;
     }
     add_filter('the_content', 'magazineafrique_inject_in_article_ads', 20);
 }
 
 /**
- * Shortcode support for manual ad placement: [magazineafrique_ad type="article_1|article_2|sidebar|bottom"]
+ * Shortcode support for manual ad placement: [magazineafrique_ad type="article_1|article_2|sidebar|bottom|header"]
  */
 add_shortcode('magazineafrique_ad', function($atts) {
     $atts = shortcode_atts(array(
-        'type' => 'article_1'
+        'type' => 'article_1',
     ), $atts);
 
     switch ($atts['type']) {
@@ -605,22 +608,30 @@ add_shortcode('magazineafrique_ad', function($atts) {
             return ob_get_clean();
         case 'article_1':
         default:
-            return magazineafrique_render_article_ad_1();
+            return magazineafrique_render_article_ad_1('lazy');
     }
 });
 
 /**
- * Watch AdSense slots so the Brand Reach house fallback ONLY renders when a slot
- * is genuinely unfilled or blocked — never double-stacked beneath a live ad.
+ * Centralized Viewability-First Ad Hydration & Unfilled Fallback Engine
+ * - Hydrates eager slots immediately ONLY when visible (width >= 200px)
+ * - Lazy-hydrates below-the-fold slots via IntersectionObserver (rootMargin: 320px)
+ * - Prevents TagError on hidden responsive slots and prevents premature fallback cards
  */
-if (!function_exists('magazineafrique_ad_fallback_watcher')) {
-    function magazineafrique_ad_fallback_watcher() {
+if (!function_exists('magazineafrique_ad_hydration_engine')) {
+    function magazineafrique_ad_hydration_engine() {
         if (!magazineafrique_should_display_ads()) {
             return;
         }
         ?>
-        <script>
+        <script id="magazineafrique-ad-engine">
         (function () {
+            function isVisibleSlot(box) {
+                if (!box || box.offsetParent === null) return false;
+                var rect = box.getBoundingClientRect();
+                return rect.width >= 200;
+            }
+
             function evaluateAdSlot(box) {
                 var ins = box.querySelector('ins.adsbygoogle');
                 if (!ins) return;
@@ -637,52 +648,104 @@ if (!function_exists('magazineafrique_ad_fallback_watcher')) {
                 }
             }
 
-            function initAdWatcher() {
-                var boxes = document.querySelectorAll('.vintage-ad-box');
+            function hydrateSlot(box) {
+                if (!box || box.getAttribute('data-ma-ad-pushed') === '1') return true;
+                if (!isVisibleSlot(box)) return false;
+
+                var ins = box.querySelector('ins.adsbygoogle');
+                if (!ins) return true;
+
+                box.setAttribute('data-ma-ad-pushed', '1');
+
+                if (typeof MutationObserver !== 'undefined') {
+                    var mo = new MutationObserver(function () {
+                        evaluateAdSlot(box);
+                    });
+                    mo.observe(ins, {
+                        attributes: true,
+                        attributeFilter: ['data-ad-status', 'data-adsbygoogle-status', 'style'],
+                        childList: true,
+                        subtree: true
+                    });
+                }
+
+                try {
+                    (window.adsbygoogle = window.adsbygoogle || []).push({});
+                } catch (err) {
+                    box.classList.add('ad-slot-unfilled');
+                }
+
+                // Evaluate 3.5s AFTER this specific slot was pushed so lazy slots never flash fallback early
+                setTimeout(function () {
+                    evaluateAdSlot(box);
+                    if (!box.classList.contains('ad-slot-filled')) {
+                        var hasIframe = !!ins.querySelector('iframe');
+                        if (!hasIframe && ins.offsetHeight < 30) {
+                            box.classList.add('ad-slot-unfilled');
+                        }
+                    }
+                }, 3500);
+
+                return true;
+            }
+
+            function initAdEngine() {
+                var boxes = Array.prototype.slice.call(document.querySelectorAll('.vintage-ad-box[data-ad-hydration]'));
                 if (!boxes.length) return;
 
-                boxes.forEach(function (box) {
-                    var ins = box.querySelector('ins.adsbygoogle');
-                    if (!ins) return;
+                var lazyObserver = null;
+                if (typeof IntersectionObserver !== 'undefined') {
+                    lazyObserver = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                            if (entry.isIntersecting) {
+                                var target = entry.target;
+                                if (hydrateSlot(target)) {
+                                    lazyObserver.unobserve(target);
+                                }
+                            }
+                        });
+                    }, {
+                        rootMargin: '320px 0px 320px 0px',
+                        threshold: 0.01
+                    });
+                }
 
-                    if (typeof MutationObserver !== 'undefined') {
-                        var observer = new MutationObserver(function () {
-                            evaluateAdSlot(box);
-                        });
-                        observer.observe(ins, {
-                            attributes: true,
-                            attributeFilter: ['data-ad-status', 'data-adsbygoogle-status', 'style'],
-                            childList: true,
-                            subtree: true
-                        });
+                boxes.forEach(function (box) {
+                    var mode = box.getAttribute('data-ad-hydration');
+                    if (mode === 'eager') {
+                        hydrateSlot(box);
+                    } else if (lazyObserver) {
+                        lazyObserver.observe(box);
+                    } else {
+                        hydrateSlot(box);
                     }
-                    evaluateAdSlot(box);
                 });
 
-                // Final check after 3.2s: if AdSense was blocked or stayed empty, show Brand Reach fallback
-                setTimeout(function () {
-                    boxes.forEach(function (box) {
-                        var ins = box.querySelector('ins.adsbygoogle');
-                        if (!ins) return;
-                        evaluateAdSlot(box);
-                        if (!box.classList.contains('ad-slot-filled')) {
-                            var hasIframe = !!ins.querySelector('iframe');
-                            if (!hasIframe && ins.offsetHeight < 30) {
-                                box.classList.add('ad-slot-unfilled');
+                // Re-check previously hidden responsive slots on orientation change / resize
+                var resizeTimer = null;
+                window.addEventListener('resize', function () {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(function () {
+                        boxes.forEach(function (box) {
+                            if (box.getAttribute('data-ma-ad-pushed') === '1') return;
+                            if (box.getAttribute('data-ad-hydration') === 'eager') {
+                                hydrateSlot(box);
+                            } else if (lazyObserver && isVisibleSlot(box)) {
+                                lazyObserver.observe(box);
                             }
-                        }
-                    });
-                }, 3200);
+                        });
+                    }, 250);
+                }, { passive: true });
             }
 
             if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initAdWatcher);
+                document.addEventListener('DOMContentLoaded', initAdEngine);
             } else {
-                initAdWatcher();
+                initAdEngine();
             }
         })();
         </script>
         <?php
     }
-    add_action('wp_footer', 'magazineafrique_ad_fallback_watcher', 95);
+    add_action('wp_footer', 'magazineafrique_ad_hydration_engine', 95);
 }

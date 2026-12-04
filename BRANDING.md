@@ -1,6 +1,6 @@
 # Magazine Afrique — Design System & Brand Guidelines
 > **Living Specification & Single Source of Truth**  
-> *Version: 1.9.20 · Last Updated: 2026-12-04*  
+> *Version: 1.9.21 · Last Updated: 2026-12-04*  
 > *Applies to: User Frontend (Desktop & Mobile) and WordPress Admin Console (ArtCraft)*
 
 ---
@@ -264,14 +264,17 @@ To keep the mobile homepage crisp without native horizontal scrollbars:
 
 ## 7. Monetization Engine & Strategic Ad Inventory
 
-### 7.1 Client & Slot Inventory
+### 7.1 High-RPM Manual Display Architecture (Auto Ads Off)
 - **Publisher Client:** `ca-pub-7175564788277515`
-- **Slot 1: Header Leaderboard:** `4687046934` (Responsive, below nav bar)
-- **Slot 2: In-Article Ad 1:** `9866978622` (Injected after paragraph 2)
-- **Slot 3: In-Article Ad 2:** `3777306824` (Fluid native, injected after paragraph 5)
-- **Slot 4: Sidebar Ad:** `1854558906` (300x250)
-- **Slot 5: Mid-Home Leaderboard:** `4687046934` (Between hero and desks)
-- **Slot 6: End-of-Article / Above Footer:** `1801863291` (Horizontal responsive)
+- **Unified Responsive Display Unit:** `9866978622` (multi-size programmatic auction across `970×250`, `728×90`, `336×280`, `300×600`, and `300×250` via format hints + `data-full-width-responsive="true"`).
+- **Single Script Loader:** `adsbygoogle.js` loads once via `inc/ads.php` (duplicate hardcoded tag removed from `header.php`) and never loads on utility/auth/checkout/404 pages or for paying Club Prestige subscribers.
+- **Viewability-First Lazy Hydration:** Above-the-fold / desktop sticky slots fire eagerly; all mid-page, in-article, and pre-footer slots hydrate via `IntersectionObserver` (`rootMargin: '320px 0px'`) and skip hidden responsive containers (`offsetParent === null` or width `< 200px`) to keep Active View viewability `>75%` and attract top-tier CPM bids.
+- **Disciplined Page Density (Zero Over-Population):**
+  - **Homepage (`front-page.php`):** Zero above-the-fold ads; 2 lazy mid-home leaderboards (post-Hero + post-Sports) + 1 lazy pre-footer leaderboard (**3 total across 14 sections**).
+  - **Single Articles (`single.php`):** Zero above-headline clutter; 1 sticky desktop sidebar unit (`vertical, rectangle` — hidden on `<1024px`), **max 3** smartly spaced in-article rectangles (Para 2, Para 6 if `>=7` paras, Para 11 if `>=13` paras — never adjacent to headings or final paragraph), and 1 lazy conclusion unit before Related Dossiers (footer bottom ad suppressed on `single.php` to prevent back-to-back stacking).
+  - **Archives & Desks (`archive.php`, `index.php`):** 1 top desk leaderboard + 1 lazy pre-footer leaderboard (**2 total**).
+  - **Utility / Conversion Pages (`/subscribe/`, `/advertise/`, `/onboarding/`, `/profile/`, `/notifications/`, `/contact/`, 404):** **0 ads**.
+- **Direct Brand Reach Priority & Unfilled Fallback:** Active direct Brand Reach campaigns automatically take precedence over AdSense; the Brand Reach house fallback card only appears if a hydrated AdSense unit returns `unfilled` or is blocked.
 
 ### 7.2 Administrator Live Ad Auditing Rule
 - `magazineafrique_should_display_ads()` **must always return `true` for administrators and editors** (`current_user_can('edit_posts')`), allowing staff to audit and test live ad inventory at all times.
