@@ -1,6 +1,6 @@
 # Magazine Afrique — Design System & Brand Guidelines
 > **Living Specification & Single Source of Truth**  
-> *Version: 1.9.23 · Last Updated: 2026-12-04*  
+> *Version: 1.9.24 · Last Updated: 2026-12-04*  
 > *Applies to: User Frontend (Desktop & Mobile) and WordPress Admin Console (ArtCraft)*
 
 ---
@@ -197,7 +197,7 @@ Featured images on single articles and landing pages must **never overflow horiz
 - Prompts two clean one-tap actions inside a Tactile Box UI modal: **Install PWA App** (native `beforeinstallprompt` or inline iOS/browser guidance) and **Turn On Location** (`navigator.geolocation` for regional bourses and bureau alerts).
 - Dismissing sets a **7-day cooldown** (`magafrique_welcome_dismissed_at`), and it **never renders inside an installed PWA app** (`display-mode: standalone/fullscreen/minimal-ui`, `navigator.standalone`, or `android-app://`).
 - **Standalone-Only Splashscreen:** `#magafrique-splashscreen` is hidden (`display: none`) on normal browser visits and only displays inside `@media (display-mode: standalone)` installed app launches.
-- **Core Web Vitals & Edge Caching (`functions.php`, `header.php`, `inc/onboarding-profile.php`, Cloudflare):** PHP sessions are scoped strictly to interactive/AJAX routes (zero `PHPSESSID` / `no-store` on public reads), Google Translate loads on-demand, Google Fonts & secondary plugin CSS load non-blocking, frontend scripts are deferred, LCP hero images preload with `fetchpriority="high"` + mobile-tight `sizes`, minified `.min.css`/`.min.js` bundles are served automatically, and Cloudflare Early Hints, 0-RTT, Speed Brain, and anonymous HTML/static Cache Rules are active on the edge.
+- **Core Web Vitals & Edge Caching (`functions.php`, `header.php`, `inc/onboarding-profile.php`, `inc/ads.php`, `cookie-consent.js`, Cloudflare):** PHP sessions are scoped strictly to interactive/AJAX routes (zero `PHPSESSID` / `no-store` on public reads), Google Translate loads on-demand, Cookie Consent & Breaking Push banners are engagement-gated (zero mobile LCP hijack), Critical Above-the-Fold CSS is inlined while `main.min.css` & `theme-style.min.css` load non-blocking with preload, AdSense script hydrates post-LCP, frontend scripts are deferred & minified (`.min.js`), LCP hero images preload with `fetchpriority="high"` + mobile-tight `sizes`, and Cloudflare Early Hints, 0-RTT, Speed Brain, and anonymous HTML/static Cache Rules are active on the edge.
 
 ### 4.8 Seasonal Masthead Ornament (Christmas Santa Cap)
 - Controlled by `MAGAZINEAFRIQUE_XMAS_CAP` (`true` during the holiday season, filterable via `magazineafrique_show_xmas_cap`) and rendered by `magazineafrique_render_logo_xmas_cap($context)` inside `.ma-logo-stage` across the Header Masthead (`header.php`), Broadsheet Index Drawer (`header.php`), and Footer Masthead (`footer.php`).

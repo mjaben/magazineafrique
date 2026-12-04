@@ -33,9 +33,9 @@ if (!function_exists('magazineafrique_render_newsletter_card')) {
                     <?php echo esc_html($title); ?>
                 </h3>
 
-                <p class="newsletter-card-subtitle">
+                <div class="newsletter-card-subtitle">
                     <?php echo esc_html($subtitle); ?>
-                </p>
+                </div>
 
                 <form class="magazine-newsletter-form newsletter-card-form">
                     <div class="newsletter-form-row">
@@ -57,7 +57,9 @@ if (!function_exists('magazineafrique_render_newsletter_card')) {
 }
 
 /**
- * Automatically inject newsletter block into articles
+ * Automatically inject newsletter block into articles (top-level body paragraphs only)
+ * Runs at priority 25 (AFTER in-article ads at priority 20) and inserts cleanly after
+ * top-level paragraph #4 so it NEVER collides with ads (para 2 / para 6) or nests inside containers.
  */
 if (!function_exists('magazineafrique_inject_in_article_newsletter')) {
     function magazineafrique_inject_in_article_newsletter($content) {
@@ -65,27 +67,57 @@ if (!function_exists('magazineafrique_inject_in_article_newsletter')) {
             return $content;
         }
 
-        $paragraphs = explode('</p>', $content);
-        if (count($paragraphs) < 7) {
+        $chunks = explode('</p>', $content);
+        if (count($chunks) < 7) {
             return $content;
         }
 
-        $newsletter_html = magazineafrique_render_newsletter_card();
-        $new_content = '';
+        // Track top-level body paragraphs (skip paragraphs nested inside divs, ads, blockquotes, forms, etc.)
+        $eligible = array();
+        $nest_depth = 0;
+        $last_idx = count($chunks) - 1;
 
-        foreach ($paragraphs as $index => $paragraph) {
-            if (trim($paragraph)) {
-                $new_content .= $paragraph . '</p>';
+        foreach ($chunks as $idx => $chunk) {
+            if ($idx === $last_idx) {
+                break;
             }
+            $opens  = preg_match_all('/<(div|aside|form|blockquote|section|figure|table|details)\b[^>]*>/i', $chunk);
+            $closes = preg_match_all('/<\/(div|aside|form|blockquote|section|figure|table|details)>/i', $chunk);
+            $nest_depth += ($opens - $closes);
+            if ($nest_depth < 0) {
+                $nest_depth = 0;
+            }
+            if ($nest_depth > 0) {
+                continue;
+            }
+            $plain = trim(wp_strip_all_tags($chunk));
+            if (mb_strlen($plain) >= 30) {
+                $eligible[] = $idx;
+            }
+        }
 
-            if ($index === 5) {
+        if (count($eligible) < 6 || !isset($eligible[3])) {
+            return $content;
+        }
+
+        $target_chunk_idx = $eligible[3]; // After 4th top-level body paragraph (cleanly between Ad #1 and Ad #2)
+        $newsletter_html  = magazineafrique_render_newsletter_card();
+        $new_content      = '';
+
+        foreach ($chunks as $idx => $chunk) {
+            if ($idx === $last_idx) {
+                $new_content .= $chunk;
+                continue;
+            }
+            $new_content .= $chunk . '</p>';
+            if ($idx === $target_chunk_idx) {
                 $new_content .= $newsletter_html;
             }
         }
 
         return $new_content;
     }
-    add_filter('the_content', 'magazineafrique_inject_in_article_newsletter', 15);
+    add_filter('the_content', 'magazineafrique_inject_in_article_newsletter', 25);
 }
 
 /**

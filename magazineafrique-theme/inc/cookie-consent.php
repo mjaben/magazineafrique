@@ -126,11 +126,12 @@ add_action('wp_ajax_nopriv_magazineafrique_save_cookie_consent', 'magazineafriqu
  * 3. Enqueue Cookie Consent Assets
  */
 function magazineafrique_enqueue_cookie_consent_scripts() {
+    $cc_rel = file_exists(get_theme_file_path('/assets/js/cookie-consent.min.js')) ? '/assets/js/cookie-consent.min.js' : '/assets/js/cookie-consent.js';
     wp_enqueue_script(
         'magazineafrique-cookie-consent',
-        get_template_directory_uri() . '/assets/js/cookie-consent.js',
+        get_theme_file_uri($cc_rel),
         array(),
-        defined('MAGAZINEAFRIQUE_VERSION') ? MAGAZINEAFRIQUE_VERSION : '1.8.0',
+        defined('MAGAZINEAFRIQUE_VERSION') ? MAGAZINEAFRIQUE_VERSION : '1.9.24',
         true
     );
 

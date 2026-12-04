@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('MAGAZINEAFRIQUE_VERSION')) {
-    define('MAGAZINEAFRIQUE_VERSION', '1.9.23');
+    define('MAGAZINEAFRIQUE_VERSION', '1.9.24');
 }
 
 if (!defined('MAGAZINEAFRIQUE_XMAS_CAP')) {
@@ -243,6 +243,72 @@ if (!function_exists('magazineafrique_preload_lcp_hero_image')) {
     add_action('wp_head', 'magazineafrique_preload_lcp_hero_image', 2);
 }
 
+/**
+ * Inline Minimal Critical Above-the-Fold CSS so Homepage, Single Posts & Archives
+ * achieve instant FCP/LCP with zero FOUC and near-zero CLS while full CSS loads async.
+ */
+if (!function_exists('magazineafrique_inline_critical_css')) {
+    function magazineafrique_inline_critical_css() {
+        if (is_admin() || !(is_front_page() || is_singular('post') || is_archive() || is_home())) {
+            return;
+        }
+        ?>
+<style id="magazineafrique-critical-css">
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#FAF8F5;color:#171513;font-family:'Newsreader',Georgia,serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+[data-theme="dark"],[data-theme="dark"] body{background:#0E0C0B;color:#FAF7F2}
+img{max-width:100%;height:auto}
+.hidden,.magafrique-splashscreen,.minimal-drawer-overlay,#magafrique-welcome-modal,#magafrique-push-banner,#magazineafrique-cookie-banner{display:none}
+@media(display-mode:standalone){.magafrique-splashscreen{display:flex;position:fixed;inset:0;background:#171513;z-index:100000;align-items:center;justify-content:center}}
+.container-editorial{width:100%;max-width:1280px;margin:0 auto;padding:0 1rem}
+@media(min-width:768px){.container-editorial{padding:0 1.5rem}}
+.site-masthead{background:#F6F1E8;border-bottom:2px solid #231F1D;position:sticky;top:0;z-index:40;width:100%;overflow-x:clip}
+[data-theme="dark"] .site-masthead{background:#13110F;border-bottom-color:rgba(255,255,255,.16)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;height:64px;gap:.5rem}
+@media(min-width:768px){.header-inner{height:76px}}
+.header-left-cluster,.header-right-actions{display:flex;align-items:center;gap:.5rem}
+.header-lang-pills{display:none}
+@media(min-width:992px){.header-lang-pills{display:flex;align-items:center;gap:.35rem}}
+.vintage-menu-btn{background:#FAF8F5;border:1.5px solid #231F1D;padding:4px 8px;font:700 .7rem/1 'JetBrains Mono',monospace;cursor:pointer;color:#171513}
+[data-theme="dark"] .vintage-menu-btn{background:#171513;border-color:rgba(255,255,255,.25);color:#FAF7F2}
+.brand-logo-wrap,.brand-nameplate-link{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.ma-logo-stage{position:relative;display:inline-flex;align-items:center;line-height:0}
+.brand-logo-img{height:48px;width:auto;max-width:260px;object-fit:contain;display:block}
+@media(max-width:640px){.brand-logo-img{height:36px;max-width:190px}}
+@media(max-width:480px){.brand-logo-img{height:25px;max-width:115px}.header-right-actions #search-toggle{display:none}}
+.logo-dark{display:none!important}.logo-light{display:block!important}
+[data-theme="dark"] .logo-light{display:none!important}[data-theme="dark"] .logo-dark{display:block!important}
+.ma-logo-xmas-cap{position:absolute;left:.4%;top:11.5%;width:17.5%;aspect-ratio:88/60;pointer-events:none;z-index:3;transform-origin:35% 78%;transform:rotate(-6deg)}
+.ma-logo-xmas-cap svg{display:block;width:100%;height:100%}
+.theme-toggle-btn,.header-action-icon-btn,.search-text-btn{background:none;border:none;color:inherit;padding:4px;display:inline-flex;align-items:center;cursor:pointer}
+.theme-icon-sun{display:none}[data-theme="dark"] .theme-icon-moon{display:none}[data-theme="dark"] .theme-icon-sun{display:block}
+.header-subscribe-pill{background:#B45309;color:#FAF7F2;padding:5px 10px;border-radius:3px;font:700 .72rem/1 'Plus Jakarta Sans',sans-serif;text-decoration:none}
+.masthead-dateline-strip,.primary-nav-strip{border-top:1px solid rgba(35,31,29,.14);font-family:'JetBrains Mono',monospace;font-size:.68rem}
+[data-theme="dark"] .masthead-dateline-strip,[data-theme="dark"] .primary-nav-strip{border-top-color:rgba(255,255,255,.1)}
+.viewport-hero-section{margin:.75rem 0 1.75rem}
+.viewport-hero-grid{display:grid;grid-template-columns:1fr;gap:1.75rem;align-items:stretch}
+@media(min-width:992px){.viewport-hero-grid{grid-template-columns:1.55fr 1fr;gap:2.25rem}}
+@media(max-width:768px){.viewport-hero-grid{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:.85rem;scrollbar-width:none}.viewport-hero-grid>*{flex:0 0 92%;width:92%;max-width:92%}}
+.hero-lead-card,.hero-telegraph-col{display:flex;flex-direction:column;height:100%}
+.hero-kicker-cluster{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;font:700 .68rem/1.2 'JetBrains Mono',monospace;text-transform:uppercase;color:#B45309}
+.hero-lead-headline{font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.55rem,2.2vw,2.15rem);font-weight:900;line-height:1.25;margin:.35rem 0 .45rem}
+.hero-lead-headline a{color:inherit;text-decoration:none}
+.hero-lead-deck{font-style:italic;font-size:.95rem;line-height:1.45;color:#575149;margin:0 0 .65rem}
+[data-theme="dark"] .hero-lead-deck{color:#D6CEC3}
+.hero-lead-figure{margin:0 0 .65rem;display:flex;flex:1 1 auto;min-height:200px}
+.hero-lead-img-wrap{display:block;width:100%;aspect-ratio:16/9;max-height:335px;overflow:hidden;border-radius:4px;background:#231F1D}
+.hero-lead-img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.hero-lead-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(35,31,29,.14);padding-top:.55rem;font:600 .75rem 'JetBrains Mono',monospace}
+.hero-lead-cta{color:#B45309;text-decoration:none}[data-theme="dark"] .hero-lead-cta{color:#FBBF24}
+.article-title-main{font-family:'Newsreader','Playfair Display',Georgia,serif;font-weight:700;font-size:clamp(1.85rem,4.5vw,3rem);line-height:1.15;margin:.5rem 0 .75rem}
+.vintage-featured-image-box{margin:1.25rem 0}
+.vintage-framed-img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover}
+</style>
+        <?php
+    }
+    add_action('wp_head', 'magazineafrique_inline_critical_css', 3);
+}
+
 if (!function_exists('magazineafrique_perf_disable_bloat')) {
     function magazineafrique_perf_disable_bloat() {
         remove_action('wp_head', 'print_emoji_detection_script', 7);
@@ -289,11 +355,18 @@ add_filter('style_loader_tag', function($html, $handle, $href, $media) {
         return $html;
     }
     $async_handles = array('mc4wp-form-basic');
-    if (is_front_page() || is_archive() || is_home()) {
+    $is_critical_page = is_front_page() || is_singular('post') || is_archive() || is_home();
+    if ($is_critical_page) {
+        $async_handles[] = 'magazineafrique-main';
+        $async_handles[] = 'magazineafrique-style';
         $async_handles[] = 'wp-block-library';
     }
     if (in_array($handle, $async_handles, true)) {
-        return '<link rel="stylesheet" id="' . esc_attr($handle) . '-css" href="' . esc_url($href) . '" media="print" onload="this.media=\'all\'">'
+        $preload = in_array($handle, array('magazineafrique-main', 'magazineafrique-style'), true)
+            ? '<link rel="preload" as="style" href="' . esc_url($href) . '">' . "\n"
+            : '';
+        return $preload
+            . '<link rel="stylesheet" id="' . esc_attr($handle) . '-css" href="' . esc_url($href) . '" media="print" onload="this.media=\'all\'">'
             . '<noscript><link rel="stylesheet" href="' . esc_url($href) . '"></noscript>' . "\n";
     }
     return $html;

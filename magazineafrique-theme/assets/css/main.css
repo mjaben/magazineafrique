@@ -13217,7 +13217,25 @@ body {
 .newsletter-form-row .newsletter-input {
   flex: 1 1 220px;
   min-width: 0;
+  height: 46px;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  border-radius: 3px;
+  border: 1.5px solid #231F1D;
+  background: #FFFFFF;
+  color: #171513;
   box-sizing: border-box;
+}
+
+[data-theme="dark"] .newsletter-form-row .newsletter-input {
+  background: #11100F !important;
+  color: #FAF7F2 !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+[data-theme="dark"] .newsletter-form-row .newsletter-input::placeholder {
+  color: #8E857A !important;
 }
 
 .btn-newsletter-submit {
@@ -13295,10 +13313,18 @@ body {
 @media (max-width: 520px) {
   .newsletter-form-row {
     flex-direction: column;
+    align-items: stretch;
+  }
+
+  .newsletter-form-row .newsletter-input {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: 46px !important;
   }
 
   .btn-newsletter-submit {
     width: 100%;
+    height: 46px !important;
   }
 }
 

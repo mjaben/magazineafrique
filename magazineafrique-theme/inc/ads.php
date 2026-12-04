@@ -95,7 +95,6 @@ if (!function_exists('magazineafrique_enqueue_adsense_script')) {
             return;
         }
         ?>
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<?php echo esc_attr(MAGAZINEAFRIQUE_ADSENSE_CLIENT); ?>" crossorigin="anonymous"></script>
         <style id="magazineafrique-ads-css">
             /* Calm Broadsheet Ad Framing (Zero CLS & Invalid-Click Safe Breathing Room) */
             .vintage-ad-container {
@@ -499,9 +498,9 @@ if (!function_exists('magazineafrique_inject_in_article_ads')) {
             return $content;
         }
 
-        // Identify eligible meaningful body paragraph indices outside blockquotes/figures
+        // Identify eligible TOP-LEVEL meaningful body paragraph indices (never inside divs, forms, newsletter cards, blockquotes, tables, figures, or sections)
         $eligible = array();
-        $blockquote_depth = 0;
+        $nest_depth = 0;
 
         foreach ($chunks as $idx => $chunk) {
             // Last trailing chunk after final </p> is not a closed paragraph
@@ -509,13 +508,13 @@ if (!function_exists('magazineafrique_inject_in_article_ads')) {
                 break;
             }
 
-            $bq_open  = substr_count(strtolower($chunk), '<blockquote');
-            $bq_close = substr_count(strtolower($chunk), '</blockquote>');
-            $blockquote_depth += ($bq_open - $bq_close);
-            if ($blockquote_depth < 0) {
-                $blockquote_depth = 0;
+            $opens  = preg_match_all('/<(div|aside|form|blockquote|section|figure|table|details)\b[^>]*>/i', $chunk);
+            $closes = preg_match_all('/<\/(div|aside|form|blockquote|section|figure|table|details)>/i', $chunk);
+            $nest_depth += ($opens - $closes);
+            if ($nest_depth < 0) {
+                $nest_depth = 0;
             }
-            if ($blockquote_depth > 0) {
+            if ($nest_depth > 0) {
                 continue;
             }
 
@@ -626,6 +625,22 @@ if (!function_exists('magazineafrique_ad_hydration_engine')) {
         ?>
         <script id="magazineafrique-ad-engine">
         (function () {
+            var adsenseSrc = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<?php echo esc_js(MAGAZINEAFRIQUE_ADSENSE_CLIENT); ?>';
+            var adsenseRequested = false;
+
+            function ensureAdsenseScript() {
+                if (adsenseRequested || document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]')) {
+                    adsenseRequested = true;
+                    return;
+                }
+                adsenseRequested = true;
+                var s = document.createElement('script');
+                s.async = true;
+                s.src = adsenseSrc;
+                s.crossOrigin = 'anonymous';
+                document.head.appendChild(s);
+            }
+
             function isVisibleSlot(box) {
                 if (!box || box.offsetParent === null) return false;
                 var rect = box.getBoundingClientRect();
@@ -656,6 +671,7 @@ if (!function_exists('magazineafrique_ad_hydration_engine')) {
                 if (!ins) return true;
 
                 box.setAttribute('data-ma-ad-pushed', '1');
+                ensureAdsenseScript();
 
                 if (typeof MutationObserver !== 'undefined') {
                     var mo = new MutationObserver(function () {
@@ -713,11 +729,12 @@ if (!function_exists('magazineafrique_ad_hydration_engine')) {
                 boxes.forEach(function (box) {
                     var mode = box.getAttribute('data-ad-hydration');
                     if (mode === 'eager') {
-                        hydrateSlot(box);
+                        // Give LCP hero image a short 650ms bandwidth head start on Slow 4G before fetching AdSense
+                        setTimeout(function () { hydrateSlot(box); }, 650);
                     } else if (lazyObserver) {
                         lazyObserver.observe(box);
                     } else {
-                        hydrateSlot(box);
+                        setTimeout(function () { hydrateSlot(box); }, 650);
                     }
                 });
 

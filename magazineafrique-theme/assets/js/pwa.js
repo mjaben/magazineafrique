@@ -237,16 +237,30 @@
       return;
     }
 
-    // Display push alert banner after 2.5s delay (defer if first-time Welcome Modal is open)
-    setTimeout(() => {
+    // Display push alert banner ONLY after meaningful scroll engagement (or 16s post-load idle)
+    // Never overlaps Welcome Modal or Cookie Consent banner and never hijacks initial LCP/Speed Index
+    let pushBannerShown = false;
+    function revealPushBanner() {
+      if (pushBannerShown) return;
       const welcomeEl = document.getElementById('magafrique-welcome-modal');
-      if (welcomeEl && !welcomeEl.classList.contains('hidden')) {
-        return;
-      }
+      const cookieEl = document.getElementById('magazineafrique-cookie-banner');
+      if (welcomeEl && !welcomeEl.classList.contains('hidden')) return;
+      if (cookieEl && cookieEl.classList.contains('is-visible')) return;
       if (pushBanner && Notification.permission !== 'granted') {
+        pushBannerShown = true;
+        window.removeEventListener('scroll', onPushScroll);
         pushBanner.classList.remove('hidden');
       }
-    }, 2500);
+    }
+    function onPushScroll() {
+      if ((window.scrollY || window.pageYOffset || 0) >= 320) {
+        setTimeout(revealPushBanner, 500);
+      }
+    }
+    window.addEventListener('scroll', onPushScroll, { passive: true });
+    window.addEventListener('load', () => {
+      setTimeout(revealPushBanner, 16000);
+    }, { once: true });
   }
 
   // Handle Push Permission Request & Register Real PushManager Endpoint (iOS & Android)

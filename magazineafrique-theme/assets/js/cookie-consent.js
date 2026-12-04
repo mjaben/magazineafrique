@@ -98,11 +98,34 @@
         window.dispatchEvent(new CustomEvent('magafrique:cookie_consent', { detail: existing }));
       } catch (e) {}
     } else {
-      // Delay showing banner slightly to prevent layout shifts
-      setTimeout(function() {
+      // Reveal cookie banner after first real reader engagement (or 8.5s post-load idle)
+      // Prevents covering the mobile hero image and hijacking LCP / Speed Index on Slow 4G
+      var bannerShown = false;
+      function revealCookieBanner() {
+        if (bannerShown || getStoredConsent()) return;
+        bannerShown = true;
+        window.removeEventListener('scroll', onCookieScroll);
+        window.removeEventListener('pointerdown', onCookieInteract);
+        window.removeEventListener('keydown', onCookieInteract);
         banner.style.display = 'block';
-        banner.classList.add('is-visible');
-      }, 800);
+        requestAnimationFrame(function() {
+          banner.classList.add('is-visible');
+        });
+      }
+      function onCookieScroll() {
+        if ((window.scrollY || window.pageYOffset || 0) >= 100) {
+          setTimeout(revealCookieBanner, 250);
+        }
+      }
+      function onCookieInteract() {
+        setTimeout(revealCookieBanner, 600);
+      }
+      window.addEventListener('scroll', onCookieScroll, { passive: true });
+      window.addEventListener('pointerdown', onCookieInteract, { passive: true, once: true });
+      window.addEventListener('keydown', onCookieInteract, { once: true });
+      window.addEventListener('load', function() {
+        setTimeout(revealCookieBanner, 8500);
+      }, { once: true });
     }
 
     function hideBanner() {
