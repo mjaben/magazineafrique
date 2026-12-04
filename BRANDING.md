@@ -1,6 +1,6 @@
 # Magazine Afrique — Design System & Brand Guidelines
 > **Living Specification & Single Source of Truth**  
-> *Version: 1.9.21 · Last Updated: 2026-12-04*  
+> *Version: 1.9.22 · Last Updated: 2026-12-04*  
 > *Applies to: User Frontend (Desktop & Mobile) and WordPress Admin Console (ArtCraft)*
 
 ---
@@ -207,7 +207,7 @@ Featured images on single articles and landing pages must **never overflow horiz
 
 ## 5. Landing Page Architecture (`front-page.php`)
 
-1. **Above-the-Fold Hero & Continental Telegraph** + **Mid-Home Commercial Leaderboard** (`magazineafrique_render_ad_mid_home()`).
+1. **Above-the-Fold Hero & Continental Telegraph:** Single-query 6-post hero grid (`Lead Investigation` + flex-filling `16:9` hero photo + snug byline/CTA + 2-column `Front Desk Dispatches` strip aligned flush at the bottom with the right column's `Continental Telegraph` + `Continental Macro Radar` card — zero empty vertical dead-space) + **Mid-Home Commercial Leaderboard** (`magazineafrique_render_ad_mid_home(1)`).
 2. **Business & Enterprise:** Asymmetric Financial Dossier + AfCFTA Bourse Ribbon + Corporate Wire Ledger.
 3. **Lifestyle & Living:** Full-width inverted-contrast salon (`#141210` light / `#FAF7F2` dark) with Tactile Postcards.
 4. **Gazette Video Broadcasts (YouTube):** 12-playlist selector bar, widescreen player, broadcast wire queue, and Field Shorts shelf.

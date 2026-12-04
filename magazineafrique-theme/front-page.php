@@ -21,20 +21,26 @@ get_header(); ?>
             <?php
             $displayed_post_ids = array();
 
-            // 1. Lead Story Query (Top breaking story)
-            $lead_query = new WP_Query(array(
-                'posts_per_page'      => 1,
+            // Single unified Hero Query: Post #1 = Lead Story, Posts #2–4 = Continental Telegraph, Posts #5–6 = Front Desk Dispatches
+            $hero_query = new WP_Query(array(
+                'posts_per_page'      => 6,
                 'ignore_sticky_posts' => 1,
                 'post_status'         => 'publish'
             ));
+            $hero_posts        = !empty($hero_query->posts) ? $hero_query->posts : array();
+            $lead_post         = !empty($hero_posts[0]) ? $hero_posts[0] : null;
+            $telegraph_posts   = array_slice($hero_posts, 1, 3);
+            $front_desk_briefs = array_slice($hero_posts, 4, 2);
 
-            if ($lead_query->have_posts()) :
-                while ($lead_query->have_posts()) : $lead_query->the_post();
-                    $displayed_post_ids[] = get_the_ID();
-                    $cats = get_the_category();
-                    $lead_cat_name = (!empty($cats) && strtolower($cats[0]->slug) !== 'uncategorized') ? $cats[0]->name : 'GEOPOLITICS';
+            if ($lead_post) :
+                global $post;
+                $post = $lead_post;
+                setup_postdata($post);
+                $displayed_post_ids[] = get_the_ID();
+                $cats = get_the_category();
+                $lead_cat_name = (!empty($cats) && strtolower($cats[0]->slug) !== 'uncategorized') ? $cats[0]->name : 'GEOPOLITICS';
             ?>
-            <!-- Main Lead Story (Left Column: Dominant Editorial Investigation) -->
+            <!-- Main Lead Story (Left Column: Dominant Editorial Investigation + Front Desk Dispatches) -->
             <article class="hero-lead-card">
                 <div class="hero-lead-header">
                     <div class="hero-kicker-cluster">
@@ -75,9 +81,42 @@ get_header(); ?>
                         Read Story →
                     </a>
                 </div>
+
+                <?php if (!empty($front_desk_briefs)) : ?>
+                <!-- 2-Column Front Desk Companion Dispatches (Aligns Left Hero Flush with Right Macro Radar) -->
+                <div class="hero-lead-briefs" aria-label="Front Desk Dispatches">
+                    <div class="hero-briefs-header">
+                        <span class="hero-briefs-kicker">FRONT DESK DISPATCHES</span>
+                        <span class="hero-briefs-rule" aria-hidden="true"></span>
+                        <span class="hero-briefs-tag">BRIEFING</span>
+                    </div>
+                    <div class="hero-briefs-grid">
+                        <?php
+                        foreach ($front_desk_briefs as $brief_post) :
+                            $post = $brief_post;
+                            setup_postdata($post);
+                            $displayed_post_ids[] = get_the_ID();
+                            $b_cats = get_the_category();
+                            $b_cat_name = (!empty($b_cats) && strtolower($b_cats[0]->slug) !== 'uncategorized') ? $b_cats[0]->name : 'DISPATCH';
+                        ?>
+                        <div class="hero-brief-item">
+                            <div class="hero-brief-meta">
+                                <span class="kicker-tag"><?php echo esc_html(strtoupper($b_cat_name)); ?></span>
+                                <span class="kicker-dot">·</span>
+                                <span class="kicker-time"><?php echo esc_html(magazineafrique_reading_time()); ?></span>
+                            </div>
+                            <h3 class="hero-brief-title vintage-newspaper-headline">
+                                <a href="<?php the_permalink(); ?>">
+                                    <span class="telegraph-arrow">›</span> <?php the_title(); ?>
+                                </a>
+                            </h3>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <?php endif; ?>
             </article>
             <?php
-                endwhile;
                 wp_reset_postdata();
             endif;
             ?>
@@ -94,16 +133,12 @@ get_header(); ?>
 
                 <div class="telegraph-stories-stack">
                     <?php
-                    $telegraph_query = new WP_Query(array(
-                        'posts_per_page'      => 3,
-                        'post__not_in'        => $displayed_post_ids,
-                        'ignore_sticky_posts' => 1,
-                        'post_status'         => 'publish'
-                    ));
-
                     $tel_idx = 0;
-                    if ($telegraph_query->have_posts()) :
-                        while ($telegraph_query->have_posts()) : $telegraph_query->the_post();
+                    if (!empty($telegraph_posts)) :
+                        global $post;
+                        foreach ($telegraph_posts as $tel_post) :
+                            $post = $tel_post;
+                            setup_postdata($post);
                             $displayed_post_ids[] = get_the_ID();
                             $tel_idx++;
                             $t_cats = get_the_category();
@@ -145,7 +180,7 @@ get_header(); ?>
                             </article>
                         <?php endif; ?>
                     <?php
-                        endwhile;
+                        endforeach;
                         wp_reset_postdata();
                     endif;
                     ?>
