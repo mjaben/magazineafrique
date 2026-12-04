@@ -78,7 +78,10 @@ function magazineafrique_seo_get_description() {
     $desc = '';
 
     if (is_front_page() || is_home()) {
-        $desc = "MGA (Magazine Afrique) — Breaking News, pan-African geopolitical analysis, macroeconomic intelligence, business, technology, and culture across all 54 African states.";
+        $pwa_seo = function_exists('magazineafrique_get_pwa_seo_settings') ? magazineafrique_get_pwa_seo_settings() : array();
+        $desc = !empty($pwa_seo['seo_home_desc'])
+            ? $pwa_seo['seo_home_desc']
+            : "MGA (Magazine Afrique) — Breaking News, pan-African geopolitical analysis, macroeconomic intelligence, business, technology, and culture across all 54 African states.";
     } elseif (is_single()) {
         $post = get_post();
         if ($post) {
@@ -162,15 +165,20 @@ function magazineafrique_seo_get_canonical_url() {
 }
 
 /**
- * 4. Helper: Get Primary Featured Image
+ * 4. Helper: Get Primary Featured Image (Branded 1200x630 OG Share Card Fallback)
  */
 function magazineafrique_seo_get_image() {
-    $fallback = get_template_directory_uri() . '/assets/images/login-hero.jpg';
+    $pwa_seo  = function_exists('magazineafrique_get_pwa_seo_settings') ? magazineafrique_get_pwa_seo_settings() : array();
+    $ver      = defined('MAGAZINEAFRIQUE_VERSION') ? MAGAZINEAFRIQUE_VERSION : '1.9.18';
+    $fallback = !empty($pwa_seo['seo_og_image'])
+        ? $pwa_seo['seo_og_image']
+        : (get_template_directory_uri() . '/assets/images/og-share-card.png?v=' . $ver);
+
     $image_data = array(
         'url'    => $fallback,
         'width'  => 1200,
-        'height' => 675,
-        'alt'    => 'Magazine Afrique — Sovereign Pan-African Journalism'
+        'height' => 630,
+        'alt'    => 'MGA — Magazine Afrique Breaking News'
     );
 
     if (is_single() || is_page()) {
@@ -190,21 +198,77 @@ function magazineafrique_seo_get_image() {
 }
 
 /**
+ * 4b. Yoast SEO Integration — Prevent Duplicate Meta/OG/Canonical Tags When Yoast Is Active
+ */
+if (defined('WPSEO_VERSION')) {
+    add_filter('wpseo_title', function ($title) {
+        if (is_front_page() && function_exists('magazineafrique_get_pwa_seo_settings')) {
+            $s = magazineafrique_get_pwa_seo_settings();
+            if (!empty($s['seo_home_title'])) {
+                return $s['seo_home_title'];
+            }
+        }
+        return $title;
+    }, 20);
+
+    add_filter('wpseo_metadesc', function ($desc) {
+        if (is_front_page() && function_exists('magazineafrique_get_pwa_seo_settings')) {
+            $s = magazineafrique_get_pwa_seo_settings();
+            if (!empty($s['seo_home_desc'])) {
+                return $s['seo_home_desc'];
+            }
+        }
+        return $desc;
+    }, 20);
+
+    add_filter('wpseo_opengraph_image', function ($img) {
+        if (empty($img)) {
+            $fallback = magazineafrique_seo_get_image();
+            return $fallback['url'];
+        }
+        return $img;
+    }, 20);
+
+    add_filter('wpseo_twitter_image', function ($img) {
+        if (empty($img)) {
+            $fallback = magazineafrique_seo_get_image();
+            return $fallback['url'];
+        }
+        return $img;
+    }, 20);
+
+    add_filter('wpseo_robots', function ($robots) {
+        $is_private = is_search() || is_404() || is_page(array('onboarding', 'login', 'profile', 'notifications', 'change'))
+            || is_page_template('template-onboarding.php') || is_page_template('template-profile.php') || is_page_template('template-notifications.php');
+        if ($is_private) {
+            return 'noindex, follow';
+        }
+        return $robots;
+    }, 20);
+}
+
+/**
  * 5. Inject SEO Meta Tags, Canonical, OpenGraph & Twitter Cards into wp_head
+ *    (Automatically yields to Yoast SEO when Yoast is active so zero duplicate tags are emitted)
  */
 function magazineafrique_seo_meta_tags() {
-    $description = magazineafrique_seo_get_description();
+    if (defined('WPSEO_VERSION')) {
+        return;
+    }
+
+    $pwa_seo       = function_exists('magazineafrique_get_pwa_seo_settings') ? magazineafrique_get_pwa_seo_settings() : array();
+    $description   = magazineafrique_seo_get_description();
     $canonical_url = magazineafrique_seo_get_canonical_url();
-    $image = magazineafrique_seo_get_image();
-    $site_name = get_bloginfo('name');
-    $site_locale = get_locale();
+    $image         = magazineafrique_seo_get_image();
+    $site_name     = get_bloginfo('name');
+    $site_locale   = get_locale();
+    $twitter_h     = !empty($pwa_seo['twitter_handle']) ? $pwa_seo['twitter_handle'] : '@magazineafrique';
 
     // Standard Document Meta
     echo "\n    <!-- ========================================================================== -->\n";
     echo "    <!-- MAGAZINE AFRIQUE SEO ENGINE (Google, Bing, Social & AI Discover) -->\n";
     echo "    <!-- ========================================================================== -->\n";
     echo '    <meta name="description" content="' . $description . '" />' . "\n";
-    echo '    <meta name="application-name" content="MGA" />' . "\n";
     echo '    <link rel="canonical" href="' . esc_url($canonical_url) . '" />' . "\n";
 
     // Robots Meta Directives
@@ -260,8 +324,8 @@ function magazineafrique_seo_meta_tags() {
 
     // Twitter Card Metadata (X)
     echo '    <meta name="twitter:card" content="summary_large_image" />' . "\n";
-    echo '    <meta name="twitter:site" content="@magazineafrique" />' . "\n";
-    echo '    <meta name="twitter:creator" content="@magazineafrique" />' . "\n";
+    echo '    <meta name="twitter:site" content="' . esc_attr($twitter_h) . '" />' . "\n";
+    echo '    <meta name="twitter:creator" content="' . esc_attr($twitter_h) . '" />' . "\n";
     echo '    <meta name="twitter:title" content="' . esc_attr(wp_get_document_title()) . '" />' . "\n";
     echo '    <meta name="twitter:description" content="' . $description . '" />' . "\n";
     echo '    <meta name="twitter:image" content="' . esc_url($image['url']) . '" />' . "\n";
@@ -343,14 +407,15 @@ function magazineafrique_seo_json_ld_schemas() {
         );
         $schemas[] = $website_schema;
 
-        // 2b. Progressive Web App (MGA) Application Schema
+        // 2b. Progressive Web App (MGA) Application Schema (Dynamic from PWA & SEO Desk)
+        $pwa_cfg = function_exists('magazineafrique_get_pwa_seo_settings') ? magazineafrique_get_pwa_seo_settings() : array();
         $schemas[] = array(
             '@context'            => 'https://schema.org',
             '@type'               => 'WebApplication',
             '@id'                 => $site_url . '#app',
-            'name'                => 'MGA',
+            'name'                => !empty($pwa_cfg['app_name']) ? $pwa_cfg['app_name'] : 'MGA',
             'alternateName'       => 'Magazine Afrique App',
-            'description'         => 'Breaking News',
+            'description'         => !empty($pwa_cfg['app_description']) ? $pwa_cfg['app_description'] : 'Breaking News',
             'url'                 => $site_url,
             'applicationCategory' => 'NewsApplication',
             'operatingSystem'     => 'iOS, Android, Web',

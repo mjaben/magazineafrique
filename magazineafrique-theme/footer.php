@@ -20,7 +20,10 @@ if (function_exists('magazineafrique_render_ad_bottom')) {
         <div class="footer-top-masthead">
             <div class="footer-brand-lockup">
                 <a href="<?php echo esc_url(home_url('/')); ?>" rel="home" class="footer-logo-link" title="<?php bloginfo('name'); ?>">
-                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark.png'); ?>" alt="<?php bloginfo('name'); ?>" class="footer-logo-img" width="220" height="60" />
+                    <span class="ma-logo-stage ma-logo-stage--footer">
+                        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark.png'); ?>" alt="<?php bloginfo('name'); ?>" class="footer-logo-img" width="220" height="60" />
+                        <?php if (function_exists('magazineafrique_render_logo_xmas_cap')) { magazineafrique_render_logo_xmas_cap('footer'); } ?>
+                    </span>
                 </a>
                 <p class="footer-masthead-desc">
                     Independent pan-African journal of strategic analysis, macroeconomic intelligence, geopolitics, trade, and culture.

@@ -10,7 +10,68 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('MAGAZINEAFRIQUE_VERSION')) {
-    define('MAGAZINEAFRIQUE_VERSION', '1.9.15');
+    define('MAGAZINEAFRIQUE_VERSION', '1.9.20');
+}
+
+if (!defined('MAGAZINEAFRIQUE_XMAS_CAP')) {
+    define('MAGAZINEAFRIQUE_XMAS_CAP', true);
+}
+
+/**
+ * Render Seasonal Christmas Santa Cap Overlay for the Logo Area
+ * Anchored cleanly onto the capital "M" inside .ma-logo-stage.
+ *
+ * @param string $context Unique placement suffix (header, drawer, footer) for SVG gradient IDs.
+ */
+if (!function_exists('magazineafrique_render_logo_xmas_cap')) {
+    function magazineafrique_render_logo_xmas_cap($context = 'header') {
+        $enabled = apply_filters('magazineafrique_show_xmas_cap', defined('MAGAZINEAFRIQUE_XMAS_CAP') && MAGAZINEAFRIQUE_XMAS_CAP, $context);
+        if (!$enabled) {
+            return;
+        }
+        $uid = preg_replace('/[^a-z0-9_-]/i', '', (string) $context);
+        if ($uid === '') {
+            $uid = 'header';
+        }
+        ?>
+        <span class="ma-logo-xmas-cap ma-logo-xmas-cap--<?php echo esc_attr($uid); ?>" aria-hidden="true">
+            <svg viewBox="0 0 88 60" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                <defs>
+                    <linearGradient id="ma-xmas-red-<?php echo esc_attr($uid); ?>" x1="14" y1="8" x2="64" y2="44" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#E11D2E"/>
+                        <stop offset="52%" stop-color="#B91C1C"/>
+                        <stop offset="100%" stop-color="#7F1D1D"/>
+                    </linearGradient>
+                    <linearGradient id="ma-xmas-fur-<?php echo esc_attr($uid); ?>" x1="34" y1="37" x2="34" y2="54" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="65%" stop-color="#F7F3EB"/>
+                        <stop offset="100%" stop-color="#E2D9CB"/>
+                    </linearGradient>
+                    <radialGradient id="ma-xmas-pom-<?php echo esc_attr($uid); ?>" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(71 25.5) rotate(48) scale(13)">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="65%" stop-color="#F6F1E8"/>
+                        <stop offset="100%" stop-color="#D8CFC0"/>
+                    </radialGradient>
+                </defs>
+                <!-- Velvet Crimson Crown & Draped Tail -->
+                <path d="M12 43C13 20 26 6 44 6C58 6 68 14 74 26L63 30C60 22 55 19 49 20C52 27 54 34 55 41L12 43Z" fill="url(#ma-xmas-red-<?php echo esc_attr($uid); ?>)" stroke="#5C1111" stroke-width="1.35" stroke-linejoin="round"/>
+                <!-- Draped Tail Crease Shadow -->
+                <path d="M46 19C53 18 60 21 63.5 29L72 25.5C67.5 19 59.5 15 49 16.5L46 19Z" fill="#6B1212" opacity="0.42"/>
+                <!-- Warm Velvet Highlight -->
+                <path d="M19 37C21 22 30 12 43 10.5C33.5 14 26.5 23 24.5 37H19Z" fill="#FFF1E6" opacity="0.22"/>
+                <!-- Signature Savannah Gold Seam Accent -->
+                <path d="M13 41.2Q33.5 36.2 54.5 40.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round" opacity="0.88"/>
+                <!-- Fluffy Ivory Pom-Pom -->
+                <circle cx="74" cy="29" r="8.2" fill="url(#ma-xmas-pom-<?php echo esc_attr($uid); ?>)" stroke="#231F1D" stroke-opacity="0.26" stroke-width="1.25"/>
+                <circle cx="71.4" cy="26.4" r="2.3" fill="#FFFFFF" opacity="0.9"/>
+                <!-- Plush Scalloped Ivory Fur Cuff -->
+                <path d="M10.5 42C6 43.2 6.2 51.8 13.2 52.6C18.5 53.5 24 52 29.5 51.5C35.2 51 41.2 51.4 47.2 52.1C55 52.8 60.8 48.2 59.2 42.6C58 38.6 52.5 38 47.2 39C40.2 37.3 31 37.3 24 39C18 38 13 39.4 10.5 42Z" fill="url(#ma-xmas-fur-<?php echo esc_attr($uid); ?>)" stroke="#231F1D" stroke-opacity="0.28" stroke-width="1.35" stroke-linejoin="round"/>
+                <!-- Subtle Cuff Top Sheen -->
+                <path d="M15 43.2C23.5 40.6 39.5 40.4 53 43.2" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
+            </svg>
+        </span>
+        <?php
+    }
 }
 
 /**
@@ -159,6 +220,7 @@ $inc_files = array(
     __DIR__ . '/inc/ai-schema.php',
     __DIR__ . '/inc/pwa.php',
     __DIR__ . '/inc/push-notifications.php',
+    __DIR__ . '/inc/r2-media.php',
     __DIR__ . '/inc/mail-template.php',
     __DIR__ . '/inc/onboarding-profile.php',
     __DIR__ . '/inc/admin-dashboard.php',

@@ -97,8 +97,11 @@
         <!-- Center: Official Logo (Light and Dark variants, fully transparent) -->
         <div class="brand-logo-wrap">
             <a href="<?php echo esc_url(home_url('/')); ?>" rel="home" class="brand-nameplate-link" title="<?php bloginfo('name'); ?>">
-                <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo.png'); ?>" alt="<?php bloginfo('name'); ?>" class="brand-logo-img logo-light" width="220" height="60" />
-                <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark.png'); ?>" alt="<?php bloginfo('name'); ?>" class="brand-logo-img logo-dark" width="220" height="60" />
+                <span class="ma-logo-stage">
+                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo.png'); ?>" alt="<?php bloginfo('name'); ?>" class="brand-logo-img logo-light" width="220" height="60" />
+                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark.png'); ?>" alt="<?php bloginfo('name'); ?>" class="brand-logo-img logo-dark" width="220" height="60" />
+                    <?php if (function_exists('magazineafrique_render_logo_xmas_cap')) { magazineafrique_render_logo_xmas_cap('header'); } ?>
+                </span>
             </a>
         </div>
 
@@ -232,8 +235,11 @@ if (!is_front_page() && function_exists('magazineafrique_render_ad_header')) {
         <!-- Drawer Header with Archival Seal -->
         <div class="drawer-header vintage-drawer-header">
             <div class="drawer-brand">
-                <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo.png'); ?>" alt="Magazine Afrique" class="drawer-logo-img logo-light" height="34" />
-                <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark.png'); ?>" alt="Magazine Afrique" class="drawer-logo-img logo-dark" height="34" />
+                <span class="ma-logo-stage ma-logo-stage--drawer">
+                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo.png'); ?>" alt="Magazine Afrique" class="drawer-logo-img logo-light" height="34" />
+                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark.png'); ?>" alt="Magazine Afrique" class="drawer-logo-img logo-dark" height="34" />
+                    <?php if (function_exists('magazineafrique_render_logo_xmas_cap')) { magazineafrique_render_logo_xmas_cap('drawer'); } ?>
+                </span>
                 <span class="drawer-edition-tag">PAN-AFRICAN GAZETTE · INDEX</span>
             </div>
             <button id="close-mobile-menu" type="button" aria-label="Close menu" class="drawer-close-btn vintage-close-btn" title="Close Index">

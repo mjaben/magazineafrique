@@ -1915,6 +1915,69 @@ html:not([data-theme="dark"]) .drawer-sub-links li a:hover {
   }
 }
 
+/* Seasonal Christmas Santa Cap Overlay on Official Logo Area */
+.ma-logo-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.ma-logo-xmas-cap {
+  position: absolute;
+  left: 0.4%;
+  top: 11.5%;
+  width: 17.5%;
+  aspect-ratio: 88 / 60;
+  pointer-events: none;
+  z-index: 3;
+  transform-origin: 35% 78%;
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 1px 1.5px rgba(23, 21, 19, 0.22));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ma-logo-xmas-cap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.brand-nameplate-link:hover .ma-logo-xmas-cap,
+.footer-logo-link:hover .ma-logo-xmas-cap {
+  transform: rotate(-11deg) translateY(-1px);
+}
+
+[data-theme="dark"] .ma-logo-xmas-cap,
+.ma-logo-stage--footer .ma-logo-xmas-cap {
+  filter: drop-shadow(0 1px 2.5px rgba(0, 0, 0, 0.65));
+}
+
+.ma-logo-stage--drawer .drawer-logo-img {
+  height: 34px;
+  width: auto;
+  display: block;
+}
+
+.ma-logo-stage--footer .footer-logo-img {
+  display: block;
+  height: auto;
+  max-width: 220px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ma-logo-xmas-cap {
+    transition: none;
+  }
+  .brand-nameplate-link:hover .ma-logo-xmas-cap,
+  .footer-logo-link:hover .ma-logo-xmas-cap {
+    transform: rotate(-6deg);
+  }
+}
+
 /* ==========================================================================
    SMART MOBILE BOTTOM NAV SCROLL BEHAVIOR
    ========================================================================== */

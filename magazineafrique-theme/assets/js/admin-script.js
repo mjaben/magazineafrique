@@ -53,6 +53,46 @@
       }, 100);
     });
 
+    // 3b. Mobile Bottom Dock Menu Toggle & Drawer Backdrop Sync (<= 782px)
+    function setMobileDrawerOpen(open) {
+      var $body = $('body');
+      var $backdrop = $('#ma-admin-drawer-backdrop');
+      var $btn = $('#ma-mobile-menu-toggle');
+      if (open) {
+        $body.addClass('ma-mobile-drawer-open wp-responsive-open');
+        $backdrop.addClass('is-open');
+        $btn.addClass('is-active').attr('aria-expanded', 'true');
+      } else {
+        $body.removeClass('ma-mobile-drawer-open wp-responsive-open');
+        $backdrop.removeClass('is-open');
+        $btn.removeClass('is-active').attr('aria-expanded', 'false');
+      }
+    }
+
+    $(document).on('click', '#ma-mobile-menu-toggle', function (e) {
+      e.preventDefault();
+      var isOpen = $('body').hasClass('ma-mobile-drawer-open') || $('body').hasClass('wp-responsive-open');
+      setMobileDrawerOpen(!isOpen);
+    });
+
+    $(document).on('click', '#wp-admin-bar-menu-toggle', function () {
+      setTimeout(function () {
+        var isOpen = $('body').hasClass('wp-responsive-open');
+        $('#ma-admin-drawer-backdrop').toggleClass('is-open', isOpen);
+        $('#ma-mobile-menu-toggle').toggleClass('is-active', isOpen).attr('aria-expanded', isOpen ? 'true' : 'false');
+      }, 30);
+    });
+
+    $(document).on('click', '#ma-admin-drawer-backdrop', function () {
+      setMobileDrawerOpen(false);
+    });
+
+    $(document).on('keydown', function (e) {
+      if (e.key === 'Escape' && $('body').hasClass('ma-mobile-drawer-open')) {
+        setMobileDrawerOpen(false);
+      }
+    });
+
     // 4. Inject Crisp Editorial SVG Icons into Every Sidebar Item (with guaranteed fallback)
     function injectModernIcons() {
       var iconMap = {

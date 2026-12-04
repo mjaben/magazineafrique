@@ -695,13 +695,13 @@ if (!function_exists('magazineafrique_render_workspace_dashboard')) {
                         <span class="ma-action-arrow">→</span>
                     </a>
 
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-desk')); ?>" class="ma-action-tile">
-                        <span class="ma-action-ico">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=magazineafrique-r2')); ?>" class="ma-action-tile">
+                        <span class="ma-action-ico is-gold">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
                         </span>
                         <span class="ma-action-copy">
-                            <strong>Gazette &amp; AdSense</strong>
-                            <small>Monetization &amp; Prestige tiers</small>
+                            <strong>Cloudflare R2 CDN</strong>
+                            <small>Offload &amp; serve media from R2</small>
                         </span>
                         <span class="ma-action-arrow">→</span>
                     </a>
