@@ -70,10 +70,11 @@ get_header(); ?>
                         <a href="<?php the_permalink(); ?>" class="hero-lead-img-wrap">
                             <?php
                             the_post_thumbnail('magazine-hero', array(
-                                'class'         => 'hero-lead-img',
+                                'class'         => 'hero-lead-img skip-lazy',
                                 'loading'       => 'eager',
                                 'decoding'      => 'async',
                                 'fetchpriority' => 'high',
+                                'data-no-lazy'  => '1',
                                 'sizes'         => '(max-width: 768px) 92vw, (max-width: 1200px) 58vw, 760px',
                             ));
                             ?>
@@ -156,7 +157,14 @@ get_header(); ?>
                             <article class="telegraph-featured-item">
                                 <?php if (has_post_thumbnail()) : ?>
                                     <a href="<?php the_permalink(); ?>" class="telegraph-thumb-link">
-                                        <?php the_post_thumbnail('medium_large', array('class' => 'telegraph-thumb-img')); ?>
+                                        <?php
+                                        the_post_thumbnail('magazine-card', array(
+                                            'class'    => 'telegraph-thumb-img',
+                                            'loading'  => 'lazy',
+                                            'decoding' => 'async',
+                                            'sizes'    => '(max-width: 768px) 84vw, 340px',
+                                        ));
+                                        ?>
                                     </a>
                                 <?php endif; ?>
                                 <div class="telegraph-item-content">

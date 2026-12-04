@@ -125,10 +125,11 @@ get_header(); ?>
             <div class="vintage-frame-inner">
                 <?php
                 the_post_thumbnail('large', array(
-                    'class'         => 'vintage-framed-img',
+                    'class'         => 'vintage-framed-img skip-lazy',
                     'loading'       => 'eager',
                     'decoding'      => 'async',
                     'fetchpriority' => 'high',
+                    'data-no-lazy'  => '1',
                     'sizes'         => '(max-width: 768px) 94vw, (max-width: 1200px) 66vw, 820px',
                 ));
                 ?>

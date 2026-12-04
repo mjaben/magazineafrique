@@ -110,12 +110,12 @@ if (/googtrans=\/en\/(fr|ar|pt|sw)/.test(document.cookie)) {
             </div>
         </div>
 
-        <!-- Center: Official Logo (Light and Dark variants, fully transparent) -->
+        <!-- Center: Official Logo (Light and Dark WebP variants, retina srcset, LiteSpeed lazy-load exempt) -->
         <div class="brand-logo-wrap">
             <a href="<?php echo esc_url(home_url('/')); ?>" rel="home" class="brand-nameplate-link" title="<?php bloginfo('name'); ?>">
                 <span class="ma-logo-stage">
-                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo.png'); ?>" alt="<?php bloginfo('name'); ?>" class="brand-logo-img logo-light" width="220" height="60" />
-                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark.png'); ?>" alt="<?php bloginfo('name'); ?>" class="brand-logo-img logo-dark" width="220" height="60" />
+                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-1x.webp'); ?>" srcset="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-1x.webp'); ?> 220w, <?php echo esc_url(get_template_directory_uri() . '/assets/images/logo.webp'); ?> 440w" sizes="(max-width: 480px) 115px, (max-width: 640px) 190px, 220px" alt="<?php bloginfo('name'); ?>" class="brand-logo-img logo-light skip-lazy" width="220" height="60" decoding="async" data-no-lazy="1" />
+                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark-1x.webp'); ?>" srcset="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark-1x.webp'); ?> 220w, <?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark.webp'); ?> 440w" sizes="(max-width: 480px) 115px, (max-width: 640px) 190px, 220px" alt="<?php bloginfo('name'); ?>" class="brand-logo-img logo-dark skip-lazy" width="220" height="60" decoding="async" data-no-lazy="1" />
                     <?php if (function_exists('magazineafrique_render_logo_xmas_cap')) { magazineafrique_render_logo_xmas_cap('header'); } ?>
                 </span>
             </a>
@@ -252,8 +252,8 @@ if (!is_front_page() && !is_singular('post') && function_exists('magazineafrique
         <div class="drawer-header vintage-drawer-header">
             <div class="drawer-brand">
                 <span class="ma-logo-stage ma-logo-stage--drawer">
-                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo.png'); ?>" alt="Magazine Afrique" class="drawer-logo-img logo-light" height="34" />
-                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark.png'); ?>" alt="Magazine Afrique" class="drawer-logo-img logo-dark" height="34" />
+                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-1x.webp'); ?>" alt="Magazine Afrique" class="drawer-logo-img logo-light" width="124" height="34" loading="lazy" decoding="async" />
+                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark-1x.webp'); ?>" alt="Magazine Afrique" class="drawer-logo-img logo-dark" width="124" height="34" loading="lazy" decoding="async" />
                     <?php if (function_exists('magazineafrique_render_logo_xmas_cap')) { magazineafrique_render_logo_xmas_cap('drawer'); } ?>
                 </span>
                 <span class="drawer-edition-tag">PAN-AFRICAN GAZETTE · INDEX</span>

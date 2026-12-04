@@ -22,7 +22,7 @@ if (!is_singular('post') && function_exists('magazineafrique_render_ad_bottom'))
             <div class="footer-brand-lockup">
                 <a href="<?php echo esc_url(home_url('/')); ?>" rel="home" class="footer-logo-link" title="<?php bloginfo('name'); ?>">
                     <span class="ma-logo-stage ma-logo-stage--footer">
-                        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark.png'); ?>" alt="<?php bloginfo('name'); ?>" class="footer-logo-img" width="220" height="60" />
+                        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark-1x.webp'); ?>" srcset="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark-1x.webp'); ?> 220w, <?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-dark.webp'); ?> 440w" sizes="220px" alt="<?php bloginfo('name'); ?>" class="footer-logo-img" width="220" height="60" loading="lazy" decoding="async" />
                         <?php if (function_exists('magazineafrique_render_logo_xmas_cap')) { magazineafrique_render_logo_xmas_cap('footer'); } ?>
                     </span>
                 </a>

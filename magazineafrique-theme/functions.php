@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('MAGAZINEAFRIQUE_VERSION')) {
-    define('MAGAZINEAFRIQUE_VERSION', '1.9.24');
+    define('MAGAZINEAFRIQUE_VERSION', '1.9.25');
 }
 
 if (!defined('MAGAZINEAFRIQUE_XMAS_CAP')) {
@@ -363,14 +363,41 @@ add_filter('style_loader_tag', function($html, $handle, $href, $media) {
     }
     if (in_array($handle, $async_handles, true)) {
         $preload = in_array($handle, array('magazineafrique-main', 'magazineafrique-style'), true)
-            ? '<link rel="preload" as="style" href="' . esc_url($href) . '">' . "\n"
+            ? '<link rel="preload" as="style" href="' . esc_url($href) . '" data-no-optimize="1">' . "\n"
             : '';
         return $preload
-            . '<link rel="stylesheet" id="' . esc_attr($handle) . '-css" href="' . esc_url($href) . '" media="print" onload="this.media=\'all\'">'
-            . '<noscript><link rel="stylesheet" href="' . esc_url($href) . '"></noscript>' . "\n";
+            . '<link rel="stylesheet" id="' . esc_attr($handle) . '-css" href="' . esc_url($href) . '" media="print" onload="this.media=\'all\'" data-no-optimize="1">'
+            . '<noscript><link rel="stylesheet" href="' . esc_url($href) . '" data-no-optimize="1"></noscript>' . "\n";
     }
     return $html;
 }, 10, 4);
+
+// LiteSpeed Cache Official Exclusions: prevent CSS Combine from re-blocking async stylesheets
+// and prevent LiteSpeed JS Lazy-Load from hijacking above-the-fold LCP hero & logo images.
+add_filter('litespeed_optm_css_exc', function($list) {
+    if (!is_array($list)) {
+        $list = array();
+    }
+    $list[] = 'main.min.css';
+    $list[] = 'theme-style.min.css';
+    $list[] = 'mc4wp-form-basic';
+    return $list;
+});
+
+add_filter('litespeed_media_lazy_img_exc', function($list) {
+    if (!is_array($list)) {
+        $list = array();
+    }
+    $list[] = 'hero-lead-img';
+    $list[] = 'vintage-framed-img';
+    $list[] = 'brand-logo-img';
+    $list[] = 'skip-lazy';
+    $list[] = 'logo-1x.webp';
+    $list[] = 'logo.webp';
+    $list[] = 'logo-dark-1x.webp';
+    $list[] = 'logo-dark.webp';
+    return $list;
+});
 
 add_filter('wp_get_attachment_image_attributes', function($attr) {
     if (is_admin()) {
