@@ -531,6 +531,27 @@ get_header(); ?>
             </button>
         </div>
 
+        <?php
+        $default_yt_playlist = 'PLnGpogtv2UARznTBTJ_TknKHKhWVk4qtv';
+        $yt_videos = function_exists('magazineafrique_get_youtube_playlist_videos')
+            ? magazineafrique_get_youtube_playlist_videos($default_yt_playlist, 5)
+            : array();
+        $yt_active = !empty($yt_videos[0]) ? $yt_videos[0] : array(
+            'id'             => 'AvJa2PomdbE',
+            'playlist_id'    => $default_yt_playlist,
+            'playlist_title' => 'Politics',
+            'title'          => 'Sovereignty, Suspicion, and the Sahel: The Shifting Balance of Power',
+            'description'    => 'Analyzing political transitions, sovereign security alliances, and strategic diplomatic realignments across the Sahel region.',
+            'url'            => 'https://www.youtube.com/watch?v=AvJa2PomdbE',
+            'thumbnail'      => 'https://i.ytimg.com/vi/AvJa2PomdbE/hqdefault.jpg',
+            'published'      => '',
+        );
+        $yt_embed_src = !empty($yt_active['id'])
+            ? 'https://www.youtube-nocookie.com/embed/' . rawurlencode($yt_active['id']) . '?list=' . rawurlencode($default_yt_playlist) . '&rel=0'
+            : 'https://www.youtube-nocookie.com/embed/videoseries?list=' . rawurlencode($default_yt_playlist);
+        $yt_kicker_text = '★ ' . strtoupper($yt_active['playlist_title'] ?: 'POLITICS') . (!empty($yt_active['published']) ? ' · ' . strtoupper($yt_active['published']) : '');
+        $yt_queue_slice = array_slice($yt_videos, 0, 4);
+        ?>
         <div class="youtube-studio-grid">
             
             <!-- Left (62%): Embedded Interactive Widescreen Player -->
@@ -538,8 +559,9 @@ get_header(); ?>
                 <div class="yt-player-container-card">
                     <div class="yt-video-responsive-frame">
                         <iframe id="gazette-youtube-player" 
-                                src="https://www.youtube-nocookie.com/embed/videoseries?list=PLnGpogtv2UARznTBTJ_TknKHKhWVk4qtv" 
-                                title="Magazine Afrique YouTube Player" 
+                                src="<?php echo esc_url($yt_embed_src); ?>" 
+                                title="<?php echo esc_attr($yt_active['title']); ?>" 
+                                loading="lazy"
                                 frameborder="0" 
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
                                 referrerpolicy="strict-origin-when-cross-origin" 
@@ -548,29 +570,29 @@ get_header(); ?>
                     </div>
                     <div class="yt-feature-meta-block">
                         <div class="yt-meta-badge-row">
-                            <span class="yt-broadcast-kicker" id="yt-active-kicker">★ CONTINENTAL BROADCAST DESK</span>
-                            <span class="yt-meta-live-badge">FULL ARCHIVE</span>
+                            <span class="yt-broadcast-kicker" id="yt-active-kicker"><?php echo esc_html($yt_kicker_text); ?></span>
+                            <span class="yt-meta-live-badge" id="yt-active-badge">NOW PLAYING</span>
                         </div>
                         <h3 class="yt-feature-title" id="yt-active-title">
-                            <a href="https://www.youtube.com/@magazineafrique" target="_blank" rel="noopener">
-                                Magazine Afrique Video Despatches &amp; Investigative Series
+                            <a href="<?php echo esc_url($yt_active['url']); ?>" target="_blank" rel="noopener">
+                                <?php echo esc_html($yt_active['title']); ?>
                             </a>
                         </h3>
                         <p class="yt-feature-desc" id="yt-active-desc">
-                            Direct from our correspondents across Dakar, Lagos, Nairobi, Johannesburg and London. Select any playlist tab above or video from the broadcast wire on the right to stream curated investigations, geopolitical deep-dives, economic masterclasses, and cultural portraits.
+                            <?php echo esc_html($yt_active['description']); ?>
                         </p>
                         <div class="yt-quick-playlist-links">
+                            <a id="yt-active-watch-link" href="<?php echo esc_url($yt_active['url']); ?>" target="_blank" rel="noopener" class="yt-pill-link">Watch on YouTube ↗</a>
                             <a href="https://youtube.com/playlist?list=PLnGpogtv2UARznTBTJ_TknKHKhWVk4qtv" target="_blank" rel="noopener" class="yt-pill-link">Politics ↗</a>
                             <a href="https://youtube.com/playlist?list=PLnGpogtv2UATSqmBn9XqTU4IMn6l0TAik" target="_blank" rel="noopener" class="yt-pill-link">Business Desk ↗</a>
                             <a href="https://youtube.com/playlist?list=PLnGpogtv2UATD_q30h64Xr5YsBQADyOrI" target="_blank" rel="noopener" class="yt-pill-link">Weekly Recap ↗</a>
-                            <a href="https://youtube.com/playlist?list=PLLAt7u0bxSBg" target="_blank" rel="noopener" class="yt-pill-link">News Wire ↗</a>
                             <a href="https://youtube.com/playlist?list=PLDNmDjH5G7Uc" target="_blank" rel="noopener" class="yt-pill-link">Tech &amp; Innovation ↗</a>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right (38%): Up Next Broadcast Dispatches Queue -->
+            <!-- Right (38%): Up Next Broadcast Dispatches Queue (Live Real Videos from Active Playlist) -->
             <div class="youtube-queue-column">
                 <div class="yt-queue-header">
                     <span class="yt-queue-pill">
@@ -579,69 +601,35 @@ get_header(); ?>
                         </svg>
                         BROADCAST WIRE
                     </span>
-                    <span class="yt-queue-count">4 Episodes</span>
+                    <span class="yt-queue-count" id="yt-queue-count"><?php echo esc_html(count($yt_queue_slice)); ?> Episodes</span>
                 </div>
 
-                <div class="yt-queue-list">
-                    <!-- Queue Item 1 -->
-                    <div class="yt-queue-item is-playing" data-video-id="AvJa2PomdbE" data-playlist-id="PLnGpogtv2UATgW12_6pUg-QLTfrZuECUf" data-kicker="★ GEOPOLITICS &amp; SAHEL" data-title="Sovereignty, Suspicion, and the Sahel: The Shifting Balance of Power" data-desc="Analyzing political transitions, sovereign security alliances, and strategic diplomatic realignments across the Sahel region.">
+                <div class="yt-queue-list" id="yt-queue-list">
+                    <?php foreach ($yt_queue_slice as $q_idx => $qv) :
+                        $is_first = ($q_idx === 0);
+                        $q_kicker = '★ ' . strtoupper($qv['playlist_title'] ?: 'BROADCAST') . (!empty($qv['published']) ? ' · ' . strtoupper($qv['published']) : '');
+                        $q_tag    = '#' . strtoupper(preg_replace('/[^a-zA-Z0-9]+/', '', (string) ($qv['playlist_title'] ?: 'DESPATCH')));
+                    ?>
+                    <div class="yt-queue-item <?php echo $is_first ? 'is-playing' : ''; ?>"
+                         data-video-id="<?php echo esc_attr($qv['id']); ?>"
+                         data-playlist-id="<?php echo esc_attr($qv['playlist_id']); ?>"
+                         data-url="<?php echo esc_url($qv['url']); ?>"
+                         data-kicker="<?php echo esc_attr($q_kicker); ?>"
+                         data-title="<?php echo esc_attr($qv['title']); ?>"
+                         data-desc="<?php echo esc_attr($qv['description']); ?>"
+                         data-published="<?php echo esc_attr($qv['published']); ?>">
                         <div class="yt-queue-thumb-wrap">
-                            <img src="https://i.ytimg.com/vi/AvJa2PomdbE/hqdefault.jpg" alt="Sovereignty, Suspicion, and the Sahel" class="yt-queue-thumb-img" loading="lazy" />
+                            <img src="<?php echo esc_url($qv['thumbnail']); ?>" alt="<?php echo esc_attr($qv['title']); ?>" class="yt-queue-thumb-img" loading="lazy" decoding="async" />
                             <div class="yt-queue-thumb-scrim"></div>
                             <span class="yt-queue-play-btn">▶</span>
-                            <span class="yt-queue-duration">12:45</span>
                         </div>
                         <div class="yt-queue-info">
-                            <span class="yt-queue-cat">#GEOPOLITICS</span>
-                            <h4 class="yt-queue-item-title">Sovereignty, Suspicion, and the Sahel: Balance of Power</h4>
-                            <span class="yt-queue-meta">Magazine Afrique · Now Playing</span>
+                            <span class="yt-queue-cat"><?php echo esc_html($q_tag); ?></span>
+                            <h4 class="yt-queue-item-title"><?php echo esc_html($qv['title']); ?></h4>
+                            <span class="yt-queue-meta"><?php echo esc_html(!empty($qv['published']) ? $qv['published'] : 'Magazine Afrique'); ?> · <?php echo $is_first ? 'Now Playing' : 'Stream'; ?></span>
                         </div>
                     </div>
-
-                    <!-- Queue Item 2 -->
-                    <div class="yt-queue-item" data-video-id="0Mao6iEAUL4" data-playlist-id="PLnGpogtv2UATgW12_6pUg-QLTfrZuECUf" data-kicker="★ HISTORICAL RETROSPECTIVE" data-title="NIGERIA AT 64 : What Has Changed &amp; The Governance Roadmap" data-desc="A critical editorial documentary evaluating macroeconomic policies, fiscal federalism, and the governance roadmap for Africa's largest democracy.">
-                        <div class="yt-queue-thumb-wrap">
-                            <img src="https://i.ytimg.com/vi/0Mao6iEAUL4/hqdefault.jpg" alt="NIGERIA AT 64" class="yt-queue-thumb-img" loading="lazy" />
-                            <div class="yt-queue-thumb-scrim"></div>
-                            <span class="yt-queue-play-btn">▶</span>
-                            <span class="yt-queue-duration">18:10</span>
-                        </div>
-                        <div class="yt-queue-info">
-                            <span class="yt-queue-cat">#GOVERNANCE</span>
-                            <h4 class="yt-queue-item-title">NIGERIA AT 64 : What Has Changed &amp; The Road Ahead</h4>
-                            <span class="yt-queue-meta">Special Documentary · Stream</span>
-                        </div>
-                    </div>
-
-                    <!-- Queue Item 3 -->
-                    <div class="yt-queue-item" data-video-id="blvP6oNSW1U" data-playlist-id="PLnGpogtv2UASAbRuiVSsjFjeqH5S_DbKV" data-kicker="★ BUSINESS &amp; STRATEGIC RESOURCES" data-title="America Wants Congo Minerals: Where Are The Real Continental Investments?" data-desc="From Katanga's cobalt belt to global supply chains: examining how African nations are demanding domestic beneficiation.">
-                        <div class="yt-queue-thumb-wrap">
-                            <img src="https://i.ytimg.com/vi/blvP6oNSW1U/hqdefault.jpg" alt="America Wants Congo Minerals" class="yt-queue-thumb-img" loading="lazy" />
-                            <div class="yt-queue-thumb-scrim"></div>
-                            <span class="yt-queue-play-btn">▶</span>
-                            <span class="yt-queue-duration">01:00</span>
-                        </div>
-                        <div class="yt-queue-info">
-                            <span class="yt-queue-cat">#MINERALS</span>
-                            <h4 class="yt-queue-item-title">America Wants Congo Minerals: Investment vs Scramble</h4>
-                            <span class="yt-queue-meta">Business Desk · Stream</span>
-                        </div>
-                    </div>
-
-                    <!-- Queue Item 4 -->
-                    <div class="yt-queue-item" data-video-id="AaKx7GOLQ0c" data-playlist-id="PLLAt7u0bxSBg" data-kicker="★ MACRO-ECONOMY &amp; FINANCE" data-title="The Gambia to Receive $28 Million from IMF: Fiscal Realities Explained" data-desc="Analyzing debt sustainability, structural fiscal reforms, and foreign currency liquidity in West Africa.">
-                        <div class="yt-queue-thumb-wrap">
-                            <img src="https://i.ytimg.com/vi/AaKx7GOLQ0c/hqdefault.jpg" alt="Gambia IMF Funding" class="yt-queue-thumb-img" loading="lazy" />
-                            <div class="yt-queue-thumb-scrim"></div>
-                            <span class="yt-queue-play-btn">▶</span>
-                            <span class="yt-queue-duration">01:00</span>
-                        </div>
-                        <div class="yt-queue-info">
-                            <span class="yt-queue-cat">#MACRO</span>
-                            <h4 class="yt-queue-item-title">The Gambia to Receive $28M from IMF: What It Means</h4>
-                            <span class="yt-queue-meta">Finance Wire · Stream</span>
-                        </div>
-                    </div>
+                    <?php endforeach; ?>
                 </div>
             </div>
 

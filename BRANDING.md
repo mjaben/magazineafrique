@@ -1,6 +1,6 @@
 # Magazine Afrique — Design System & Brand Guidelines
 > **Living Specification & Single Source of Truth**  
-> *Version: 1.9.25 · Last Updated: 2026-12-04*  
+> *Version: 1.9.26 · Last Updated: 2026-12-08*  
 > *Applies to: User Frontend (Desktop & Mobile) and WordPress Admin Console (ArtCraft)*
 
 ---
@@ -211,7 +211,7 @@ Featured images on single articles and landing pages must **never overflow horiz
 1. **Above-the-Fold Hero & Continental Telegraph:** Single-query 6-post hero grid (`Lead Investigation` + flex-filling `16:9` hero photo + snug byline/CTA + 2-column `Front Desk Dispatches` strip aligned flush at the bottom with the right column's `Continental Telegraph` + `Continental Macro Radar` card — zero empty vertical dead-space) + **Mid-Home Commercial Leaderboard** (`magazineafrique_render_ad_mid_home(1)`).
 2. **Business & Enterprise:** Asymmetric Financial Dossier + AfCFTA Bourse Ribbon + Corporate Wire Ledger.
 3. **Lifestyle & Living:** Full-width inverted-contrast salon (`#141210` light / `#FAF7F2` dark) with Tactile Postcards.
-4. **Gazette Video Broadcasts (YouTube):** 12-playlist selector bar, widescreen player, broadcast wire queue, and Field Shorts shelf.
+4. **Gazette Video Broadcasts (YouTube):** 12-playlist selector bar, lazy-loaded widescreen player, live video details card & Broadcast Wire queue hydrated from YouTube's official playlist Atom feeds (30m WP Transient cache + AJAX playlist switcher — displays real active video title, description, publish date, and direct YouTube link with zero dummy text), and Field Shorts shelf.
 5. **Entertainment & Sports:** Split Cinema & Music pair + dedicated Sports Arena column.
 6. **The Pan-African Archive Vault (History):** Classified historical dossier cards.
 7. **Technology & Innovation:** 4-column modern tech grid.

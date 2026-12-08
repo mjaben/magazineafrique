@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('MAGAZINEAFRIQUE_VERSION')) {
-    define('MAGAZINEAFRIQUE_VERSION', '1.9.25');
+    define('MAGAZINEAFRIQUE_VERSION', '1.9.26');
 }
 
 if (!defined('MAGAZINEAFRIQUE_XMAS_CAP')) {
@@ -457,4 +457,165 @@ foreach ($inc_files as $file) {
     if (file_exists($file)) {
         require_once $file;
     }
+}
+
+/**
+ * Fetch & Cache Real Video Details from Official YouTube Playlist Atom Feed
+ * Zero API key required; cached 30 minutes via WordPress Transients with curated fallback.
+ *
+ * @param string $playlist_id YouTube Playlist ID.
+ * @param int    $limit       Max videos to return.
+ * @return array List of video arrays (id, title, description, url, thumbnail, published, playlist_title).
+ */
+if (!function_exists('magazineafrique_get_youtube_playlist_videos')) {
+    function magazineafrique_get_youtube_playlist_videos($playlist_id, $limit = 5) {
+        $playlist_id = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $playlist_id);
+        $limit       = max(1, min(12, (int) $limit));
+
+        if ($playlist_id === '') {
+            return array();
+        }
+
+        $cache_key = 'ma_yt_pl_' . md5($playlist_id . '_' . $limit);
+        $cached    = get_transient($cache_key);
+        if (is_array($cached) && !empty($cached)) {
+            return $cached;
+        }
+
+        $feed_url = 'https://www.youtube.com/feeds/videos.xml?playlist_id=' . rawurlencode($playlist_id);
+        $response = wp_remote_get($feed_url, array(
+            'timeout'    => 4,
+            'user-agent' => 'MagazineAfrique/1.9 (+https://magazineafrique.org)',
+        ));
+
+        $videos = array();
+        if (!is_wp_error($response) && (int) wp_remote_retrieve_response_code($response) === 200) {
+            $body = wp_remote_retrieve_body($response);
+            if ($body && function_exists('simplexml_load_string')) {
+                $prev_errors = libxml_use_internal_errors(true);
+                $xml = simplexml_load_string($body);
+                libxml_clear_errors();
+                libxml_use_internal_errors($prev_errors);
+
+                if ($xml !== false) {
+                    $pl_title = trim((string) $xml->title);
+                    foreach ($xml->entry as $entry) {
+                        if (count($videos) >= $limit) {
+                            break;
+                        }
+                        $yt    = $entry->children('http://www.youtube.com/xml/schemas/2015');
+                        $media = $entry->children('http://search.yahoo.com/mrss/');
+
+                        $vid_id = trim((string) ($yt->videoId ?? ''));
+                        if ($vid_id === '') {
+                            continue;
+                        }
+
+                        $title = trim((string) $entry->title);
+                        $raw_desc = '';
+                        if (isset($media->group->description)) {
+                            $raw_desc = (string) $media->group->description;
+                        }
+                        // Clean multi-line YouTube description into crisp editorial prose
+                        $desc = trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags($raw_desc)));
+                        if ($desc === '') {
+                            $desc = 'Official Magazine Afrique video despatch from the ' . ($pl_title ?: 'Continental Broadcast') . ' playlist.';
+                        } elseif (mb_strlen($desc) > 280) {
+                            $desc = rtrim(mb_substr($desc, 0, 277)) . '…';
+                        }
+
+                        $link = 'https://www.youtube.com/watch?v=' . $vid_id;
+                        if (isset($entry->link['href'])) {
+                            $href = trim((string) $entry->link['href']);
+                            if ($href !== '') {
+                                $link = $href;
+                            }
+                        }
+
+                        $pub_raw = trim((string) $entry->published);
+                        $pub_fmt = $pub_raw ? date_i18n('M j, Y', strtotime($pub_raw)) : '';
+
+                        $videos[] = array(
+                            'id'             => $vid_id,
+                            'playlist_id'    => $playlist_id,
+                            'playlist_title' => $pl_title ?: 'Broadcast Desk',
+                            'title'          => $title,
+                            'description'    => $desc,
+                            'url'            => $link,
+                            'thumbnail'      => 'https://i.ytimg.com/vi/' . $vid_id . '/hqdefault.jpg',
+                            'published'      => $pub_fmt,
+                        );
+                    }
+                }
+            }
+        }
+
+        if (!empty($videos)) {
+            set_transient($cache_key, $videos, 30 * MINUTE_IN_SECONDS);
+            return $videos;
+        }
+
+        // Fallback curated real videos if YouTube feed is momentarily unavailable
+        return array(
+            array(
+                'id'             => 'AvJa2PomdbE',
+                'playlist_id'    => $playlist_id,
+                'playlist_title' => 'Geopolitics & Sahel',
+                'title'          => 'Sovereignty, Suspicion, and the Sahel: The Shifting Balance of Power',
+                'description'    => 'Analyzing political transitions, sovereign security alliances, and strategic diplomatic realignments across the Sahel region.',
+                'url'            => 'https://www.youtube.com/watch?v=AvJa2PomdbE',
+                'thumbnail'      => 'https://i.ytimg.com/vi/AvJa2PomdbE/hqdefault.jpg',
+                'published'      => 'Magazine Afrique',
+            ),
+            array(
+                'id'             => '0Mao6iEAUL4',
+                'playlist_id'    => $playlist_id,
+                'playlist_title' => 'Historical Retrospective',
+                'title'          => 'NIGERIA AT 64 : What Has Changed & The Governance Roadmap',
+                'description'    => 'A critical editorial documentary evaluating macroeconomic policies, fiscal federalism, and the governance roadmap for Africa\'s largest democracy.',
+                'url'            => 'https://www.youtube.com/watch?v=0Mao6iEAUL4',
+                'thumbnail'      => 'https://i.ytimg.com/vi/0Mao6iEAUL4/hqdefault.jpg',
+                'published'      => 'Special Documentary',
+            ),
+            array(
+                'id'             => 'blvP6oNSW1U',
+                'playlist_id'    => $playlist_id,
+                'playlist_title' => 'Business & Resources',
+                'title'          => 'America Wants Congo Minerals: Where Are The Real Continental Investments?',
+                'description'    => 'From Katanga\'s cobalt belt to global supply chains: examining how African nations are demanding domestic beneficiation.',
+                'url'            => 'https://www.youtube.com/watch?v=blvP6oNSW1U',
+                'thumbnail'      => 'https://i.ytimg.com/vi/blvP6oNSW1U/hqdefault.jpg',
+                'published'      => 'Business Desk',
+            ),
+            array(
+                'id'             => 'AaKx7GOLQ0c',
+                'playlist_id'    => $playlist_id,
+                'playlist_title' => 'Macro-Economy & Finance',
+                'title'          => 'The Gambia to Receive $28 Million from IMF: Fiscal Realities Explained',
+                'description'    => 'Analyzing debt sustainability, structural fiscal reforms, and foreign currency liquidity in West Africa.',
+                'url'            => 'https://www.youtube.com/watch?v=AaKx7GOLQ0c',
+                'thumbnail'      => 'https://i.ytimg.com/vi/AaKx7GOLQ0c/hqdefault.jpg',
+                'published'      => 'Finance Wire',
+            ),
+        );
+    }
+}
+
+/**
+ * Public AJAX Endpoint: Fetch real cached video details when switching YouTube playlist tabs
+ */
+if (!function_exists('magazineafrique_ajax_yt_playlist')) {
+    function magazineafrique_ajax_yt_playlist() {
+        $playlist_id = isset($_REQUEST['playlist_id']) ? sanitize_text_field(wp_unslash($_REQUEST['playlist_id'])) : '';
+        if ($playlist_id === '') {
+            wp_send_json_error(array('message' => 'Missing playlist_id'));
+        }
+        $videos = magazineafrique_get_youtube_playlist_videos($playlist_id, 5);
+        wp_send_json_success(array(
+            'playlist_id' => $playlist_id,
+            'videos'      => $videos,
+        ));
+    }
+    add_action('wp_ajax_magazineafrique_yt_playlist', 'magazineafrique_ajax_yt_playlist');
+    add_action('wp_ajax_nopriv_magazineafrique_yt_playlist', 'magazineafrique_ajax_yt_playlist');
 }
